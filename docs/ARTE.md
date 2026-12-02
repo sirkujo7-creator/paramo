@@ -93,3 +93,16 @@ La referencia se eligió por su composición en capas, paleta corta y acento roj
 - Frailejones y pajonal: sprites que se mecen con el mismo campo de viento.
 - Personaje: posturas como sprites, con respiración, temblor y vaho animados por el motor.
 - Hora del día: recoloreo continuo (amanecer, día, atardecer, noche). El fuego ilumina la escena, sobre todo de noche.
+
+## Zonas y caminata (segunda tanda)
+
+Misma conversación de ChatGPT y mismas reglas. Cada suelo de zona va en formato vertical 4:5, con todo lo que está por encima del horizonte transparente y el horizonte a la misma altura que en `capas/suelo.png`, para que encaje con las cordilleras.
+
+| Archivo | Prompt |
+| --- | --- |
+| `capas/suelo-laguna.png` | Mismo estilo de la imagen de referencia. Genera solo el suelo de una zona de laguna de páramo: una laguna de aguas oscuras y quietas que ocupa buena parte del plano medio, orillas de musgo y pajonal dorado, algunas rocas, vista ligeramente desde arriba. Todo lo que está por encima del horizonte, transparente, y el horizonte a la misma altura que en el suelo anterior. Sin plantas altas, sin personajes. Formato vertical 4:5. |
+| `capas/suelo-frailejonal.png` | Mismo estilo de la imagen de referencia. Genera solo el suelo de un frailejonal denso: terreno ondulado con musgo, pajonal bajo y hojarasca seca de frailejón en el piso, algunas piedras. Sin frailejones dibujados (se agregan aparte). Todo lo que está por encima del horizonte, transparente, con el horizonte a la misma altura que en el suelo anterior. Formato vertical 4:5. |
+| `capas/suelo-risco.png` | Mismo estilo de la imagen de referencia. Genera solo el suelo de un risco rocoso: una plataforma de roca gris carbón con grietas, líquenes y pajonal ralo, que termina en un borde de precipicio en el plano medio. Todo lo que está por encima del horizonte, transparente, con el horizonte a la misma altura que en el suelo anterior. Formato vertical 4:5. |
+| `capas/suelo-refugio.png` | Mismo estilo de la imagen de referencia. Genera solo el suelo de un refugio natural: un alero de roca grande y bajo que forma una cueva poco profunda en el plano medio, piso de tierra seca y piedras, pajonal alrededor. Todo lo que está por encima del horizonte y fuera de la roca, transparente, con el horizonte a la misma altura que en el suelo anterior. Formato vertical 4:5. |
+| `sprites/personaje-camina.png` | Mismo estilo de la imagen de referencia. Hoja de animación con la misma persona caminando de perfil hacia la derecha, en 6 cuadros separados y alineados en una fila sobre fondo transparente, con el mismo tamaño en todos: un ciclo de paso completo. Ropa idéntica a la hoja de personaje: gorro de lana oscuro, chaqueta oscura gruesa, bufanda roja, pantalón oscuro, botas, mochila marrón pequeña. Sin suelo debajo. Luz neutra. |
+| `sprites/personaje-espalda-camina.png` | Igual al anterior, pero caminando de espaldas, alejándose hacia el fondo, en 6 cuadros. |

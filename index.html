@@ -108,14 +108,15 @@
     <button class="choice" id="bIzq"></button>
     <button class="choice" id="bDer"></button>
   </div>
-  <p class="nota">Escena hecha con el motor propio del juego: viento único para todo, niebla volumétrica, luz y rayos de sol en tiempo real, fuego que ilumina, personaje articulado y sonido.</p>
+  <p class="nota">Arte pintado y animado por el motor propio del juego: capas con profundidad, niebla viva, viento, luz según la hora, noche y fuego que ilumina.</p>
 </div>
 
+<script src="js/atlas.js"></script>
 <script src="js/motor.js"></script>
 <script>
 /* ================= DATOS ================= */
 const BARRAS = [{k:'cuerpo',n:'Cuerpo'},{k:'agua',n:'Agua'},{k:'calor',n:'Calor'},{k:'mente',n:'Mente'}];
-const MOMENTOS = ['Madrugada','Mañana','Mediodía','Tarde','Anochecer'];
+const MOMENTOS = ['Madrugada','Mañana','Mediodía','Tarde','Noche'];
 const CARTAS = [
  { momento:0, beat:'agua', lugar:'La turbera, 3.800 m', quien:'Día 1 · Madrugada',
    texto:'Pasaste la noche junto a la moto varada. Tienes la boca seca. El único agua cerca es un charco de la turbera, marrón como café cargado.',
@@ -140,7 +141,15 @@ const CARTAS = [
    der:{t:'Subir al risco', fx:{cuerpo:-15, agua:-10, mente:15},
         c:'Arriba te falta el aire y el corazón golpea. Pero ves la carretera a lo lejos. Ya sabes hacia dónde caminar.'},
    salva:'En el páramo la niebla puede cerrarse en minutos. Si te atrapa, detenerte es más seguro que caminar sin ver: perderte a ciegas gasta la energía y el calor que necesitas para la noche.',
-   fuente:'Recomendación general de montaña' }
+   fuente:'Recomendación general de montaña' },
+ { momento:3, beat:'pie', lugar:'Junto a la moto', quien:'Día 1 · Tarde',
+   texto:'El sol se hunde detrás de la cordillera. En una hora el frío será otro. Puedes volver a la moto y armar fuego, o seguir hacia la carretera con la última luz.',
+   izq:{t:'Armar fuego junto a la moto', fx:{calor:20, mente:10, cuerpo:-5}, flag:'fuego',
+        c:'Juntas lo que encuentras y prendes el fuego al abrigo de la moto, de espaldas al viento. Cuando cae la noche, ya tienes brasas.'},
+   der:{t:'Seguir caminando', fx:{cuerpo:-15, calor:-20, mente:-5},
+        c:'Avanzas mientras queda luz. Al oscurecer, el pajonal esconde los huecos y la turbera se traga las botas.'},
+   salva:'Por encima de unos 3.500 m, el páramo queda expuesto a temperaturas bajo cero de noche; en el páramo de Berlín se han registrado heladas de hasta −7 °C. Caminar a oscuras multiplica el riesgo de caer o perderse: asegurar refugio y fuego antes de que oscurezca es lo que más protege.',
+   fuente:'«Freezing Risk in Tropical High-Elevation Anurans», South American Journal of Herpetology; Agronegocios, heladas en el páramo de Berlín; recomendación general de montaña' }
 ];
 
 /* ================= ESTADO ================= */
@@ -169,21 +178,23 @@ function pintarBarras(prev){
   if(prev) BARRAS.forEach(b=>{ if(prev[b.k]!==S[b.k]) $('b-'+b.k).classList.add('golpe'); });
 }
 function pintarDia(){
-  const m=S.i<CARTAS.length?CARTAS[S.i].momento:3;
+  const m=S.i<CARTAS.length?CARTAS[S.i].momento:4;
   $('dia').innerHTML=MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"></i>`).join('')+
     `<span style="margin-left:6px">${MOMENTOS[Math.min(m,4)]}</span>`;
 }
 
 /* ================= ESCENA (motor WebGL2) ================= */
-const motorOk = (()=>{ try{ return Motor.init($('escena'), ()=>S); }catch(e){ console.error(e); return false; } })();
-if(!motorOk) $('escena').insertAdjacentHTML('beforeend','<p class="sinmotor">Este navegador no soporta WebGL2, que el motor del juego necesita.</p>');
-else Motor.start();
+let motorOk=false;
+Motor.init($('escena'), ()=>S, k=>{ $('lugar').textContent='Cargando el páramo… '+Math.round(k*100)+' %'; })
+  .then(()=>{ motorOk=true; Motor.start(); pintarEscena(false); })
+  .catch(e=>{ console.error(e); $('escena').insertAdjacentHTML('beforeend','<p class="sinmotor">'+(e.message||'No se pudo iniciar el motor.')+'</p>'); });
 function pintarEscena(transicion){
   const idx=Math.min(S.i,CARTAS.length-1), c=CARTAS[idx];
-  const m = S.i>=CARTAS.length ? 3 : c.momento;
-  const beat = S.i>=CARTAS.length ? 'sendero' : c.beat;
+  const final = S.i>=CARTAS.length;
+  const m = final ? 4 : c.momento;
+  const beat = final ? (S.flags.fuego?'nocheFuego':'nocheFrio') : c.beat;
   if(motorOk) Motor.escena(beat,m,!transicion);
-  $('lugar').textContent = S.i>=CARTAS.length ? 'La tarde cae sobre el páramo' : c.lugar;
+  if(motorOk) $('lugar').textContent = final ? 'Noche en el páramo' : c.lugar;
   Sonido.ambiente(beat);
 }
 
@@ -216,7 +227,7 @@ window.Sonido=(()=>{
     rum.connect(lp).connect(fuegoGain).connect(master); rum.start();
   }
   function chasquido(){
-    if(!ctx||!on||beatActual!=='fuego') return;
+    if(!ctx||!on||!beatActual.toLowerCase().includes('fuego')) return;
     const src=ctx.createBufferSource(); src.buffer=blanco(.015+Math.random()*.04);
     const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1200+Math.random()*2500;
     const g=ctx.createGain(); g.gain.value=.08+Math.random()*.3;
@@ -225,11 +236,11 @@ window.Sonido=(()=>{
   function ambiente(beat){
     beatActual=beat; if(!ctx) return;
     const t=ctx.currentTime;
-    const objetivo = beat==='fuego'?.5 : beat==='sendero'?.16 : .26;
+    const objetivo = beat.toLowerCase().includes('fuego')?.5 : beat==='sendero'?.16 : .26;
     vientoGain.gain.cancelScheduledValues(t); vientoGain.gain.setTargetAtTime(on?objetivo:0,t,1.2);
-    fuegoGain.gain.setTargetAtTime(on&&beat==='fuego'?.35:0,t,.8);
+    fuegoGain.gain.setTargetAtTime(on&&beat.toLowerCase().includes('fuego')?.35:0,t,.8);
     clearInterval(crepitar);
-    if(beat==='fuego') crepitar=setInterval(()=>{ if(Math.random()<.55) chasquido(); },90);
+    if(beat.toLowerCase().includes('fuego')) crepitar=setInterval(()=>{ if(Math.random()<.55) chasquido(); },90);
   }
   function deslizar(){
     if(!ctx||!on) return;
@@ -303,7 +314,7 @@ function fin(){
   carta.style.display='none'; $('elecciones').style.visibility='hidden';
   const muerto=BARRAS.find(b=>S[b.k]<=0);
   cons.innerHTML=`<p><strong>Fin de la escena de muestra.</strong></p>
-    <p style="margin-top:6px">${muerto?`Tu ${muerto.n.toLowerCase()} llegó a cero.`:'Llegas a la tarde con vida.'} En el juego completo seguirían la tarde, el anochecer y la noche en el refugio.</p>
+    <p style="margin-top:6px">${muerto?`Tu ${muerto.n.toLowerCase()} llegó a cero.`:(S.flags.fuego?'Pasas la noche junto al fuego. El frío muerde la espalda, pero las brasas te sostienen.':'La noche te alcanza lejos de la moto, sin fuego. Tiritas en la oscuridad del pajonal.')} En el juego completo seguiría la noche en el refugio, con el Palacio de la Memoria.</p>
     <button class="btn" id="otra">Jugar de nuevo</button>`;
   cons.classList.add('ver'); $('mesa').classList.add('abierta');
   $('otra').onclick=()=>{ reset(); pintarBarras(); pintarCarta(true); };

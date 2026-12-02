@@ -61,14 +61,15 @@ El Frasco (simulador de ecosistema aparte) fue **descartado**.
 
 ## Estado actual
 
-- `index.html` + `js/motor.js`: motor gráfico propio en WebGL2 con una escena de muestra (3 cartas: madrugada, mañana, mediodía, y cierre en la tarde). Rendimiento bueno en iPhone 13.
-- **Decisión de arte:** el arte generado por código se descartó como estilo final (se ve turbio). El arte se hará con ChatGPT siguiendo `docs/ARTE.md`, y el motor lo animará por capas (parallax, viento, niebla, luz por hora, fuego, partículas).
-- `prototipos/`: pilotos anteriores, solo como referencia histórica.
+- `index.html` + `js/motor.js` (v2): el motor compone el arte pintado de `arte/` por capas, con parallax, niebla entre cordilleras, viento que mece frailejones y pajonal, luz continua por hora (madrugada, mañana, mediodía, tarde, noche), fuego que ilumina y partículas (vaho, chispas, humo, rachas).
+- Escena de muestra de 4 cartas: madrugada (agua), mañana (fuego y frailejón), mediodía (encrucijada en la niebla), tarde (fuego o caminar), y final nocturno según la decisión.
+- **Decisión de arte:** el arte generado por código se descartó (se veía turbio). El arte viene de ChatGPT según `docs/ARTE.md`.
+- `prototipos/`: pilotos anteriores y el motor procedural v1, solo como referencia.
 
 ## Hoja de ruta
 
-1. Generar las capas y sprites con ChatGPT (`docs/ARTE.md`) y guardarlos en `arte/`.
-2. Adaptar el motor para componer imágenes por capas en lugar de dibujar por código, conservando viento, niebla, luz por hora, fuego, partículas y recoloreo (incluida la noche).
+1. ~~Generar las capas y sprites con ChatGPT y guardarlos en `arte/`.~~ Hecho.
+2. ~~Adaptar el motor para componer el arte por capas.~~ Hecho (motor v2).
 3. Separar el contenido de las cartas en datos (`js/cartas.js` o JSON).
 4. Núcleo: Senderos, barras, simulación del páramo y estados ocultos.
 5. Escenas (fuego, estimación), refugio, Palacio y Hanói.
@@ -78,3 +79,4 @@ El Frasco (simulador de ecosistema aparte) fue **descartado**.
 
 - Hervir agua: filtrar o dejar reposar si está turbia, luego hervir 1 minuto; por encima de 2.000 m, 3 minutos (CDC, *Making Water Safe in an Emergency*).
 - Frailejón (*Espeletia*): conserva sus hojas muertas pegadas al tronco, que lo protegen del frío; crece muy despacio, de 1 a 4 cm por año.
+- Noche en el páramo: por encima de unos 3.500 m queda expuesto a temperaturas bajo cero («Freezing Risk in Tropical High-Elevation Anurans», *South American Journal of Herpetology*); en el páramo de Berlín se han registrado heladas de hasta −7 °C (Agronegocios).

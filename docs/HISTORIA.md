@@ -24,6 +24,7 @@ El ser humano es un huésped de la *physis*, no su dueño. El páramo es una fá
 | Acompañante | Ambiguo, siempre explicable por la mente; nunca se confirma nada |
 | Aurora | Murió de hipotermia hace años. El acompañante habla con frases de su cuaderno, sin que se aclare si es ella o la mente del viajero |
 | Protagonista | Abierto, sin historia propia: el cuaderno lo firma como "viajero N" |
+| Escala | Obra épica sin miedo al tamaño, pero veraz: la épica sale de fenómenos, lugares y conflictos reales, verificados |
 
 ## Premisa
 
@@ -86,6 +87,40 @@ La red completa de personas, sus secretos y cómo se conectan está en `docs/REL
 | Don Abelardo | Huellas de mula, un fuego ajeno, una figura en la niebla | Saberes campesinos | Con huella baja te guía y te habla de Aurora; con huella alta te deja solo |
 | El perro | Te sigue de lejos desde el día 2 | Cuidar a otro también sostiene | Sobrevive contigo, muere por tu culpa, o te salva de noche |
 | El acompañante | Mente bajo cierto umbral | Desconfiar de la propia percepción | Se va al recuperar la Mente, o te lleva al borde del risco |
+
+## Lo épico y lo verdadero
+
+Decisión del 2 de diciembre de 2026: **no importa que la obra crezca hasta ser épica; importa que lo sea sin dejar de ser verdadera.** La épica no viene de inventar monstruos ni héroes, sino de la escala real de lo que ya existe: la montaña, el tiempo, el agua y la gente.
+
+### Tres escalas de tiempo
+1. **El día:** la supervivencia momento a momento.
+2. **La partida:** de 10 a 20 días, con hilos que maduran y convergen.
+3. **La cadena:** los viajeros no llegan seguidos sino **separados por años**. Entre uno y otro, el páramo cambia: Wilson envejece, la cría del oso es adulta, la frontera de la papa sube y el glaciar del fondo retrocede (dato a verificar con el IDEAM). El jugador ve pasar décadas en el mismo paisaje.
+
+### La montaña como presencia
+El páramo de la Niebla es ficticio, pero está en la cordillera Central, cerca de volcanes reales como el Nevado del Ruiz. Propuesta de hilo de fondo: **la montaña**. Hay días de ceniza que ensucian el agua y el aire, retumbos lejanos y cambios en el nivel de alerta, y una memoria que la gente de la región no ha olvidado: Armero, 1985. Todo con respeto y con datos verificados (Servicio Geológico Colombiano). Es la escala más grande posible y es real.
+
+### Grandes momentos (escenas largas, varias cartas y minijuego)
+Cada uno se apoya en un fenómeno real que se verifica antes de escribirse:
+
+| Momento | Qué pasa | Hilos que toca |
+| --- | --- | --- |
+| La tormenta eléctrica | Rayos en terreno abierto, sin dónde esconderse (verificar postura y riesgos) | Cuerpo, Lucía, el perro |
+| La helada negra | La noche más fría del año: todo se juega en mantener el fuego | Cuerpo, leña, frailejones |
+| El incendio del frailejonal | En temporada seca, la quema de los Guzmán se sale de control (verificar incendios en páramos) | Guzmán, Abelardo, la osa, la huella |
+| La creciente y el derrumbe | La lluvia revienta la canaleta minera; Wilson queda atrapado | Mineros, Daniela, Yesenia |
+| La visita del patrón | Secuencia de tensión: esconderse, mentir o entregar a alguien | Mineros, Hernán, tú |
+| La cacería de la osa | Una noche entera con Leonel, la osa y su cría | Leonel, Guzmán, el perro |
+| El rescate imposible | El helicóptero llega, pero la niebla no lo deja bajar (verificar límites reales) | Rescate, Hernán y el radio |
+| La ceniza | La montaña despierta; el agua se vuelve gris | Todos |
+| La cruz | Matilde, Abelardo, el perro y tú frente al lugar donde murió Aurora | Convergencia de toda la red |
+| El descenso | Bajar en moto por la trocha, o a pie por el risco, con todo en contra | Salida |
+
+### Cómo se siente épico
+- **Capítulos con título** al cambiar de acto o al empezar un gran momento.
+- **Planos que se abren:** de las manos al valle entero (ver `docs/MINIJUEGOS.md`).
+- **Silencio y música:** el sonido calla antes de un gran momento y crece en él.
+- **El epílogo como saga:** recorre décadas, la red de personas y el agua del valle.
 
 ## Estructura: hilos que se cruzan
 

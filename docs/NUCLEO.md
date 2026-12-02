@@ -1,5 +1,7 @@
 # Núcleo del juego — especificación de la primera versión jugable
 
+Historia, personajes y tono: `docs/HISTORIA.md`.
+
 Meta: pasar de la escena de muestra (4 cartas fijas) a un juego con días completos, zonas, un páramo simulado que genera las cartas, estados ocultos, finales y dos escenas que se juegan con las manos (el fuego y la moto). Leer antes `docs/DISENO.md`.
 
 ## Alcance de la versión 1

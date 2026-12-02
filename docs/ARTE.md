@@ -106,3 +106,65 @@ Misma conversación de ChatGPT y mismas reglas. Cada suelo de zona va en formato
 | `capas/suelo-refugio.png` | Mismo estilo de la imagen de referencia. Genera solo el suelo de un refugio natural: un alero de roca grande y bajo que forma una cueva poco profunda en el plano medio, piso de tierra seca y piedras, pajonal alrededor. Todo lo que está por encima del horizonte y fuera de la roca, transparente, con el horizonte a la misma altura que en el suelo anterior. Formato vertical 4:5. |
 | `sprites/personaje-camina.png` | Mismo estilo de la imagen de referencia. Hoja de animación con la misma persona caminando de perfil hacia la derecha, en 6 cuadros separados y alineados en una fila sobre fondo transparente, con el mismo tamaño en todos: un ciclo de paso completo. Ropa idéntica a la hoja de personaje: gorro de lana oscuro, chaqueta oscura gruesa, bufanda roja, pantalón oscuro, botas, mochila marrón pequeña. Sin suelo debajo. Luz neutra. |
 | `sprites/personaje-espalda-camina.png` | Igual al anterior, pero caminando de espaldas, alejándose hacia el fondo, en 6 cuadros. |
+
+## Tercera tanda: personaje, primeros planos, personas y animales
+
+Misma conversación de ChatGPT y mismas reglas. Orden de prioridad: **A → B → C → D → E → F**. Guardar cada archivo con su nombre exacto. Si ChatGPT no da transparencia, fondo verde plano #00FF00 (el motor lo recorta).
+
+### A. El personaje por piezas y posturas completas
+
+El motor arma al personaje con piezas separadas y las mueve como un títere: respirar, tiritar, cojear, encorvarse, girar la cabeza. Para lo que no se puede armar con piezas, se piden posturas completas. **Todas las piezas y posturas a la misma escala que `sprites/personaje.png`.**
+
+| Archivo | Prompt |
+| --- | --- |
+| `sprites/personaje-piezas-perfil.png` | Mismo estilo de la imagen de referencia. Hoja de piezas para animación por recortes (como un títere de papel) de la misma persona de la hoja de personaje, vista de perfil mirando a la derecha. Piezas separadas, sin tocarse, sobre fondo transparente: cabeza con gorro de lana oscuro (sin pelo visible), cuello con la bufanda roja, torso con la chaqueta gruesa gris oscura, mochila marrón pequeña sola, brazo superior, antebrazo, mano abierta, mano cerrada, muslo, pierna con rodilla, bota oscura, y un extremo suelto de la bufanda roja. Brazo, antebrazo, muslo y pierna dos veces: una más clara (lado cercano) y otra un poco más oscura (lado lejano). Cada pieza con el extremo redondeado y un poco más largo en las articulaciones (hombro, codo, muñeca, cadera, rodilla, tobillo) para que se superpongan al girar. Todas a la misma escala. Luz neutra, sin sombras. |
+| `sprites/personaje-piezas-espalda.png` | Igual al anterior, pero la misma persona vista de espaldas: cabeza con gorro de espaldas, torso con la mochila puesta, la bufanda roja asomando, brazos, manos, piernas y botas vistos desde atrás. Piezas separadas, misma escala, articulaciones redondeadas y con margen para superponerse. |
+| `sprites/personaje-posturas-1.png` | Mismo estilo de la imagen de referencia. Hoja de personaje con la misma persona en 4 posturas completas, separadas sobre fondo transparente, a la misma escala: encogido de lado en el suelo durmiendo, con las rodillas contra el pecho; de rodillas de perfil soplando hacia el suelo con las manos ahuecadas; agachado de perfil trabajando con las manos hacia adelante y abajo (como reparando algo); de pie abrazándose a sí mismo, encorvado, tiritando. Ropa idéntica a la hoja de personaje. |
+| `sprites/personaje-posturas-2.png` | Igual, con otras 4 posturas: sentado con las piernas cruzadas escribiendo en un cuaderno pequeño sobre las rodillas; de pie de perfil cojeando, con una pierna recogida y el cuerpo inclinado; de pie de espaldas con una mano en la frente haciendo visera, mirando a lo lejos; tendido boca abajo en el suelo, inmóvil, con un brazo extendido (sin sangre ni heridas visibles). |
+| `sprites/manos.png` | Mismo estilo de la imagen de referencia. Hoja de sprites en primer plano de las manos de la persona, con los puños de la chaqueta gris oscura, separadas sobre fondo transparente: una mano sosteniendo un fósforo entre los dedos; dos manos ahuecadas juntas como para recoger agua; una mano abierta con la palma hacia arriba; una mano con tres dedos blancos y cerosos por el frío; una mano sosteniendo una navaja pequeña. Escala grande, mucho detalle. |
+
+### B. Primeros planos de las escenas
+
+| Archivo | Prompt |
+| --- | --- |
+| `capas/cerca-fogata.png` | Mismo estilo de la imagen de referencia. Primer plano visto un poco desde arriba de un círculo de piedras para fogata en el suelo del páramo, vacío, con tierra oscura y ceniza vieja en el centro, pajonal dorado y musgo alrededor, y el borde de una roca grande a un lado. Sin fuego, sin personas. El círculo ocupa el centro de la imagen. Formato vertical 4:5. |
+| `sprites/fuego-materiales.png` | Mismo estilo de la imagen de referencia. Hoja de sprites sobre fondo transparente, separados: un manojo de pajonal seco dorado; un manojo de pajonal húmedo, más oscuro; un puñado de hojas secas de frailejón plateadas y marrones; un atado de astillas delgadas; tres leños gruesos distintos; cuatro piedras de distintos tamaños; una caja de fósforos abierta; un fósforo apagado; una hoja de cuaderno arrugada. Vistos un poco desde arriba. Luz neutra. |
+| `sprites/fuego-estados.png` | Mismo estilo de la imagen de referencia. Hoja de sprites sobre fondo transparente con la misma fogata de piedras vista un poco desde arriba en 4 estados separados, sin llamas dibujadas: leña sin quemar armada en forma de tipi; leña a medio quemar y ennegrecida; brasas rojas y ceniza; ceniza gris fría. Excepción a la regla 4: el resplandor rojizo de las brasas está permitido. |
+| `capas/cerca-moto.png` | Mismo estilo de la imagen de referencia. La misma moto de trocha vieja de `sprites/objetos.png` vista de perfil, grande, ocupando casi todo el ancho, apoyada en el barro de la turbera con el pajonal detrás. Sin persona. Formato horizontal amplio. |
+| `sprites/moto-detalles.png` | Mismo estilo de la imagen de referencia. Hoja de sprites en primer plano sobre fondo transparente, separados: una bujía limpia con la punta café clara; una bujía con la punta mojada y brillante; una bujía con la punta negra de hollín; un filtro de aire de esponja seco; el mismo filtro empapado de agua y barro; un interruptor de manubrio rojo en posición RUN; el mismo en posición OFF; la parte de abajo de un carburador con su tornillo de drenaje; una llave de bujía. Sin texto ni letras en las piezas. |
+| `sprites/huellas.png` | Mismo estilo de la imagen de referencia. Hoja de sprites de huellas en barro, vistas desde arriba, separadas sobre fondo transparente: huella de oso andino; huella de venado; huella de perro; huella de mula con herradura; huella de bota humana. Mismo barro oscuro alrededor de cada una. |
+
+### C. Las personas
+
+| Archivo | Prompt |
+| --- | --- |
+| `sprites/abelardo.png` | Mismo estilo de la imagen de referencia. Hoja de personaje sobre fondo transparente: un arriero campesino colombiano mayor, delgado, de ruana gris y café sin rojo, sombrero de ala, botas de caucho y un rejo enrollado al hombro, en 3 posturas separadas: de pie de perfil llevando del cabestro a una mula; de pie de frente con las manos en la ruana; sentado en cuclillas junto al suelo. Rostro sencillo, digno, sin caricatura. |
+| `sprites/mulas.png` | Mismo estilo de la imagen de referencia. Dos mulas de carga de perfil, separadas sobre fondo transparente, con enjalmas y bultos de costal amarrados, una caminando y otra quieta. |
+| `sprites/mineros.png` | Mismo estilo de la imagen de referencia. Hoja de personajes sobre fondo transparente, separados, sin rojo en la ropa: un hombre mayor de botas de caucho y chaqueta café gastada, apoyado en una pala; un muchacho de unos 19 años, flaco, con buzo azul y botas de caucho, cargando un costal; una mujer de unos 40 años con delantal y saco de lana, revolviendo una olla. Rostros simples y humanos, sin caricatura. |
+| `capas/campamento-minero.png` | Mismo estilo de la imagen de referencia. Solo el campamento de minería ilegal en la orilla de una laguna de páramo: carpas de plástico azul, una motobomba, mangueras, una canaleta de madera, costales, lodo color café y la orilla pelada. Sin personas. Todo lo que está por encima del horizonte, transparente, con el horizonte a la misma altura que en `capas/suelo.png`. Formato vertical 4:5. |
+| `sprites/perro.png` | Mismo estilo de la imagen de referencia. Hoja de sprites del mismo perro criollo flaco, de pelo corto color canela con manchas claras, una oreja rota y collar de cabuya, separado sobre fondo transparente en 6 posturas: de pie de perfil; caminando; echado enroscado durmiendo; sentado mirando; tumbado de lado, débil y enfermo; el mismo perro viejo, con el hocico canoso, de pie. |
+| `sprites/aurora-objetos.png` | Mismo estilo de la imagen de referencia. Hoja de sprites sobre fondo transparente, separados: una carpa verde desteñida de montaña, medio caída; un cuaderno de campo cerrado envuelto en bolsa plástica; una lata oxidada; una cruz pequeña de palo amarrada con alambre; una mochila cubierta de escarcha caída en el pajonal; un termómetro de mínima viejo. |
+
+### D. Los animales
+
+| Archivo | Prompt |
+| --- | --- |
+| `sprites/oso.png` | Mismo estilo de la imagen de referencia. Hoja de sprites de un oso andino (oso de anteojos: pelaje negro con las marcas claras alrededor de los ojos y en el pecho), separado sobre fondo transparente en 4 posturas: caminando de perfil; de pie sobre las patas traseras mirando; sentado comiendo el corazón de una planta; una osa con su cría caminando. Botánica y zoología fieles. |
+| `sprites/fauna-1.png` | Mismo estilo de la imagen de referencia. Hoja de sprites sobre fondo transparente, separados: un cóndor andino en vuelo con las alas abiertas; el mismo cóndor posado; un venado de cola blanca de pie; el mismo venado enredado en un alambre de púas; un conejo silvestre. |
+| `sprites/fauna-2.png` | Mismo estilo de la imagen de referencia. Hoja de sprites sobre fondo transparente, separados: un pato andino nadando; una trucha arcoíris; una rana pequeña de páramo de color café; un colibrí de páramo en vuelo; el mismo colibrí dormido en una ramita; un toro negro de páramo de perfil. |
+| `sprites/jauria.png` | Mismo estilo de la imagen de referencia. Tres perros asilvestrados flacos y sucios, de colores distintos y sin collar, en posturas separadas sobre fondo transparente: acechando con la cabeza baja; corriendo; de pie gruñendo. Que se distingan claramente del perro criollo con collar de cabuya. |
+
+### E. Planos especiales
+
+| Archivo | Prompt |
+| --- | --- |
+| `capas/picado-valle.png` | Mismo estilo de la imagen de referencia. Vista desde lo alto de un risco de páramo hacia abajo: en primer plano el borde de roca y pajonal ralo; muy abajo, el valle verde con una carretera gris que serpentea y un río. Formato vertical 4:5. |
+| `capas/alero-techo.png` | Mismo estilo de la imagen de referencia. Solo el techo de roca de un alero visto desde adentro, oscuro, ocupando la parte superior de la imagen, con el borde irregular. Todo lo demás, transparente. Formato vertical 4:5. |
+
+### F. Interfaz y epílogo
+
+| Archivo | Prompt |
+| --- | --- |
+| `capas/cuaderno-pagina.png` | Mismo estilo de la imagen de referencia. Una página de cuaderno de campo vieja, vista de frente, con manchas de agua y barro, renglones tenues, sin texto escrito, y en los márgenes dibujos a lápiz de hojas de frailejón y musgo. Formato vertical. |
+| `capas/valle-limpio.png` | Mismo estilo de la imagen de referencia. El valle al pie del páramo años después: un río claro y caudaloso bajando entre potreros verdes y un pueblo pequeño. Formato horizontal amplio. |
+| `capas/valle-seco.png` | Igual al anterior, pero el río es un cauce casi seco y turbio, con piedras a la vista, y los potreros amarillos. |

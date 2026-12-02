@@ -85,15 +85,69 @@ El páramo es la fábrica de agua del valle: lo que pasa arriba se nota abajo. S
 | El perro | Te sigue de lejos desde el día 2 | Cuidar a otro también sostiene | Sobrevive contigo, muere por tu culpa, o te salva de noche |
 | El acompañante | Mente bajo cierto umbral | Desconfiar de la propia percepción | Se va al recuperar la Mente, o te lleva al borde del risco |
 
-## Arco de una partida
+## Estructura: hilos que se cruzan
 
-1. **Día 1, la caída.** La moto se vara. Primera noche. Muchos mueren aquí al principio y dejan el primer cuaderno.
-2. **Día 2, el lugar.** Exploración; el cuaderno de Aurora o el del viajero anterior; el perro mira de lejos.
-3. **Días 3 y 4, los otros.** Arriero, mineros, acompañante. Cobran los estados ocultos.
-4. **Días 5 y 6, la decisión.** Preparar una salida.
-5. **Día 7 en adelante, el final.**
+Decisión del 2 de diciembre de 2026: **ni guion lineal ni cartas al azar.** La partida es larga (de 10 a 20 días, un día por sesión) y está hecha de **hilos**: historias que avanzan en paralelo, se cruzan entre sí y convergen en el final. Mientras más detalle, mejor; nada tiene que pasar rápido.
 
-Cada día termina al anochecer y el juego se cierra hasta la siguiente sesión (regla anti-scroll).
+- **Hilos:** el cuaderno de Aurora, el perro, los mineros, don Abelardo, los animales, la moto, el acompañante y el propio cuerpo.
+- **Eslabones:** cada hilo es una cadena de 6 a 15 eslabones. Un eslabón se abre cuando se cumplen sus condiciones (lugar, hora, clima, lo hecho antes, lo que sabe la cadena, la huella), no en un día fijo.
+- **Secuencias:** un eslabón importante no es una carta, es una escena de varias cartas seguidas, con minijuego si hace falta. Ejemplo: rastro del oso → olor en la mochila → encuentro a veinte pasos → decisión → consecuencia días después.
+- **Rejugable:** en cada partida cambian qué hilos se abren primero, el orden de los eslabones, la temporada, la huella heredada y los encuentros. Algunos eslabones solo existen si la cadena ya sabe algo (por ejemplo, la tercera página de Aurora solo aparece si un viajero anterior leyó la segunda).
+- **Cruces:** los hilos se tocan. El perro encuentra la lata de Aurora. Los mineros tienen la pieza de la moto. Don Abelardo conoce al mayor de los mineros desde niño. El oso ronda el campamento minero por la basura. La voz del acompañante cita páginas que todavía no has leído.
+- **Convergencia:** el final se arma con el estado de todos los hilos. El epílogo cuenta qué pasó con cada uno (el perro, Wilson, el oso, la turbera, el cuaderno), no solo cómo saliste.
+- **Actos por progreso, no por día:** sobrevivir → entender → decidir cómo salir. Se pasa de acto cuando los hilos maduran.
+
+## La noche
+
+La noche no es una carta: es un espacio propio con tres momentos (**anochecer, medianoche y antes del alba**) y cosas por hacer:
+
+- Mantener el fuego y decidir cuánta leña gastar.
+- Curar: pies, heridas, dedos.
+- Ordenar el cuaderno y el Palacio de la Memoria (v2).
+- Tallar piedras para Hanói (v2).
+- Escuchar: ruidos que pueden ser el oso, la jauría, la mula de Abelardo, las motobombas o nada. Decidir si sales a mirar.
+- El cielo despejado: frío extremo, pero estrellas para orientarse (dato a verificar).
+- Sueños y voces: el acompañante habla más de noche.
+- Visitar el campamento minero, donde de noche se bebe, se habla y se pelea.
+
+## Los mineros, en profundidad
+
+Personas, no monstruos. Están ahí por necesidad, por deuda o por miedo, y su trabajo mata la fábrica de agua. El drama está en que ambas cosas son verdad.
+
+| Persona | Quién es | Su conflicto |
+| --- | --- | --- |
+| Don Rubén | El mayor. Campesino que perdió la tierra; conoce el páramo desde niño | Sabe que destruye lo que su papá cuidaba. Le debe a un «patrón» que nunca sube |
+| Wilson | Diecinueve años, del valle. Manda plata a su mamá | El mercurio ya le hace temblar las manos (dato a verificar). Quiere irse y no se atreve |
+| Yesenia | La cocinera. La única que sabe leer bien | Guarda en secreto un cuaderno de cuentas que podría hundir al patrón |
+
+Eslabones posibles: el accidente en la canaleta; Wilson enfermo; el día en que suben los hombres del patrón y hay que esconderse o mentir; la deuda que te cobran; Wilson te pide que lo saques contigo; la decisión de denunciar al salir. Si los denuncias, el epílogo muestra el campamento cerrado y la turbera respirando, pero también a Wilson sin trabajo. Sin moraleja.
+
+## El perro, hilo de toda la cadena
+
+Es **el mismo perro para todos los viajeros**. Envejece entre partidas y recuerda cómo lo trataron:
+
+- Si el viajero anterior lo alimentó, se acerca antes. Si le hizo daño, desconfía durante días.
+- Eslabones: te mira de lejos → acepta comida → te sigue → duerme contigo → cae en la turbera, lo muerde algo o se enferma → te salva de noche (ladra ante la jauría, encuentra el camino en la niebla, encuentra la lata de Aurora).
+- Puede morir por tu culpa (la chocolatina, el hambre, el abandono). El siguiente viajero encuentra sus huesos junto a tu cuaderno.
+- Al final de una cadena larga, el perro es viejo. Su muerte por edad es un final del hilo.
+
+## Los animales
+
+Drama en las dos direcciones: ayudarlos, dañarlos, o que te dañen. **Cada dato se verifica antes de escribir la carta**; aquí están marcados como hipótesis.
+
+| Animal | Ayudarlo | Dañarlo | Que te dañe |
+| --- | --- | --- | --- |
+| Oso andino | Dejarlo comer en paz; impedir que los mineros lo maten | Ahuyentarlo con fuego o piedras; ayudar en una cacería | Te roba la comida; lo sorprendes con su cría (verificar comportamiento real) |
+| Jauría de perros asilvestrados | — | Envenenar o espantar | Te rodean de noche; atacan al perro o a la mula (verificar) |
+| Toro o ganado cimarrón | — | Espantarlo de la turbera | Embiste; además pisotea la turbera (verificar) |
+| Danta de montaña | Callar dónde está | Delatarla a los cazadores | Atropello en la niebla (verificar si vive en la cordillera Central) |
+| Venado de cola blanca | Liberarlo de un alambre | Cazarlo para comer | — |
+| Trucha arcoíris (introducida) | — | Pescarla: ¿comida y alivio para la laguna? (verificar impacto) | Anzuelo, frío del agua |
+| Conejo silvestre | — | Trampa con la cuerda | Te cortas armando la trampa |
+| Ranas del páramo | Cuidar la turbera | Pisarlas, cavar | — |
+| Colibrí | Dejarlo dormir: de noche entra en letargo (verificar) | Encerrarlo | — |
+| Cóndor | — | — | Llega cuando algo va a morir; anuncia los restos de otros viajeros |
+| La mula de Abelardo | Curarle una pata | Robarla para bajar | Una patada |
 
 ## Finales
 

@@ -113,54 +113,19 @@
 
 <script src="js/atlas.js"></script>
 <script src="js/motor.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/datos/zonas.js"></script>
+<script src="js/datos/cartas.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/juego.js"></script>
 <script>
-/* ================= DATOS ================= */
+/* ================= INTERFAZ ================= */
 const BARRAS = [{k:'cuerpo',n:'Cuerpo'},{k:'agua',n:'Agua'},{k:'calor',n:'Calor'},{k:'mente',n:'Mente'}];
-const MOMENTOS = ['Madrugada','Mañana','Mediodía','Tarde','Noche'];
-const CARTAS = [
- { momento:0, beat:'agua', lugar:'La turbera, 3.800 m', quien:'Día 1 · Madrugada',
-   texto:'Pasaste la noche junto a la moto varada. Tienes la boca seca. El único agua cerca es un charco de la turbera, marrón como café cargado.',
-   izq:{t:'Beber ya', fx:{agua:25, mente:5}, flag:'estomago',
-        c:'El agua helada te devuelve el aliento. Por ahora no pasa nada. El agua del páramo cobra días después.'},
-   der:{t:'Filtrar y hervir', fx:{agua:20, calor:-10, cuerpo:-5},
-        c:'Pasas el agua por la camiseta y la hierves en el jarro de lata. Tarda. La camiseta queda empapada y el viento te la pega fría a la piel.'},
-   salva:'El color marrón viene de la materia orgánica de la turbera. Lo peligroso no se ve: bacterias y parásitos. Deja reposar o filtra con tela, y luego hierve. Por encima de 2.000 m, hierve 3 minutos: a esta altura el agua hierve por debajo de 90 °C.',
-   fuente:'CDC, Making Water Safe in an Emergency' },
- { momento:1, beat:'fuego', lugar:'La turbera, 3.800 m', quien:'Día 1 · Mañana',
-   texto:'El viento sube por la ladera. Las brasas de anoche apenas humean. Al lado, un frailejón conserva su falda de hojas secas.',
-   izq:{t:'Arrancar sus hojas secas', fx:{calor:25}, huella:1,
-        c:'Las hojas prenden rápido y el calor te vuelve a las manos. El frailejón queda con el tronco desnudo. El páramo lo recordará.'},
-   der:{t:'Caminar para calentarte', fx:{cuerpo:-10, calor:10, agua:-5},
-        c:'Das vueltas hasta que el cuerpo responde. Gastas fuerza y agua, pero el frailejón sigue entero.'},
-   salva:'Las hojas muertas del frailejón no caen: se quedan pegadas al tronco y lo protegen del frío nocturno. Sin ellas, la planta queda expuesta. Y crece muy despacio, de 1 a 4 cm por año: lo que quemas en minutos tardó décadas.',
-   fuente:'Espeletia: descripción botánica; estudio de lesiones en frailejones de Cundinamarca (tasa de crecimiento)' },
- { momento:2, beat:'sendero', lugar:'Encrucijada en la niebla', quien:'Día 1 · Mediodía',
-   texto:'La niebla se abre unos minutos. Hacia abajo brilla una laguna. Hacia arriba, un risco desde donde se vería el valle.',
-   izq:{t:'Bajar a la laguna', fx:{agua:15, calor:-10},
-        c:'Junto a la laguna hay agua de sobra, pero el aire húmedo te cala hasta los huesos.'},
-   der:{t:'Subir al risco', fx:{cuerpo:-15, agua:-10, mente:15},
-        c:'Arriba te falta el aire y el corazón golpea. Pero ves la carretera a lo lejos. Ya sabes hacia dónde caminar.'},
-   salva:'En el páramo la niebla puede cerrarse en minutos. Si te atrapa, detenerte es más seguro que caminar sin ver: perderte a ciegas gasta la energía y el calor que necesitas para la noche.',
-   fuente:'Recomendación general de montaña' },
- { momento:3, beat:'pie', lugar:'Junto a la moto', quien:'Día 1 · Tarde',
-   texto:'El sol se hunde detrás de la cordillera. En una hora el frío será otro. Puedes volver a la moto y armar fuego, o seguir hacia la carretera con la última luz.',
-   izq:{t:'Armar fuego junto a la moto', fx:{calor:20, mente:10, cuerpo:-5}, flag:'fuego',
-        c:'Juntas lo que encuentras y prendes el fuego al abrigo de la moto, de espaldas al viento. Cuando cae la noche, ya tienes brasas.'},
-   der:{t:'Seguir caminando', fx:{cuerpo:-15, calor:-20, mente:-5},
-        c:'Avanzas mientras queda luz. Al oscurecer, el pajonal esconde los huecos y la turbera se traga las botas.'},
-   salva:'Por encima de unos 3.500 m, el páramo queda expuesto a temperaturas bajo cero de noche; en el páramo de Berlín se han registrado heladas de hasta −7 °C. Caminar a oscuras multiplica el riesgo de caer o perderse: asegurar refugio y fuego antes de que oscurezca es lo que más protege.',
-   fuente:'«Freezing Risk in Tropical High-Elevation Anurans», South American Journal of Herpetology; Agronegocios, heladas en el páramo de Berlín; recomendación general de montaña' }
-];
-
-/* ================= ESTADO ================= */
-let S;
-function reset(){ S={cuerpo:60, agua:35, calor:45, mente:65, i:0, flags:{}, huella:0}; }
-reset();
 const $=id=>document.getElementById(id);
-const clamp=v=>Math.max(0,Math.min(100,v));
-function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+const S=()=>Juego.S;
+Juego.nuevo();
 
-/* ================= BARRAS ================= */
+/* ---------- barras ---------- */
 const ICON={
   cuerpo:'M17 3a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM9 31l3-13l-4 1l2-6h14l2 6l-4-1l3 13h-4l-3-9l-3 9z',
   agua:'M17 2C12 10 7 15 7 21a10 10 0 0 0 20 0c0-6-5-11-10-19z',
@@ -169,159 +134,80 @@ const ICON={
 };
 function pintarBarras(prev){
   $('barras').innerHTML=BARRAS.map(b=>{
-    const v=S[b.k], h=34*(v/100), low=v<=25;
+    const v=S()[b.k], h=34*(v/100), low=v<=25;
     return `<div class="barra${low?' peligro':''}" id="b-${b.k}" aria-label="${b.n} ${v} de 100"><div class="dot" id="d-${b.k}"></div>
       <svg viewBox="0 0 34 34"><defs><clipPath id="c-${b.k}"><rect x="0" y="${34-h}" width="34" height="${h}"/></clipPath></defs>
       <path d="${ICON[b.k]}" fill="#3d4c53" fill-rule="evenodd"/>
       <path d="${ICON[b.k]}" fill="${low?'#c25a43':'#d9dcd3'}" fill-rule="evenodd" clip-path="url(#c-${b.k})"/></svg><span>${b.n}</span></div>`;
   }).join('');
-  if(prev) BARRAS.forEach(b=>{ if(prev[b.k]!==S[b.k]) $('b-'+b.k).classList.add('golpe'); });
+  if(prev) BARRAS.forEach(b=>{ if(prev[b.k]!==S()[b.k]) $('b-'+b.k).classList.add('golpe'); });
 }
 function pintarDia(){
-  const m=S.i<CARTAS.length?CARTAS[S.i].momento:4;
-  $('dia').innerHTML=MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"></i>`).join('')+
-    `<span style="margin-left:6px">${MOMENTOS[Math.min(m,4)]}</span>`;
+  const m=Math.min(S().m,4);
+  $('dia').innerHTML=`<span style="margin-right:6px">Día ${S().dia}</span>`+MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"></i>`).join('')+
+    `<span style="margin-left:6px">${MOMENTOS[m]}</span>`;
 }
 
-/* ================= ESCENA (motor WebGL2) ================= */
+/* ---------- escena (motor WebGL2) ---------- */
 let motorOk=false;
-Motor.init($('escena'), ()=>S, k=>{ $('lugar').textContent='Cargando el páramo… '+Math.round(k*100)+' %'; })
+Motor.init($('escena'), ()=>S(), k=>{ $('lugar').textContent='Cargando el páramo… '+Math.round(k*100)+' %'; })
   .then(()=>{ motorOk=true; Motor.start(); pintarEscena(false); })
   .catch(e=>{ console.error(e); $('escena').insertAdjacentHTML('beforeend','<p class="sinmotor">'+(e.message||'No se pudo iniciar el motor.')+'</p>'); });
 function pintarEscena(transicion){
-  const idx=Math.min(S.i,CARTAS.length-1), c=CARTAS[idx];
-  const final = S.i>=CARTAS.length;
-  const m = final ? 4 : c.momento;
-  const beat = final ? (S.flags.fuego?'nocheFuego':'nocheFrio') : c.beat;
-  if(motorOk) Motor.escena(beat,m,!transicion);
-  if(motorOk) $('lugar').textContent = final ? 'Noche en el páramo' : c.lugar;
-  Sonido.ambiente(beat);
+  const v=Juego.vista();
+  if(motorOk){ Motor.escena(v.cfg,v.m,!transicion); $('lugar').textContent=v.lugar; }
+  Sonido.ambiente(v.cfg.fuego>0?'fuego':v.cfg.niebla>.5?'niebla':'normal');
 }
-
-/* ================= SONIDO (sintetizado, sin archivos) ================= */
-window.Sonido=(()=>{
-  let ctx=null, on=false, viento=null, vientoGain=null, fuegoGain=null, crepitar=null, beatActual='agua', master=null;
-  function ruido(seg){
-    const b=ctx.createBuffer(1,ctx.sampleRate*seg,ctx.sampleRate), d=b.getChannelData(0);
-    let last=0; for(let i=0;i<d.length;i++){ const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=last*3.5; } return b; // ruido marrón
-  }
-  function blanco(seg){
-    const b=ctx.createBuffer(1,Math.max(1,ctx.sampleRate*seg),ctx.sampleRate), d=b.getChannelData(0);
-    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b;
-  }
-  function iniciar(){
-    ctx=new (window.AudioContext||window.webkitAudioContext)();
-    master=ctx.createGain(); master.gain.value=.9; master.connect(ctx.destination);
-    // viento: ruido marrón filtrado con ráfagas lentas
-    viento=ctx.createBufferSource(); viento.buffer=ruido(4); viento.loop=true;
-    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=420; bp.Q.value=.8;
-    vientoGain=ctx.createGain(); vientoGain.gain.value=.25;
-    const lfoF=ctx.createOscillator(); lfoF.frequency.value=.11; const lfoFg=ctx.createGain(); lfoFg.gain.value=220; lfoF.connect(lfoFg).connect(bp.frequency);
-    const lfoA=ctx.createOscillator(); lfoA.frequency.value=.07; const lfoAg=ctx.createGain(); lfoAg.gain.value=.12; lfoA.connect(lfoAg).connect(vientoGain.gain);
-    viento.connect(bp).connect(vientoGain).connect(master);
-    viento.start(); lfoF.start(); lfoA.start();
-    // fuego: rumor grave
-    const rum=ctx.createBufferSource(); rum.buffer=ruido(3); rum.loop=true;
-    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=260;
-    fuegoGain=ctx.createGain(); fuegoGain.gain.value=0;
-    rum.connect(lp).connect(fuegoGain).connect(master); rum.start();
-  }
-  function chasquido(){
-    if(!ctx||!on||!beatActual.toLowerCase().includes('fuego')) return;
-    const src=ctx.createBufferSource(); src.buffer=blanco(.015+Math.random()*.04);
-    const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1200+Math.random()*2500;
-    const g=ctx.createGain(); g.gain.value=.08+Math.random()*.3;
-    src.connect(hp).connect(g).connect(master); src.start();
-  }
-  function ambiente(beat){
-    beatActual=beat; if(!ctx) return;
-    const t=ctx.currentTime;
-    const objetivo = beat.toLowerCase().includes('fuego')?.5 : beat==='sendero'?.16 : .26;
-    vientoGain.gain.cancelScheduledValues(t); vientoGain.gain.setTargetAtTime(on?objetivo:0,t,1.2);
-    fuegoGain.gain.setTargetAtTime(on&&beat.toLowerCase().includes('fuego')?.35:0,t,.8);
-    clearInterval(crepitar);
-    if(beat.toLowerCase().includes('fuego')) crepitar=setInterval(()=>{ if(Math.random()<.55) chasquido(); },90);
-  }
-  function deslizar(){
-    if(!ctx||!on) return;
-    const src=ctx.createBufferSource(); src.buffer=blanco(.3);
-    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.2;
-    bp.frequency.setValueAtTime(600,ctx.currentTime); bp.frequency.exponentialRampToValueAtTime(2600,ctx.currentTime+.25);
-    const g=ctx.createGain(); g.gain.setValueAtTime(.0001,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.18,ctx.currentTime+.05); g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.28);
-    src.connect(bp).connect(g).connect(master); src.start();
-  }
-  function alternar(){
-    try{
-      if(!ctx) iniciar();
-      on=!on;
-      if(on && ctx.state==='suspended') ctx.resume();
-      ambiente(beatActual);
-    }catch(e){ on=false; }
-    return on;
-  }
-  function setViento(w, fuegoAmt){
-    if(!ctx||!on) return; const t=ctx.currentTime;
-    vientoGain.gain.cancelScheduledValues(t); vientoGain.gain.setTargetAtTime(.1+w*.55,t,.4);
-    fuegoGain.gain.setTargetAtTime(.35*fuegoAmt,t,.5);
-  }
-  return {alternar, ambiente, deslizar, viento:setViento};
-})();
 $('sonido').onclick=()=>{ const on=Sonido.alternar(); $('sonido').setAttribute('aria-pressed',on); $('sonido').textContent=on?'Silenciar':'Activar sonido'; };
 
-/* ================= CARTAS ================= */
+/* ---------- cartas ---------- */
 const carta=$('carta'), cons=$('cons');
 function pintarCarta(transicion){
-  if(S.i>=CARTAS.length) return fin();
-  const c=CARTAS[S.i];
+  const c=Juego.siguiente();
+  pintarEscena(transicion); pintarDia();
+  if(!c) return finDia();
   carta.style.display='flex'; cons.classList.remove('ver'); $('mesa').classList.remove('abierta');
   carta.classList.remove('suelta'); carta.style.transform=''; carta.style.opacity=1;
-  $('quien').textContent=c.quien; $('texto').textContent=c.texto;
+  $('quien').textContent=`Día ${S().dia} · ${MOMENTOS[S().m]}`; $('texto').textContent=c.texto;
   $('optIzq').textContent=c.izq.t; $('optDer').textContent=c.der.t;
   $('bIzq').textContent='← '+c.izq.t; $('bDer').textContent=c.der.t+' →';
   $('elecciones').style.visibility='visible';
-  pintarEscena(transicion); pintarDia();
 }
 function vistaPrevia(lado){
   BARRAS.forEach(b=>{ const d=$('d-'+b.k); if(d) d.className='dot'; });
-  if(!lado||S.i>=CARTAS.length) return;
-  Object.entries(CARTAS[S.i][lado].fx).forEach(([k,v])=>{ const d=$('d-'+k); if(d) d.className='dot on'+(Math.abs(v)>=15?' big':''); });
+  const c=Juego.carta(); if(!lado||!c) return;
+  Object.entries(c[lado].fx||{}).forEach(([k,v])=>{ const d=$('d-'+k); if(d) d.className='dot on'+(Math.abs(v)>=15?' big':''); });
 }
 function elegir(lado){
-  if(S.i>=CARTAS.length) return;
-  const c=CARTAS[S.i], o=c[lado], prev={...S};
-  Object.entries(o.fx).forEach(([k,v])=>S[k]=clamp(S[k]+v));
-  if(o.flag) S.flags[o.flag]=true;
-  if(o.huella) S.huella+=o.huella;
-  pintarBarras(prev); Sonido.deslizar();
+  if(!Juego.carta()) return;
+  const r=Juego.elegir(lado);
+  pintarBarras(r.antes); Sonido.deslizar();
   carta.classList.add('suelta');
   carta.style.transform=`translateX(${lado==='izq'?-140:140}%) rotate(${lado==='izq'?-24:24}deg)`; carta.style.opacity=0;
   $('elecciones').style.visibility='hidden';
   setTimeout(()=>{
     carta.style.display='none';
-    let extra='';
-    if(S.i===2 && S.flags.estomago) extra='<p style="margin-top:8px"><em>Hacia el mediodía sientes un retorcijón. El charco de la madrugada empieza a cobrar.</em></p>';
-    const ef=Object.entries(o.fx).map(([k,v])=>`<span class="${v<0?'mal':'bien'}">${BARRAS.find(b=>b.k===k).n} ${v>0?'+':''}${v}</span>`).join('');
-    cons.innerHTML=`<p>${o.c}</p>${extra}<div class="efectos">${ef}</div>
-      <div class="salva"><strong>Lo que salva</strong>${c.salva}<small>Fuente: ${c.fuente}</small></div>
+    const ef=Object.entries(r.fx).map(([k,v])=>`<span class="${v<0?'mal':'bien'}">${BARRAS.find(b=>b.k===k).n} ${v>0?'+':''}${v}</span>`).join('');
+    cons.innerHTML=`<p>${r.c}</p><div class="efectos">${ef}</div>
+      ${r.salva?`<div class="salva"><strong>Lo que salva</strong>${r.salva}<small>Fuente: ${r.fuente}</small></div>`:''}
       <button class="btn" id="seguir">Seguir</button>`;
     cons.classList.add('ver'); $('mesa').classList.add('abierta');
     if(motorOk){ Motor.reaccion(); Motor.refrescar(); }
-    $('seguir').onclick=()=>{ S.i++; pintarCarta(true); };
+    $('seguir').onclick=()=>pintarCarta(true);
     $('seguir').focus({preventScroll:true});
   },320);
 }
-function fin(){
+function finDia(){
   carta.style.display='none'; $('elecciones').style.visibility='hidden';
-  const muerto=BARRAS.find(b=>S[b.k]<=0);
-  cons.innerHTML=`<p><strong>Fin de la escena de muestra.</strong></p>
-    <p style="margin-top:6px">${muerto?`Tu ${muerto.n.toLowerCase()} llegó a cero.`:(S.flags.fuego?'Pasas la noche junto al fuego. El frío muerde la espalda, pero las brasas te sostienen.':'La noche te alcanza lejos de la moto, sin fuego. Tiritas en la oscuridad del pajonal.')} En el juego completo seguiría la noche en el refugio, con el Palacio de la Memoria.</p>
-    <button class="btn" id="otra">Jugar de nuevo</button>`;
+  const muerto=BARRAS.find(b=>S()[b.k]<=0);
+  cons.innerHTML=`<p><strong>Cae la noche.</strong></p>
+    <p style="margin-top:6px">${muerto?`Tu ${muerto.n.toLowerCase()} llegó a cero.`:S().flags.fuego?'Pasas la noche junto a las brasas.':'Pasas la noche a la intemperie.'}</p>
+    <button class="btn" id="otra">Empezar de nuevo</button>`;
   cons.classList.add('ver'); $('mesa').classList.add('abierta');
-  $('otra').onclick=()=>{ reset(); pintarBarras(); pintarCarta(true); };
-  pintarDia(); pintarEscena(true);
+  $('otra').onclick=()=>{ Juego.nuevo(); pintarBarras(); pintarCarta(true); };
 }
 
-/* arrastre */
+/* ---------- arrastre ---------- */
 let x0=null, dx=0;
 carta.addEventListener('pointerdown',e=>{ x0=e.clientX; dx=0; carta.setPointerCapture(e.pointerId); carta.classList.remove('suelta'); });
 carta.addEventListener('pointermove',e=>{

@@ -38,26 +38,27 @@ const escala = y => .28 + 1.45 * Math.pow(prof(y), 1.1);
 // unidades de escena por píxel del atlas, a escala 1
 const UPX = { frailejon:.17, pajonal:.066, persona:.119, moto:.075, fogata:.07, jarro:.05 };
 const ESTANQUE = { x:272, y:433, rx:132, ry:44 };       // charco grande pintado en el suelo
-const POSES = {
-  agua:     { pose:'agachado', x:182, y:414 },
-  fuego:    { pose:'sentado',  x:214, y:390, fuego:[262,394] },
-  sendero:  { pose:'pie',      x:200, y:374 },
+// dónde se pone el personaje según su postura (el juego elige la postura)
+const POSTURAS = {
   pie:      { pose:'pie',      x:196, y:378 },
-  nocheFuego:{ pose:'sentado', x:214, y:390, fuego:[262,394] },
-  nocheFrio:{ pose:'pie',      x:196, y:378 }
+  agachado: { pose:'agachado', x:182, y:414 },
+  sentado:  { pose:'sentado',  x:214, y:390 }
 };
-const BEAT = {
-  agua:{ wind:.22, gust:.14, thick:.06, moto:1 }, fuego:{ wind:.6, gust:.5, thick:.04, moto:1 },
-  sendero:{ wind:.14, gust:.1, thick:.9, moto:0 }, pie:{ wind:.3, gust:.2, thick:.05, moto:1 },
-  nocheFuego:{ wind:.18, gust:.12, thick:.04, moto:1 }, nocheFrio:{ wind:.35, gust:.3, thick:.08, moto:1 }
-};
+const FOGATA = [262,394];
+// frailejones: [x, y, sprite, grupo]; el grupo decide en qué densidades aparece
+// grupo 0 = siempre, 1 = normal y denso, 2 = solo denso
 const FRAILES = [
-  [30,338,'frailejon2'],[72,342,'frailejon3'],[118,336,'frailejon1'],[160,346,'frailejon3'],[250,347,'frailejon2'],
-  [292,340,'frailejon2'],[342,337,'frailejon3'],[384,344,'frailejon1'],
-  [46,372,'frailejon1'],[132,360,'frailejon2'],[338,364,'frailejon2'],[374,392,'frailejon1'],
-  [-4,512,'frailejon1'],[404,488,'frailejon2']
+  [30,338,'frailejon2',0],[72,342,'frailejon3',1],[118,336,'frailejon1',0],[160,346,'frailejon3',1],[250,347,'frailejon2',1],
+  [292,340,'frailejon2',0],[342,337,'frailejon3',1],[384,344,'frailejon1',0],
+  [46,372,'frailejon1',1],[132,360,'frailejon2',1],[338,364,'frailejon2',1],[374,392,'frailejon1',1],
+  [-4,512,'frailejon1',1],[404,488,'frailejon2',1],
+  [94,352,'frailejon1',2],[204,342,'frailejon2',2],[228,354,'frailejon3',2],[312,352,'frailejon1',2],[16,420,'frailejon2',2],
+  [392,430,'frailejon1',2],[150,372,'frailejon3',2],[60,470,'frailejon1',2]
 ];
-const IDX_ARRANCADO = 9;   // el frailejón cercano a la fogata
+const DENSIDAD = { ninguno:-1, pocos:0, normal:1, denso:2 };
+// configuración por defecto de una escena; el juego manda solo lo que cambia
+const CFG_BASE = { postura:'pie', fuego:0, fogata:false, moto:true, frailejones:'normal', pajonal:1, desnudos:0,
+  viento:.3, rafagas:.2, niebla:.06, abrir:false, lluvia:0, rachas:false, roca:false };
 
 /* ---------------- GLSL ---------------- */
 const COMUN = `#version 300 es
@@ -205,7 +206,7 @@ let PAJONAL=[];
 function generarPajonal(factor){
   const r=rng(23), out=[];
   const libre=(x,y)=>{ if(((x-ESTANQUE.x)/ESTANQUE.rx)**2+((y-ESTANQUE.y)/ESTANQUE.ry)**2<1.05) return false;
-    return !Object.values(POSES).some(p=>Math.hypot(x-p.x,(y-p.y)*1.6)<22); };
+    return !Object.values(POSTURAS).some(p=>Math.hypot(x-p.x,(y-p.y)*1.6)<22) && Math.hypot(x-FOGATA[0],(y-FOGATA[1])*1.6)>20; };
   let i=0; const n=Math.round(46*factor);
   while(out.length<n && i++<900){
     const y=336+164*Math.pow(r(),.8), x=r()*430-15;
@@ -214,25 +215,27 @@ function generarPajonal(factor){
   }
   PAJONAL=out;
 }
+// orden en que se desnudan los frailejones según la huella (los más visibles primero)
+const ORDEN_DESNUDOS=[9,11,8,10,1,3,4,15,0,6,12];
 function construirMundo(){
-  const s=estado(), lista=[];
-  FRAILES.forEach(([x,y,n],i)=>{
-    const desnudo = i===IDX_ARRANCADO && s.huella>0 && W.beat!=='agua';
-    lista.push(sprite(desnudo?'frailejonDesnudo':n,x,y,UPX.frailejon,{viento:.55,fase:i*1.7,flip:i%2===1}));
+  const c=W.cfg, lista=[], nivel=DENSIDAD[c.frailejones]??1;
+  const desnudos=new Set(ORDEN_DESNUDOS.slice(0,Math.max(0,c.desnudos|0)));
+  FRAILES.forEach(([x,y,n,g],i)=>{
+    if(g>nivel) return;
+    lista.push(sprite(desnudos.has(i)?'frailejonDesnudo':n,x,y,UPX.frailejon,{viento:.55,fase:i*1.7,flip:i%2===1}));
   });
   PAJONAL.forEach(([x,y,n,flip,fase,m])=>lista.push(sprite(n,x,y,UPX.pajonal,{viento:2.2,fase,flip,mult:m})));
-  const b=BEAT[W.beat], ps=POSES[W.beat];
-  if(b.moto) lista.push(sprite('moto',318,370,UPX.moto,{flip:true}));
-  if(ps.fuego){ lista.push(sprite('fogata',ps.fuego[0],ps.fuego[1]+4,UPX.fogata)); lista.push(sprite('jarro',ps.fuego[0]+22,ps.fuego[1]+7,UPX.jarro)); }
+  if(c.moto) lista.push(sprite('moto',318,370,UPX.moto,{flip:true}));
+  if(c.fogata||c.fuego>0){ lista.push(sprite('fogata',FOGATA[0],FOGATA[1]+4,UPX.fogata)); lista.push(sprite('jarro',FOGATA[0]+22,FOGATA[1]+7,UPX.jarro)); }
   W.mundo=lista;
 }
 function personaje(t,s,wind){
-  const ps=POSES[W.beat];
+  const ps=POSTURAS[W.cfg.postura]||POSTURAS.pie;
   const frio=Math.max(0,Math.min(1,(36-s.calor)/16)), abat=Math.max(0,Math.min(1,(34-s.mente)/18));
   const resp=1+Math.sin(t*1.65)*.012;
   const temblor=frio>0?(Math.random()-.5)*frio*.8:0;
   const sp=sprite(ps.pose,ps.x+temblor,ps.y,UPX.persona,{esY:resp*(1-abat*.05),esX:1+abat*.03,viento:0});
-  const [, , w,h]=[0,0,sp.d[2],sp.d[3]];
+  const w=sp.d[2], h=sp.d[3];
   const cab = ps.pose==='pie'?[0,-h*.9]: ps.pose==='agachado'?[w*.2,-h*.78]:[w*.12,-h*.86];
   return { sp, cabeza:[ps.x+cab[0], ps.y+cab[1]], frio };
 }
@@ -242,18 +245,22 @@ const MAXP=900; let parts=[]; const pdata=new Float32Array(MAXP*12);
 const emitir=o=>{ if(parts.length<MAXP) parts.push(Object.assign({age:0},o)); };
 let tVaho=0,tHumo=0,tRacha=0,tChispa=0,motas=false;
 function particulas(dt,wind,cab,frio,luz){
-  const ps=POSES[W.beat];
-  const frioAmb=(luz.night*.8+(W.m===0?.7:0)+(W.beat==='fuego'?.4:0)+frio);
+  const c=W.cfg;
+  const frioAmb=(luz.night*.8+(W.m===0?.7:0)+(c.viento>.5?.4:0)+frio);
   tVaho+=dt; if(tVaho>3.8) tVaho=0;
   if(frioAmb>.2 && tVaho<.5 && Math.random()<.5)
     emitir({x:cab[0]+2,y:cab[1]+2,vx:4+wind*14,vy:-3-Math.random()*2,life:2+Math.random(),s0:1.6,s1:8,rgb:[.95,.95,.93],a:.3*Math.min(1,frioAmb),soft:.15,add:0});
-  if(W.fuego>.05 && ps.fuego){
-    const fx=ps.fuego[0], fy=ps.fuego[1]-2;
+  if(W.fuego>.05){
+    const fx=FOGATA[0], fy=FOGATA[1]-2;
     for(let k=0;k<4;k++) emitir({x:fx+(Math.random()-.5)*7,y:fy,vx:(Math.random()-.5)*6+wind*12,vy:-20-Math.random()*18,life:.4+Math.random()*.4,s0:6.5,s1:.8,rgb:[1,.7,.3],a:.8*W.fuego,soft:.1,add:1,fire:1});
     tChispa+=dt; if(tChispa>.12){ tChispa=0; if(Math.random()<.6) emitir({x:fx+(Math.random()-.5)*4,y:fy-4,vx:(Math.random()-.5)*10+wind*28,vy:-22-Math.random()*18,life:1+Math.random()*1.3,s0:1,s1:.4,rgb:[1,.75,.35],a:.95,soft:0,add:1,spark:1}); }
     tHumo+=dt; if(tHumo>.3){ tHumo=0; emitir({x:fx,y:fy-10,vx:wind*22+(Math.random()-.5)*3,vy:-9-Math.random()*4,life:3.5+Math.random()*1.5,s0:3,s1:22,rgb:luz.night>.5?[.25,.26,.3]:[.55,.55,.53],a:.22,soft:.05,add:0}); }
   }
-  if(W.beat==='fuego'||W.beat==='nocheFrio'){ tRacha+=dt; if(tRacha>.18){ tRacha=0; const y=120+Math.random()*320;
+  if(c.lluvia>0){ const n=Math.round((c.lluvia===2?3:5)*dt*60*quality);
+    for(let k=0;k<n;k++){ const x=Math.random()*460-30;
+      if(c.lluvia===2) emitir({x,y:-10,vx:wind*40,vy:300+Math.random()*120,life:1.8,s0:1.6,s1:1.6,rgb:[.94,.95,.96],a:.75,soft:.3,add:0,grav:1});
+      else emitir({x,y:-10,vx:wind*60,vy:330+Math.random()*80,life:1.6,s0:.45,s1:.45,h:9,rgb:[.8,.84,.9],a:.32,soft:0,add:0,streak:1,lluvia:1}); } }
+  if(c.rachas){ tRacha+=dt; if(tRacha>.18){ tRacha=0; const y=120+Math.random()*320;
     emitir({x:-30,y,vx:220+Math.random()*120,vy:(Math.random()-.5)*6,life:2.2,s0:40+Math.random()*60,s1:40,h:.9,rgb:[.95,.96,.94],a:.13*(1-luz.night*.6),soft:0,add:0,streak:1}); } }
   if(!motas){ motas=true; for(let k=0;k<60;k++) emitir({x:Math.random()*400,y:180+Math.random()*260,vx:0,vy:0,life:1e9,s0:1,s1:1,rgb:[1,.88,.6],a:0,soft:0,add:1,mote:1,ph:Math.random()*6.28}); }
   let n=0;
@@ -262,13 +269,14 @@ function particulas(dt,wind,cab,frio,luz){
     if(p.age>p.life){ parts.splice(i,1); continue; }
     if(p.mote){ p.x+=(wind*8+Math.sin(T*.3+p.ph)*2)*dt; p.y+=Math.cos(T*.4+p.ph)*2*dt; if(p.x>410) p.x=-10;
       p.aNow=luz.glow*.45*(1-luz.night)*(.5+.5*Math.sin(T*1.3+p.ph))*Math.max(0,1-Math.abs(p.y-300)/150); }
+    else if(p.lluvia||p.grav){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.y>470+((p.x*7)%30)){ parts.splice(i,1); continue; } p.aNow=p.a*(1-luz.night*.5); }
     else { const k=p.age/p.life; if(p.spark) p.vy+=30*dt; p.x+=(p.vx+(p.fire?0:wind*6))*dt; p.y+=p.vy*dt;
       p.aNow=p.a*(p.streak?Math.sin(Math.PI*k):(1-k)*(p.fire?1:Math.min(1,p.age*4))); }
     if(n>=MAXP) continue;
     const k=Math.min(1,p.age/p.life), s=p.s0+(p.s1-p.s0)*k;
     const rgb=p.fire?[1,.85-k*.55,.4-k*.3]:p.rgb, o=n*12;
-    pdata[o]=p.x; pdata[o+1]=p.y; pdata[o+2]=s; pdata[o+3]=p.streak?p.h:s;
-    pdata[o+4]=0; pdata[o+5]=p.soft; pdata[o+6]=p.add; pdata[o+7]=0;
+    pdata[o]=p.x; pdata[o+1]=p.y; pdata[o+2]=s; pdata[o+3]=p.h||s;
+    pdata[o+4]=p.lluvia?Math.atan2(-p.vx,p.vy):0; pdata[o+5]=p.soft; pdata[o+6]=p.add; pdata[o+7]=0;
     pdata[o+8]=rgb[0]; pdata[o+9]=rgb[1]; pdata[o+10]=rgb[2]; pdata[o+11]=p.aNow||0; n++;
   }
   return n;
@@ -293,10 +301,9 @@ async function init(contenedor, fnEstado, alCargar){
   const claves=Object.keys(rutas); let listas=0;
   const imgs=await Promise.all(claves.map(k=>cargarImagen(RUTA+rutas[k]).then(im=>{ listas++; alCargar&&alCargar(listas/claves.length); return im; })));
   claves.forEach((k,i)=>tex[k]=textura(imgs[i]));
-  generarPajonal(1);
-  Object.assign(W,{ beat:'agua', m:0, luzDe:LUZ[0], luzA:LUZ[0], luzK:1, luz:LUZ[0], flash:1, flashDir:-1, pendiente:null, intro:1,
+  Object.assign(W,{ cfg:null, m:0, luzDe:LUZ[0], luzA:LUZ[0], luzK:1, luz:LUZ[0], flash:1, flashDir:-1, pendiente:null, intro:1,
     fuego:0, fuegoObj:0, open:0, openT:-1, punch:0 });
-  aplicar('agua',0);
+  aplicar({postura:'agachado'},0);
   new ResizeObserver(redimensionar).observe(host); redimensionar();
 }
 function redimensionar(){
@@ -313,26 +320,32 @@ function redimensionar(){
 }
 
 /* ---------------- ESCENAS Y TRANSICIONES ---------------- */
-function aplicar(beat,m){
-  W.beat=beat; W.m=m; const b=BEAT[beat];
-  W.windBase=b.wind; W.gustAmp=b.gust; W.thickBase=b.thick;
-  W.fuegoObj=POSES[beat].fuego?1:0; W.fuego=W.fuegoObj;
-  W.open=0; W.openT=beat==='sendero'?0:-1;
+function aplicar(cfg,m){
+  const antes=W.cfg;
+  W.cfg=Object.assign({},CFG_BASE,cfg); W.m=m; const c=W.cfg;
+  W.windBase=c.viento; W.gustAmp=c.rafagas; W.thickBase=c.niebla;
+  W.fuegoObj=c.fuego; W.fuego=c.fuego;
+  W.open=0; W.openT=c.abrir?0:-1;
+  if(!antes||antes.pajonal!==c.pajonal) generarPajonal(c.pajonal*(quality<1?.6:1));
   construirMundo();
 }
-function escena(beat,m,inmediato){
-  if(!W.beat) return;
-  if(inmediato){ aplicar(beat,m); W.luzDe=W.luzA=LUZ[m]; W.luzK=1; return; }
-  W.luzDe=W.luz; W.luzA=LUZ[m]; W.luzK=0; W.flashDir=1; W.pendiente=[beat,m];
+// cfg: { postura, fuego (0-1), fogata, moto, frailejones, pajonal, desnudos, viento, rafagas, niebla, abrir, lluvia, rachas }
+// m: momento del día (0 madrugada … 4 noche)
+function escena(cfg,m,inmediato){
+  if(!W.luz) return;
+  if(inmediato){ aplicar(cfg,m); W.luzDe=W.luzA=LUZ[m]; W.luzK=1; return; }
+  W.luzDe=W.luz; W.luzA=LUZ[m]; W.luzK=0; W.flashDir=1; W.pendiente=[cfg,m];
 }
+// cambia el fuego sin transición (lo usa la escena táctil del fuego)
+function fuego(v){ if(W.cfg){ W.fuegoObj=v; if(v>0&&!W.cfg.fogata){ W.cfg.fogata=true; construirMundo(); } } }
 function reaccion(){ W.punch=1; }
-function refrescar(){ if(W.beat) construirMundo(); }
+function refrescar(){ if(W.cfg) construirMundo(); }
 
 /* ---------------- BUCLE ---------------- */
 function cuadro(now){
   if(!running) return;
   const dt=Math.min(.05,(now-last)/1000||.016); last=now; T+=dt;
-  if(!medido && T>1.5){ nMed++; accMed+=dt; if(nMed>=90){ medido=true; if(accMed/nMed>1/38){ quality=.6; generarPajonal(.6); construirMundo(); cw=0; redimensionar(); } } }
+  if(!medido && T>1.5){ nMed++; accMed+=dt; if(nMed>=90){ medido=true; if(accMed/nMed>1/38){ quality=.6; generarPajonal(.6*W.cfg.pajonal); construirMundo(); cw=0; redimensionar(); } } }
   actualizar(dt); dibujar(dt);
   requestAnimationFrame(cuadro);
 }
@@ -345,6 +358,7 @@ function actualizar(dt){
   if(W.flash<=0) W.intro=0;
   if(W.openT>=0 && W.flashDir<0 && W.flash<.4){ W.openT+=dt; W.open=Math.min(1,1-Math.pow(1-Math.min(1,W.openT/7),3)); }
   W.punch=Math.max(0,W.punch-dt*1.4);
+  W.fuego+=(W.fuegoObj-W.fuego)*Math.min(1,dt*1.5);
 }
 let ultViento=0;
 function dibujar(dt){
@@ -357,7 +371,7 @@ function dibujar(dt){
   const zoom=1+.01*Math.sin(T*.21)+W.punch*.022+W.intro*W.flash*.1;
   const cam=[Math.sin(T*.07)*5+(Math.random()-.5)*frioCam*.8, Math.sin(T*.05)*2+(Math.random()-.5)*frioCam*.5, zoom];
   const espesor=Math.max(W.thickBase*(1-W.open*.9), W.flash*.97);
-  const ps=POSES[W.beat], fpos=ps.fuego||[-999,-999];
+  const fpos=W.fuego>.01?FOGATA:[-999,-999];
   const comun=p=>{ set(p,'uRes',[cw,ch]); set(p,'uCover',cover); set(p,'uCam',cam); set(p,'uTime',T); set(p,'uWind',wind); set(p,'uGust',W.gustAmp*.5);
     set(p,'uFirePos',fpos); set(p,'uFire',flicker); set(p,'uFireRad',70+L.night*60); };
 
@@ -393,7 +407,7 @@ function dibujar(dt){
   capa(tex.atlas, datos);
   // niebla cercana
   { const pn=prog.niebla; gl.useProgram(pn); comun(pn);
-    set(pn,'uY',0); set(pn,'uAncho',1); set(pn,'uDens',0); set(pn,'uPar',1); set(pn,'uThick',espesor); set(pn,'uOpen',W.beat==='sendero'?W.open:0);
+    set(pn,'uY',0); set(pn,'uAncho',1); set(pn,'uDens',0); set(pn,'uPar',1); set(pn,'uThick',espesor); set(pn,'uOpen',W.cfg.abrir?W.open:0);
     set(pn,'uFogCol',L.fog); set(pn,'uGlowCol',L.glowCol); set(pn,'uGlow',L.glow); set(pn,'uSun',L.sun);
     gl.bindVertexArray(prog.vq.niebla); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
   // partículas
@@ -411,5 +425,5 @@ function dibujar(dt){
   gl.bindVertexArray(prog.vq.post); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 function start(){ if(running) return; running=true; last=performance.now(); requestAnimationFrame(cuadro); }
-return { init, start, escena, reaccion, refrescar };
+return { init, start, escena, fuego, reaccion, refrescar };
 })();

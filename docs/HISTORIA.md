@@ -63,6 +63,8 @@ El páramo es la fábrica de agua del valle: lo que pasa arriba se nota abajo. S
 
 ## Personajes
 
+La red completa de personas, sus secretos y cómo se conectan está en `docs/RELACIONES.md`. Esta tabla es el resumen original.
+
 | Personaje | Quién es | Qué ofrece | Qué cobra |
 | --- | --- | --- | --- |
 | El viajero | Distinto en cada partida, sin historia propia; "viajero N" en el cuaderno | Lo que sabe la cadena | Su vida, si se equivoca |

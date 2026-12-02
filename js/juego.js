@@ -252,7 +252,7 @@ function resultadoEscena(o){
 function revisarMuerte(){
   if(S.fin) return true;
   const b=BARRAS.find(k=>S[k]<=0);
-  if(b){ morir({cuerpo:'agotamiento',agua:'deshidratacion',calor:'hipotermia',mente:'extravio'}[b]); return true; }
+  if(b){ morir(((typeof Estados!=='undefined') && Estados.causa(S,b)) || {cuerpo:'agotamiento',agua:'deshidratacion',calor:'hipotermia',mente:'extravio'}[b]); return true; }
   return false;
 }
 function morir(causa){

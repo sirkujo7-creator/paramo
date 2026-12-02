@@ -57,7 +57,7 @@ const FRAILES = [
 ];
 const DENSIDAD = { ninguno:-1, pocos:0, normal:1, denso:2 };
 // configuración por defecto de una escena; el juego manda solo lo que cambia
-const CFG_BASE = { postura:'pie', fuego:0, fogata:false, moto:true, frailejones:'normal', pajonal:1, desnudos:0,
+const CFG_BASE = { nubes:0, postura:'pie', fuego:0, fogata:false, moto:true, frailejones:'normal', pajonal:1, desnudos:0,
   viento:.3, rafagas:.2, niebla:.06, abrir:false, lluvia:0, rachas:false, roca:false };
 
 /* ---------------- GLSL ---------------- */
@@ -80,12 +80,16 @@ in vec2 aQ; void main(){ gl_Position=vec4(aQ,0.,1.); }`;
 
 // Cielo: mezcla día/noche, tinte y resplandor del horizonte
 const FS_CIELO = COMUN + `
-uniform sampler2D uDia, uNoche; uniform float uNight, uGlow; uniform vec3 uSky, uGlowCol; uniform vec2 uSun; out vec4 o;
+uniform sampler2D uDia, uNoche; uniform float uNight, uGlow, uNubes; uniform vec3 uSky, uGlowCol; uniform vec2 uSun; out vec4 o;
 void main(){
   vec2 p=toScene(gl_FragCoord.xy,.1);
   vec2 uv=(p-vec2(200.,250.))/vec2(432.,540.)+.5; uv.x+=uTime*.0012;
   vec3 d=texture(uDia,uv).rgb*uSky, n=texture(uNoche,uv+vec2(-uTime*.0012,0.)).rgb;
   n*=1.+.35*smoothstep(.75,1.,dot(n,vec3(.33)))*sin(uTime*2.+hash(floor(uv*400.))*30.);
+  // cielo cubierto: las nubes tapan estrellas y luna, de día y de noche
+  float nb=fbm(vec2(p.x*.006-uTime*.004,p.y*.012));
+  n=mix(n,vec3(.07,.08,.11)+nb*.05,uNubes*.92);
+  d=mix(d,vec3(dot(d,vec3(.33)))*.92,uNubes*.5);
   vec3 c=mix(d,n,uNight);
   float dist=distance(p,uSun);
   c+=uGlowCol*uGlow*(exp(-dist/90.)*.9+exp(-dist/260.)*.35);
@@ -256,10 +260,10 @@ function particulas(dt,wind,cab,frio,luz){
     tChispa+=dt; if(tChispa>.12){ tChispa=0; if(Math.random()<.6) emitir({x:fx+(Math.random()-.5)*4,y:fy-4,vx:(Math.random()-.5)*10+wind*28,vy:-22-Math.random()*18,life:1+Math.random()*1.3,s0:1,s1:.4,rgb:[1,.75,.35],a:.95,soft:0,add:1,spark:1}); }
     tHumo+=dt; if(tHumo>.3){ tHumo=0; emitir({x:fx,y:fy-10,vx:wind*22+(Math.random()-.5)*3,vy:-9-Math.random()*4,life:3.5+Math.random()*1.5,s0:3,s1:22,rgb:luz.night>.5?[.25,.26,.3]:[.55,.55,.53],a:.22,soft:.05,add:0}); }
   }
-  if(c.lluvia>0){ const n=Math.round((c.lluvia===2?3:5)*dt*60*quality);
+  if(c.lluvia>0){ const n=Math.round((c.lluvia===2?6:5)*dt*60*quality);
     for(let k=0;k<n;k++){ const x=Math.random()*460-30;
-      if(c.lluvia===2) emitir({x,y:-10,vx:wind*40,vy:300+Math.random()*120,life:1.8,s0:1.6,s1:1.6,rgb:[.94,.95,.96],a:.75,soft:.3,add:0,grav:1});
-      else emitir({x,y:-10,vx:wind*60,vy:330+Math.random()*80,life:1.6,s0:.45,s1:.45,h:9,rgb:[.8,.84,.9],a:.32,soft:0,add:0,streak:1,lluvia:1}); } }
+      if(c.lluvia===2) emitir({x,y:-10,vx:wind*40,vy:300+Math.random()*120,life:1.8,s0:2.6,s1:2.6,rgb:[.97,.98,1],a:.9,soft:.45,add:0,grav:1});
+      else emitir({x,y:-10,vx:wind*60,vy:330+Math.random()*80,life:1.6,s0:.45,s1:.45,h:9,rgb:[.82,.86,.92],a:.36,soft:0,add:0,streak:1,lluvia:1}); } }
   if(c.rachas){ tRacha+=dt; if(tRacha>.18){ tRacha=0; const y=120+Math.random()*320;
     emitir({x:-30,y,vx:220+Math.random()*120,vy:(Math.random()-.5)*6,life:2.2,s0:40+Math.random()*60,s1:40,h:.9,rgb:[.95,.96,.94],a:.13*(1-luz.night*.6),soft:0,add:0,streak:1}); } }
   if(!motas){ motas=true; for(let k=0;k<60;k++) emitir({x:Math.random()*400,y:180+Math.random()*260,vx:0,vy:0,life:1e9,s0:1,s1:1,rgb:[1,.88,.6],a:0,soft:0,add:1,mote:1,ph:Math.random()*6.28}); }
@@ -269,7 +273,7 @@ function particulas(dt,wind,cab,frio,luz){
     if(p.age>p.life){ parts.splice(i,1); continue; }
     if(p.mote){ p.x+=(wind*8+Math.sin(T*.3+p.ph)*2)*dt; p.y+=Math.cos(T*.4+p.ph)*2*dt; if(p.x>410) p.x=-10;
       p.aNow=luz.glow*.45*(1-luz.night)*(.5+.5*Math.sin(T*1.3+p.ph))*Math.max(0,1-Math.abs(p.y-300)/150); }
-    else if(p.lluvia||p.grav){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.y>470+((p.x*7)%30)){ parts.splice(i,1); continue; } p.aNow=p.a*(1-luz.night*.5); }
+    else if(p.lluvia||p.grav){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.y>470+((p.x*7)%30)){ parts.splice(i,1); continue; } p.aNow=p.a*(1-luz.night*.25); }
     else { const k=p.age/p.life; if(p.spark) p.vy+=30*dt; p.x+=(p.vx+(p.fire?0:wind*6))*dt; p.y+=p.vy*dt;
       p.aNow=p.a*(p.streak?Math.sin(Math.PI*k):(1-k)*(p.fire?1:Math.min(1,p.age*4))); }
     if(n>=MAXP) continue;
@@ -381,7 +385,7 @@ function dibujar(dt){
   let p=prog.cielo; gl.useProgram(p); comun(p);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex.dia); gl.uniform1i(p.loc('uDia'),0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,tex.noche); gl.uniform1i(p.loc('uNoche'),1);
-  set(p,'uNight',L.night); set(p,'uGlow',L.glow); set(p,'uSky',L.sky); set(p,'uGlowCol',L.glowCol); set(p,'uSun',L.sun);
+  set(p,'uNight',L.night); set(p,'uNubes',W.cfg.nubes||0); set(p,'uGlow',L.glow); set(p,'uSky',L.sky); set(p,'uGlowCol',L.glowCol); set(p,'uSun',L.sun);
   gl.bindVertexArray(prog.vq.cielo); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.activeTexture(gl.TEXTURE0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);

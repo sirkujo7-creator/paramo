@@ -110,13 +110,101 @@ function dañar(S, tipo, n){
 // lo que el motor necesita del clima
 function vista(w){
   const v = {};
-  if(w.clima==='niebla') Object.assign(v,{ niebla:.62 });
-  if(w.clima==='llovizna') Object.assign(v,{ lluvia:1, niebla:.28 });
-  if(w.clima==='granizo') Object.assign(v,{ lluvia:2, niebla:.2, viento:.6, rafagas:.5 });
+  if(w.clima==='niebla') Object.assign(v,{ niebla:.62, nubes:.7 });
+  if(w.clima==='llovizna') Object.assign(v,{ lluvia:1, niebla:.28, nubes:.95 });
+  if(w.clima==='granizo') Object.assign(v,{ lluvia:2, niebla:.2, viento:.6, rafagas:.5, nubes:.95 });
   if(w.clima==='despejado') Object.assign(v,{ niebla:.03 });
   return v;
 }
 const NOMBRE_CLIMA = { despejado:'cielo despejado', niebla:'niebla', llovizna:'llovizna', granizo:'granizo' };
 
 return { nuevo, paso, noche, amanecer, dañar, vista, NOMBRE_CLIMA };
+})();
+
+/* =====================================================================
+   ESTADOS OCULTOS — cuentan en silencio y aparecen como cartas
+   forzadas cuando vencen. Los tiempos están en momentos (5 por día) y
+   siguen los datos de docs/FUENTES.md:
+   - diarrea: Campylobacter da síntomas de 2 a 5 días después (CDC) → 10-20 momentos
+   - altura: el mal de altura aparece horas después de subir (CDC) → 2 momentos
+   - ojos: la fotoqueratitis da síntomas horas después (AAO) → 2 momentos
+   - pies: pies mojados durante horas, aun sin helar (NIOSH) → tras una noche
+   - infeccion: herida sucia y cerrada → 1 a 2 días
+   - congelamiento: noche bajo cero sin abrigo con el cuerpo frío
+   - hipotermia: según la barra de Calor
+   ===================================================================== */
+const Estados = (() => {
+'use strict';
+const entre = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const DEF = {
+  diarrea:   { espera:()=>entre(10,20), carta:'estado-diarrea' },
+  altura:    { espera:()=>2,            carta:'estado-altura' },
+  ojos:      { espera:()=>2,            carta:'estado-ojos' },
+  pies:      { espera:null,             carta:'estado-pies' },       // lo decide la noche
+  infeccion: { espera:()=>entre(5,9),   carta:'estado-infeccion' },
+  congelamiento: { espera:null,         carta:'estado-congelamiento' }
+};
+function iniciar(S,tipo){
+  if(S.estados[tipo]) return;                       // ya cuenta: beber dos veces del charco no adelanta nada
+  S.estados[tipo]={ t: DEF[tipo]&&DEF[tipo].espera ? DEF[tipo].espera() : 99, activo:false, grave:false };
+}
+function curar(S,tipo){ delete S.estados[tipo]; if(tipo==='pies') delete S.flags['botas-mojadas']; }
+function forzar(S,id){ if(!S.forzadas.includes(id)) S.forzadas.push(id); }
+
+// cada momento que pasa
+function paso(S){
+  for(const tipo in S.estados){
+    const e=S.estados[tipo];
+    if(!e.activo){
+      if(--e.t<=0){
+        if(tipo==='altura' && S.zona!=='risco'){ delete S.estados.altura; continue; }   // ya bajó: el dolor se fue
+        e.activo=true; e.edad=0; forzar(S, DEF[tipo].carta);
+      }
+      continue;
+    }
+    e.edad=(e.edad||0)+1;
+    // lo que hace un estado activo sin tratar
+    if(tipo==='diarrea'){ S.agua=Math.max(0,S.agua-6); S.cuerpo=Math.max(0,S.cuerpo-2); if(e.edad>=8) curar(S,'diarrea'); }
+    if(tipo==='altura'){
+      if(S.zona!=='risco') curar(S,'altura');
+      else if(e.edad>=2 && !e.grave){ e.grave=true; forzar(S,'estado-edema'); }
+    }
+    if(tipo==='ojos' && e.edad>=5) curar(S,'ojos');
+    if(tipo==='pies'){ S.cuerpo=Math.max(0,S.cuerpo-(e.grave?6:3)); }
+    if(tipo==='infeccion'){ S.cuerpo=Math.max(0,S.cuerpo-(e.grave?7:2)); if(e.edad>=5 && !e.grave){ e.grave=true; forzar(S,'estado-infeccion-grave'); } }
+    if(tipo==='congelamiento'){ S.cuerpo=Math.max(0,S.cuerpo-2); }
+  }
+  // hipotermia: la barra de Calor manda
+  if(S.calor<=25 && !S.flags['aviso-hipotermia']){ S.flags['aviso-hipotermia']=true; forzar(S,'estado-hipotermia'); }
+  if(S.calor<=12 && !S.flags['aviso-hipotermia-grave']){ S.flags['aviso-hipotermia-grave']=true; forzar(S,'estado-hipotermia-grave'); }
+  if(S.calor>40){ delete S.flags['aviso-hipotermia']; delete S.flags['aviso-hipotermia-grave']; }
+}
+
+// lo que la noche hace con el cuerpo
+function noche(S){
+  const w=S.mundo, fuego=w.fuego>0 && w.fuegoZona===S.zona, abrigo=fuego || ZONAS[S.zona].refugio>=.5;
+  if(S.flags['botas-mojadas'] && !fuego){
+    if(!S.estados.pies) S.estados.pies={t:0, activo:true, grave:false, edad:0};
+    else S.estados.pies.grave=true;
+    forzar(S,'estado-pies');
+  }
+  if(S.flags['botas-mojadas'] && fuego) delete S.flags['botas-mojadas'];     // las botas se secan junto al fuego
+  if(w.clima==='despejado' && !abrigo && S.calor<32 && !S.estados.congelamiento){
+    S.estados.congelamiento={t:0, activo:true, grave:false, edad:0};
+    forzar(S,'estado-congelamiento');
+  }
+}
+
+// no se usa: las cartas forzadas ya quedan en la cola desde paso() y noche()
+function vencer(S){}
+
+// la causa de muerte cuando una barra llega a cero con un estado activo
+function causa(S,barra){
+  const a=t=>S.estados[t]&&S.estados[t].activo;
+  if(barra==='agua' && a('diarrea')) return 'diarrea';
+  if(barra==='cuerpo' && a('infeccion')) return 'infeccion';
+  if(barra==='cuerpo' && a('pies')) return 'pies';
+  return null;
+}
+return { iniciar, curar, paso, noche, vencer, causa };
 })();

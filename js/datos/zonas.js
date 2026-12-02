@@ -44,3 +44,10 @@ const ZONAS = {
   }
 };
 const MOMENTOS = ['Madrugada', 'Mañana', 'Mediodía', 'Tarde', 'Noche'];
+
+// nombres de los objetos de la mochila, para mostrarlos
+const OBJETOS = {
+  jarro:'jarro de lata', celular:'celular sin señal', navaja:'navaja', chocolatina:'chocolatina',
+  poncho:'poncho de plástico', linterna:'linterna', gafas:'gafas oscuras', 'llave-bujia':'llave de bujía',
+  cuerda:'cuerda', lona:'lona de la carpa', pieza:'bujía nueva'
+};

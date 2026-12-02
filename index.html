@@ -75,6 +75,15 @@
   .salva small{display:block;font-family:system-ui,sans-serif;font-size:10.5px;color:#8a7f6a;margin-top:4px}
   .btn{align-self:flex-end;margin-top:4px;background:var(--tinta);color:var(--papel);border:0;border-radius:8px;
     padding:10px 16px;font-family:system-ui,sans-serif;font-size:14px;cursor:pointer}
+  .mochila{text-align:center;font-family:system-ui,sans-serif;font-size:11px;color:#8d9893;padding:0 16px 8px;line-height:1.4}
+  .mochila b{color:#c9cdc6;font-weight:600}
+  .consecuencia .paso{font-family:system-ui,sans-serif;font-size:11.5px;color:#8a7f6a;margin:-4px 0 10px}
+  .consecuencia .notas{font-size:14.5px;font-style:italic;margin:2px 0 8px;color:#4b4335}
+  .fin h2{font-weight:normal;font-size:22px;margin-bottom:8px}
+  .fin .mato{border-left:3px solid #9b4a37;padding:6px 0 6px 10px;margin:10px 0;font-size:14.5px;line-height:1.45}
+  .fin .mato strong{display:block;font-family:system-ui,sans-serif;font-size:12px;color:#7b2c1e;margin-bottom:2px}
+  .fin .epilogo{font-size:14.5px;line-height:1.45;margin:10px 0;color:#3a352b}
+  .cadena{font-family:system-ui,sans-serif;font-size:11.5px;color:#7a6f5c;margin:6px 0 10px;line-height:1.5}
   .nota{text-align:center;font-family:system-ui,sans-serif;font-size:11px;color:#77847e;padding:8px 18px 18px;line-height:1.4}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -90,6 +99,7 @@
   </div>
   <div class="barras" id="barras"></div>
   <div class="dia" id="dia"></div>
+  <div class="mochila" id="mochila"></div>
 
   <div class="escena" id="escena" aria-hidden="true"><div class="lugar" id="lugar"></div></div>
 
@@ -108,7 +118,7 @@
     <button class="choice" id="bIzq"></button>
     <button class="choice" id="bDer"></button>
   </div>
-  <p class="nota">Arte pintado y animado por el motor propio del juego: capas con profundidad, niebla viva, viento, luz según la hora, noche y fuego que ilumina.</p>
+  <p class="nota">Cada viajero hereda el cuaderno, las cosas y la huella del anterior. Lo que aprendes se queda.</p>
 </div>
 
 <script src="js/atlas.js"></script>
@@ -116,16 +126,18 @@
 <script src="js/sonido.js"></script>
 <script src="js/datos/zonas.js"></script>
 <script src="js/datos/cartas.js"></script>
+<script src="js/datos/finales.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/juego.js"></script>
 <script>
 /* ================= INTERFAZ ================= */
-const BARRAS = [{k:'cuerpo',n:'Cuerpo'},{k:'agua',n:'Agua'},{k:'calor',n:'Calor'},{k:'mente',n:'Mente'}];
+const BARRAS = [{k:'cuerpo',n:'Cuerpo'},{k:'agua',n:'Agua y comida'},{k:'calor',n:'Calor'},{k:'mente',n:'Mente'}];
+const NOMBRE_BARRA = {cuerpo:'Cuerpo',agua:'Agua',calor:'Calor',mente:'Mente'};
 const $=id=>document.getElementById(id);
 const S=()=>Juego.S;
-Juego.nuevo();
+Juego.cargar();
 
-/* ---------- barras ---------- */
+/* ---------- barras, día y mochila ---------- */
 const ICON={
   cuerpo:'M17 3a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM9 31l3-13l-4 1l2-6h14l2 6l-4-1l3 13h-4l-3-9l-3 9z',
   agua:'M17 2C12 10 7 15 7 21a10 10 0 0 0 20 0c0-6-5-11-10-19z',
@@ -138,14 +150,19 @@ function pintarBarras(prev){
     return `<div class="barra${low?' peligro':''}" id="b-${b.k}" aria-label="${b.n} ${v} de 100"><div class="dot" id="d-${b.k}"></div>
       <svg viewBox="0 0 34 34"><defs><clipPath id="c-${b.k}"><rect x="0" y="${34-h}" width="34" height="${h}"/></clipPath></defs>
       <path d="${ICON[b.k]}" fill="#3d4c53" fill-rule="evenodd"/>
-      <path d="${ICON[b.k]}" fill="${low?'#c25a43':'#d9dcd3'}" fill-rule="evenodd" clip-path="url(#c-${b.k})"/></svg><span>${b.n}</span></div>`;
+      <path d="${ICON[b.k]}" fill="${low?'#c25a43':'#d9dcd3'}" fill-rule="evenodd" clip-path="url(#c-${b.k})"/></svg><span>${NOMBRE_BARRA[b.k]}</span></div>`;
   }).join('');
-  if(prev) BARRAS.forEach(b=>{ if(prev[b.k]!==S()[b.k]) $('b-'+b.k).classList.add('golpe'); });
+  if(prev) BARRAS.forEach(b=>{ if(prev[b.k]!=null && prev[b.k]!==S()[b.k]) $('b-'+b.k).classList.add('golpe'); });
+  pintarMochila();
 }
 function pintarDia(){
-  const m=Math.min(S().m,4);
-  $('dia').innerHTML=`<span style="margin-right:6px">Día ${S().dia}</span>`+MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"></i>`).join('')+
+  const m=S().cerrado?4:Math.min(S().m,4);
+  $('dia').innerHTML=`<span style="margin-right:6px">Viajero ${S().viajero} · Día ${S().dia}</span>`+MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"></i>`).join('')+
     `<span style="margin-left:6px">${MOMENTOS[m]}</span>`;
+}
+function pintarMochila(){
+  const o=S().objetos.map(x=>OBJETOS[x]||x);
+  $('mochila').innerHTML=`<b>Mochila:</b> ${o.join(', ')}${S().fosforos?`, ${S().fosforos} fósforo${S().fosforos>1?'s':''}`:', sin fósforos'}`;
 }
 
 /* ---------- escena (motor WebGL2) ---------- */
@@ -160,51 +177,117 @@ function pintarEscena(transicion){
 }
 $('sonido').onclick=()=>{ const on=Sonido.alternar(); $('sonido').setAttribute('aria-pressed',on); $('sonido').textContent=on?'Silenciar':'Activar sonido'; };
 
-/* ---------- cartas ---------- */
+/* ---------- panel de texto bajo la escena ---------- */
 const carta=$('carta'), cons=$('cons');
+function panel(html){
+  carta.style.display='none'; $('elecciones').style.visibility='hidden';
+  cons.innerHTML=html; cons.classList.add('ver'); $('mesa').classList.add('abierta');
+}
+const chips=fx=>Object.entries(fx||{}).filter(([k,v])=>v).map(([k,v])=>`<span class="${v<0?'mal':'bien'}">${NOMBRE_BARRA[k]} ${v>0?'+':''}${v}</span>`).join('');
+const resumenPaso=fx=>{ const t=Object.entries(fx||{}).filter(([k,v])=>v).map(([k,v])=>`${NOMBRE_BARRA[k]} ${v>0?'+':''}${v}`); return t.length?t.join(' · '):''; };
+
+/* ---------- inicio de un viajero ---------- */
+function inicio(){
+  const C=Juego.C, h=C.historia, ult=h[h.length-1];
+  const antes = h.length
+    ? `<p class="cadena">Antes que tú pasaron ${h.length} viajero${h.length>1?'s':''}. ${ult?`El último, el viajero ${ult.viajero}, ${ult.final==='muerte'?`murió el día ${ult.dias} por ${CAUSAS[ult.causa].corta}`:`salió del páramo: ${FINALES[ult.final].titulo.toLowerCase()}`}.`:''}
+       ${Object.keys(C.sabe).length?` La cadena ya sabe ${Object.keys(C.sabe).length} cosa${Object.keys(C.sabe).length>1?'s':''} sobre este lugar.`:''}
+       ${C.huella?` El páramo todavía recuerda lo que le hicieron.`:''}</p>`
+    : '';
+  panel(`<p><strong>Viajero ${S().viajero}</strong></p>
+    <p style="margin-top:6px">Tomaste una trocha por el páramo para cruzar la cordillera antes de que cerraran la vía. Nadie sabe que elegiste esta ruta. Al caer la tarde la moto se apagó en una turbera, a 3.800 m, sin señal. La noche te encontró ahí.</p>
+    ${antes}<button class="btn" id="empezar">Amanecer</button>`);
+  $('empezar').onclick=()=>pintarCarta(true);
+}
+
+/* ---------- cartas ---------- */
 function pintarCarta(transicion){
+  if(S().fin) return finPartida();
+  if(Juego.bloqueado()) { pintarEscena(transicion); pintarDia(); return cerrado(); }
+  if(S().cerrado) Juego.abrirDia();
   const c=Juego.siguiente();
-  pintarEscena(transicion); pintarDia();
-  if(!c) return finDia();
+  pintarEscena(transicion); pintarDia(); pintarBarras();
+  if(!c) return finPartida();
   carta.style.display='flex'; cons.classList.remove('ver'); $('mesa').classList.remove('abierta');
   carta.classList.remove('suelta'); carta.style.transform=''; carta.style.opacity=1;
-  $('quien').textContent=`Día ${S().dia} · ${MOMENTOS[S().m]}`; $('texto').textContent=c.texto;
-  $('optIzq').textContent=c.izq.t; $('optDer').textContent=c.der.t;
-  $('bIzq').textContent='← '+c.izq.t; $('bDer').textContent=c.der.t+' →';
+  $('quien').textContent=`Día ${S().dia} · ${MOMENTOS[Math.min(S().m,4)]}`; $('texto').textContent=Juego.rellenar(c.texto);
+  const ti=Juego.etiqueta(c,'izq'), td=Juego.etiqueta(c,'der');
+  $('optIzq').textContent=ti; $('optDer').textContent=td;
+  $('bIzq').textContent='← '+ti; $('bDer').textContent=td+' →';
   $('elecciones').style.visibility='visible';
 }
 function vistaPrevia(lado){
   BARRAS.forEach(b=>{ const d=$('d-'+b.k); if(d) d.className='dot'; });
   const c=Juego.carta(); if(!lado||!c) return;
-  Object.entries(c[lado].fx||{}).forEach(([k,v])=>{ const d=$('d-'+k); if(d) d.className='dot on'+(Math.abs(v)>=15?' big':''); });
+  Object.entries(Juego.opcion(c,lado).fx||{}).forEach(([k,v])=>{ const d=$('d-'+k); if(d) d.className='dot on'+(Math.abs(v)>=15?' big':''); });
 }
 function elegir(lado){
   if(!Juego.carta()) return;
   const r=Juego.elegir(lado);
-  pintarBarras(r.antes); Sonido.deslizar();
+  Sonido.deslizar();
   carta.classList.add('suelta');
   carta.style.transform=`translateX(${lado==='izq'?-140:140}%) rotate(${lado==='izq'?-24:24}deg)`; carta.style.opacity=0;
   $('elecciones').style.visibility='hidden';
   setTimeout(()=>{
-    carta.style.display='none';
-    const ef=Object.entries(r.fx).map(([k,v])=>`<span class="${v<0?'mal':'bien'}">${BARRAS.find(b=>b.k===k).n} ${v>0?'+':''}${v}</span>`).join('');
-    cons.innerHTML=`<p>${r.c}</p><div class="efectos">${ef}</div>
-      ${r.salva?`<div class="salva"><strong>Lo que salva</strong>${r.salva}<small>Fuente: ${r.fuente}</small></div>`:''}
-      <button class="btn" id="seguir">Seguir</button>`;
-    cons.classList.add('ver'); $('mesa').classList.add('abierta');
-    if(motorOk){ Motor.reaccion(); Motor.refrescar(); }
-    $('seguir').onclick=()=>pintarCarta(true);
-    $('seguir').focus({preventScroll:true});
+    if(r.escena) return abrirEscena(r);
+    mostrarConsecuencia(r);
   },320);
 }
-function finDia(){
-  carta.style.display='none'; $('elecciones').style.visibility='hidden';
-  const muerto=BARRAS.find(b=>S()[b.k]<=0);
-  cons.innerHTML=`<p><strong>Cae la noche.</strong></p>
-    <p style="margin-top:6px">${muerto?`Tu ${muerto.n.toLowerCase()} llegó a cero.`:S().flags.fuego?'Pasas la noche junto a las brasas.':'Pasas la noche a la intemperie.'}</p>
-    <button class="btn" id="otra">Empezar de nuevo</button>`;
-  cons.classList.add('ver'); $('mesa').classList.add('abierta');
-  $('otra').onclick=()=>{ Juego.nuevo(); pintarBarras(); pintarCarta(true); };
+function mostrarConsecuencia(r){
+  pintarBarras(r.antes);
+  const paso=resumenPaso(r.paso);
+  panel(`<p>${r.c||''}</p><div class="efectos">${chips(r.fx)}</div>
+    ${paso?`<p class="paso">${r.noche?'La noche':'Pasa el tiempo'}: ${paso}</p>`:''}
+    ${r.notas&&r.notas.length?`<p class="notas">${r.notas.join(' ')}</p>`:''}
+    ${r.salva?`<div class="salva"><strong>Lo que salva</strong>${r.salva}<small>Fuente: ${r.fuente}</small></div>`:''}
+    <button class="btn" id="seguir">${r.fin?'…':r.finDia?'Cerrar el día':'Seguir'}</button>`);
+  if(motorOk){ Motor.reaccion(); Motor.refrescar(); }
+  $('seguir').onclick=()=> r.fin ? finPartida() : r.finDia ? (pintarEscena(true), cerrado()) : pintarCarta(true);
+  $('seguir').focus({preventScroll:true});
+}
+
+/* ---------- escenas táctiles (versión provisional: se resuelven solas) ---------- */
+function abrirEscena(r){
+  const t=r.escena.tipo;
+  const o = t==='fuego'
+    ? { fosforos:-1, mundo:{fuego:.8, leña:1}, fx:{calor:12, mente:4}, c:'Con pajonal seco, ramitas y lo que encuentras, el fuego prende al segundo fósforo.' }
+    : { fx:{mente:-3}, flag:'moto-sin-pieza', c:'Revisas lo que sabes revisar. La bujía está negra y gastada. Sin una nueva, no va a arrancar.' };
+  const r2=Juego.resultadoEscena(o);
+  r2.antes=r.antes; r2.c=[r.c,r2.c].filter(Boolean).join(' ');
+  mostrarConsecuencia(r2);
+}
+
+/* ---------- fin del día: el páramo espera ---------- */
+function cerrado(){
+  pintarBarras(); pintarDia();
+  panel(`<p><strong>Termina el día ${S().dia-1}.</strong></p>
+    <p style="margin-top:6px">${S().mundo.fuego>0?'Las brasas siguen vivas.':'La noche sigue afuera.'} El páramo te espera mañana.</p>
+    <p class="cadena">El juego guarda tu partida. Vuelve en otra sesión para vivir el día ${S().dia}.</p>
+    ${/[?&]prueba/.test(location.search)?'<button class="btn" id="seguirDia">Seguir (modo prueba)</button>':''}`);
+  const b=$('seguirDia'); if(b) b.onclick=()=>{ Juego.abrirDia(); pintarCarta(true); };
+}
+
+/* ---------- finales ---------- */
+function finPartida(){
+  const f=S().fin, C=Juego.C;
+  pintarBarras(); pintarDia(); pintarEscena(true);
+  const h=S().huella, ep=h<=2?EPILOGO.baja:h<=5?EPILOGO.media:EPILOGO.alta;
+  let html;
+  if(f.tipo==='muerte'){
+    const c=CAUSAS[f.causa];
+    html=`<div class="fin"><h2>${c.titulo}</h2><p>El viajero ${S().viajero} murió el día ${f.dia}.</p>
+      <div class="mato"><strong>Lo que mató</strong>${c.mato}</div>
+      <div class="salva"><strong>Lo que salva</strong>${c.salva}<small>Fuente: ${c.fuente}</small></div>
+      <p class="cadena">Tu cuaderno y lo que llevabas quedan en ${ZONAS[C.restos?C.restos.zona:S().zona].nombre.toLowerCase()}. El siguiente viajero puede encontrarlos.</p>`;
+  } else {
+    const F=FINALES[f.tipo];
+    html=`<div class="fin"><h2>${F.titulo}</h2><p>${F.texto}</p>`;
+  }
+  html+=`<p class="epilogo">${ep}</p><div class="salva"><strong>El agua de los páramos</strong>${EPILOGO.dato}<small>Fuente: ${EPILOGO.fuente}</small></div>
+    <p class="cadena">La cadena sabe ${Object.keys(C.sabe).length} cosas. Páginas de Aurora leídas: ${C.paginas.length}.</p>
+    <button class="btn" id="otra">Siguiente viajero</button></div>`;
+  panel(html);
+  $('otra').onclick=()=>{ Juego.nuevo(); pintarBarras(); pintarDia(); inicio(); pintarEscena(true); };
 }
 
 /* ---------- arrastre ---------- */
@@ -230,7 +313,8 @@ $('bIzq').onmouseenter=()=>vistaPrevia('izq'); $('bDer').onmouseenter=()=>vistaP
 $('bIzq').onmouseleave=$('bDer').onmouseleave=()=>vistaPrevia(null);
 carta.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') elegir('izq'); if(e.key==='ArrowRight') elegir('der'); });
 
-pintarBarras(); pintarCarta(false);
+pintarBarras(); pintarDia();
+if(S().fin) finPartida(); else if(S().dia===1 && S().m===0 && !S().carta && !S().hoy.length) inicio(); else pintarCarta(false);
 </script>
 </body>
 </html>

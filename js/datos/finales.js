@@ -1,0 +1,64 @@
+/* =====================================================================
+   FINALES Y CAUSAS DE MUERTE — solo datos.
+   Cada muerte se explica con «Lo que mató y lo que salva», con fuente.
+   ===================================================================== */
+const CAUSAS = {
+  hipotermia: { corta:'el frío', titulo:'Hipotermia',
+    mato:'Primero tiritabas tanto que no podías abrir la cremallera. Después el temblor paró y sentiste algo parecido al alivio. Ya no pensabas bien. Te sentaste a descansar un momento.',
+    salva:'Cuando la temperatura central baja de unos 32 °C, el temblor se debilita y se detiene, y la confusión crece: el cuerpo deja de defenderse justo cuando más lo necesita. Lo que protege es aislarse del suelo, cortar el viento, mantenerse seco y no quitarse capas.',
+    fuente:'Wilderness Medical Society, guías de hipotermia accidental (2019), resumidas en American Family Physician (2020)' },
+  deshidratacion: { corta:'la sed', titulo:'Deshidratación',
+    mato:'Tenías agua a cada paso y no te atreviste a tomarla, o la que tomaste te vació. La lengua se volvió de cartón. El último día no pudiste levantarte.',
+    salva:'El agua del páramo casi nunca falta: lo que falta es tratarla. Dejarla reposar o filtrarla con tela y luego hervirla, 3 minutos por encima de 2.000 m, permite beber toda la que el cuerpo pide.',
+    fuente:'CDC, Making Water Safe in an Emergency' },
+  agotamiento: { corta:'el agotamiento', titulo:'Agotamiento',
+    mato:'Cada noche en el suelo te quitó un poco más. Ya no te alcanzaba la fuerza para buscar leña, ni para caminar hasta el agua. Te quedaste quieto entre el pajonal.',
+    salva:'El suelo helado roba calor por conducción, mucho más rápido que el aire. Una capa gruesa de pajonal o de ramas, con aire atrapado entre ellas, entre el cuerpo y el suelo es parte central de cualquier protección contra el frío.',
+    fuente:'Wilderness Medical Society, guías de hipotermia accidental (2019)' },
+  extravio: { corta:'la propia cabeza', titulo:'Perdido',
+    mato:'Dejaste de distinguir lo que veías de lo que pensabas. Caminaste detrás de una voz que sabía el camino. El páramo no tiene caminos.',
+    salva:'Montañistas, navegantes solitarios y sobrevivientes de naufragios han descrito la sensación de una presencia que acompaña y aconseja en situaciones extremas. Puede dar ánimo, pero no ve el terreno: las decisiones se toman con lo que se ve, no con lo que se siente.',
+    fuente:'Suedfeld, P. (1987). «The “sensed presence” in unusual environments». Environment and Behavior, 19, 33–52' },
+  caida: { corta:'el risco', titulo:'La caída',
+    mato:'El borde estaba más cerca de lo que parecía. Las piernas no obedecían como antes. Una piedra suelta bastó.',
+    salva:'A esta altura, si alguien con dolor de cabeza y náuseas ya no puede caminar en línea recta, poniendo el talón delante de la punta del otro pie, tiene edema cerebral de altura: bajar es obligatorio y urgente.',
+    fuente:'CDC, Yellow Book: High-Altitude Travel and Altitude Illness' },
+  diarrea: { corta:'el agua sin hervir', titulo:'El agua cobró',
+    mato:'Los retorcijones empezaron días después del charco. Cada hora te vaciabas un poco más. No pudiste reponer lo que perdías.',
+    salva:'Las bacterias del agua sin tratar, como Campylobacter, suelen dar síntomas entre 2 y 5 días después de beberla; parásitos como Giardia, entre 1 y 2 semanas. Por eso el agua «que no hizo nada» no es prueba de nada. Hervirla rompe la cadena.',
+    fuente:'CDC, Campylobacter: Clinical Overview; CDC, About Giardia Infection' },
+  edema: { corta:'la altura', titulo:'Mal de altura',
+    mato:'El dolor de cabeza no se fue con el descanso. Después vino el vómito, y luego no podías caminar derecho. Seguiste arriba.',
+    salva:'El mal agudo de montaña empieza con dolor de cabeza y suele acompañarse de náuseas, mareo o cansancio. Si los síntomas empeoran en reposo, hay que bajar. Si aparece la marcha torpe, es edema cerebral: bajar de inmediato.',
+    fuente:'CDC, Yellow Book: High-Altitude Travel and Altitude Illness' },
+  pies: { corta:'los pies', titulo:'Pie de inmersión',
+    mato:'Dormiste con las botas empapadas. A la mañana los pies estaban blancos, hinchados, y no los sentías. Al segundo día ya no podías apoyarlos.',
+    salva:'El pie de inmersión puede aparecer incluso a unos 16 °C si los pies pasan mucho tiempo mojados: el pie mojado pierde calor unas 25 veces más rápido que el seco y los vasos se cierran. Hay que quitarse las medias mojadas y secar los pies.',
+    fuente:'NIOSH (CDC), Cold Stress: Cold-related Illnesses in Workers; NIOSH Fast Facts' },
+  infeccion: { corta:'una herida', titulo:'La herida',
+    mato:'Era un corte pequeño. Lo envolviste con un trapo sucio y seguiste. Al tercer día la mano ardía y el brazo tenía una línea roja que subía.',
+    salva:'Una herida se lava a fondo con agua limpia y jabón, sin tocarla con los dedos. Si quedó sucia, se deja abierta: cerrada atrapa las bacterias. Dolor, hinchazón, enrojecimiento, supuración o fiebre son señales de infección.',
+    fuente:'CDC, Emergency Wound Care After a Natural Disaster' }
+};
+
+const FINALES = {
+  rescate: { titulo:'El rescate',
+    texto:'El ruido llega antes que la forma: un helicóptero de rescate, bajo, siguiendo tu columna de humo. Alguien en el valle la vio. Te suben envuelto en una manta térmica y el páramo se encoge debajo hasta volverse una mancha dorada entre la niebla.' },
+  pie: { titulo:'De regreso a pie',
+    texto:'Bajas por la canaleta del risco agarrado a las macollas, con las rodillas temblando. Al anochecer oyes un motor: la carretera. Un camión de leche frena. El conductor no pregunta nada; te da su chaqueta.' },
+  moto: { titulo:'La moto',
+    texto:'El motor tose, se ahoga, y vuelve. Esta vez se queda. Bajas por la trocha en primera, con el freno de atrás apretado y el páramo cerrándose a tu espalda.' },
+  mineros: { titulo:'Con los mineros',
+    texto:'Te dan comida caliente, una carpa y un turno en la motobomba. La laguna se vuelve café un poco más cada día. En un mes bajas con ellos en un camión, con plata en el bolsillo y el olor del mercurio en la ropa.' },
+  quedarse: { titulo:'Quedarse',
+    texto:'Dejas abajo la vida que tenías. Terminas lo que Aurora empezó: medir, contar, cuidar. El próximo viajero te encontrará vivo.' }
+};
+
+// epílogo de la huella: el valle años después, sin juicio, con un dato real
+const EPILOGO = {
+  dato:'Los páramos de Colombia dan agua a cerca de 17 millones de personas, más o menos un tercio del país.',
+  fuente:'Instituto Humboldt, Biodiversidad 2015 (ficha 407)',
+  baja:'Años después, el río que baja del páramo de la Niebla sigue llegando limpio al valle. Los frailejones que dejaste en pie miden apenas unos centímetros más.',
+  media:'Años después, el río baja al valle más delgado en verano. En la turbera quedan cicatrices que todavía no se cierran.',
+  alta:'Años después, el cauce que baja del páramo llega turbio en invierno y casi seco en verano. Donde estaban los frailejones crece pasto de potrero.'
+};

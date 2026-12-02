@@ -1,87 +1,288 @@
 /* =====================================================================
-   JUEGO — ciclo del día, selección de cartas, efectos, finales.
-   No dibuja: entrega a index.html lo que hay que mostrar y al motor la
-   configuración de la escena.
+   JUEGO — ciclo del día, selección de cartas, efectos, cadena de
+   viajeros, finales y guardado. No dibuja: entrega a index.html lo que
+   hay que mostrar y al motor la configuración de la escena.
    ===================================================================== */
 const Juego = (() => {
 'use strict';
 const BARRAS = ['cuerpo','agua','calor','mente'];
 const clamp = v => Math.max(0, Math.min(100, v));
-let S = null;
+const azar = a => a[Math.floor(Math.random()*a.length)];
+const hoyISO = () => new Date().toISOString().slice(0,10);
+const CLAVE_PARTIDA='paramo.partida', CLAVE_CADENA='paramo.cadena';
+let S = null, C = null;   // S: la partida; C: la cadena de viajeros (lo que se hereda)
 
+/* ---------------- guardado (si falla, el juego sigue) ---------------- */
+function leer(k){ try{ const t=localStorage.getItem(k); return t?JSON.parse(t):null; }catch(e){ return null; } }
+function escribir(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function guardar(){ escribir(CLAVE_PARTIDA,S); escribir(CLAVE_CADENA,C); }
+function cadenaNueva(){ return { n:0, sabe:{}, paginas:[], huella:0, restos:null, historia:[] }; }
+
+/* ---------------- partida nueva: un viajero más en la cadena ---------------- */
+function mochila(){
+  const extra = ['navaja','chocolatina','poncho','linterna','gafas','llave-bujia','cuerda'];
+  const o = ['jarro','celular'];
+  while(o.length<4){ const x=azar(extra); if(!o.includes(x)) o.push(x); }
+  return o;
+}
 function nuevo(){
-  S = { cuerpo:60, agua:35, calor:45, mente:65, dia:1, m:0, zona:'turbera',
-        flags:{}, huella:0, usadas:{}, hoy:[], carta:null, fin:null, mundo:Mundo.nuevo() };
+  C = leer(CLAVE_CADENA) || cadenaNueva();
+  C.n++;
+  S = { viajero:C.n, cuerpo:65, agua:42, calor:56, mente:62, dia:1, m:0, zona:'turbera',
+        flags:{}, huella:C.huella, usadas:{}, hoy:[], carta:null, forzadas:[], estados:{},
+        objetos:mochila(), fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(), registro:[] };
+  S.forzadas.push('turbera-agua-turbia');           // la primera mañana siempre empieza con la sed
+  if(C.restos) S.flags['restos-'+C.restos.zona]=true;
+  guardar();
   return S;
 }
+function cargar(){
+  C = leer(CLAVE_CADENA) || cadenaNueva();
+  S = leer(CLAVE_PARTIDA);
+  if(!S || S.fin) return nuevo();
+  return S;
+}
+// el día terminó y aún es el mismo día del calendario: el páramo espera hasta mañana
+function bloqueado(){ return !!(S && S.cerrado && S.cerrado===hoyISO() && !/[?&]prueba/.test(location.search)); }
+function abrirDia(){ if(S){ S.cerrado=null; guardar(); } }
 
-/* ---------- condiciones declarativas ---------- */
+/* ---------------- condiciones declarativas ---------------- */
 function cumple(req){
   if(!req) return true;
   for(const k in req){
-    const v=req[k];
-    if(k==='flag' && !S.flags[v]) return false;
-    if(k==='sinFlag' && S.flags[v]) return false;
-    if(k.endsWith('Max') && BARRAS.includes(k.slice(0,-3)) && S[k.slice(0,-3)]>v) return false;
-    if(k.endsWith('Min') && BARRAS.includes(k.slice(0,-3)) && S[k.slice(0,-3)]<v) return false;
-    if(k==='clima' && !v.includes(S.mundo.clima)) return false;
-    if(k==='diaMin' && S.dia<v) return false;
+    const v=req[k], lista=Array.isArray(v)?v:[v];
+    switch(k){
+      case 'flag':      if(!lista.every(f=>S.flags[f])) return false; break;
+      case 'sinFlag':   if(lista.some(f=>S.flags[f])) return false; break;
+      case 'objeto':    if(!lista.every(o=>S.objetos.includes(o))) return false; break;
+      case 'sinObjeto': if(lista.some(o=>S.objetos.includes(o))) return false; break;
+      case 'sabe':      if(!lista.every(s=>C.sabe[s])) return false; break;
+      case 'noSabe':    if(lista.some(s=>C.sabe[s])) return false; break;
+      case 'clima':     if(!lista.includes(S.mundo.clima)) return false; break;
+      case 'temporada': if(S.mundo.temporada!==v) return false; break;
+      case 'estado':    if(!lista.every(e=>S.estados[e]&&S.estados[e].activo)) return false; break;
+      case 'sinEstado': if(lista.some(e=>S.estados[e])) return false; break;
+      case 'diaMin':    if(S.dia<v) return false; break;
+      case 'diaMax':    if(S.dia>v) return false; break;
+      case 'huellaMin': if(S.huella<v) return false; break;
+      case 'huellaMax': if(S.huella>v) return false; break;
+      case 'viajeroMin':if(S.viajero<v) return false; break;
+      case 'paginasMin':if(C.paginas.length<v) return false; break;
+      case 'fuego':     if((S.mundo.fuego>0 && S.mundo.fuegoZona===S.zona)!==v) return false; break;
+      case 'leñaMin':   if(S.mundo.leña<v) return false; break;
+      case 'fosforosMin': if(S.fosforos<v) return false; break;
+      case 'restos':    if(!C.restos || C.restos.encontrados || C.restos.zona!==S.zona) return false; break;
+      default:
+        if(k.endsWith('Max') && BARRAS.includes(k.slice(0,-3))){ if(S[k.slice(0,-3)]>v) return false; }
+        else if(k.endsWith('Min') && BARRAS.includes(k.slice(0,-3))){ if(S[k.slice(0,-3)]<v) return false; }
+    }
   }
   return true;
 }
 function disponible(c){
+  if(c.forzada) return false;                       // solo salen cuando algo las llama
   if(!(c.zonas.includes('*')||c.zonas.includes(S.zona))) return false;
   if(c.momentos && !c.momentos.includes(S.m)) return false;
   if(c.unaVez && S.usadas[c.id]) return false;
+  if(c.pagina && C.paginas.includes(c.pagina)) return false;
   if(S.hoy.includes(c.id)) return false;
   return cumple(c.requiere);
 }
 
-/* ---------- selección ---------- */
+/* ---------------- selección: forzadas, luego al azar ponderado por el mundo ---------------- */
+function pesoMundo(c){
+  let p=c.peso||1;
+  const t=c.tema;
+  if(t==='orientacion' && S.mundo.clima==='niebla') p*=2.5;
+  if(t==='agua' && S.agua<30) p*=2;
+  if(t==='fuego' && S.calor<35) p*=2;
+  if(t==='historia') p*=1.3;
+  if(t==='abelardo' && S.huella>3) p*=.3;
+  if(t==='acompanante') p*=1+Math.max(0,30-S.mente)/10;
+  return p;
+}
 function elegirCarta(){
   const lista=CARTAS.filter(disponible);
   if(!lista.length) return null;
-  const pesos=lista.map(c=>c.peso||1);
+  const pesos=lista.map(pesoMundo);
   let r=Math.random()*pesos.reduce((a,b)=>a+b,0);
   for(let i=0;i<lista.length;i++){ r-=pesos[i]; if(r<=0) return lista[i]; }
   return lista[lista.length-1];
 }
-// prepara la carta del momento actual; null si el día terminó
+const porId = id => CARTAS.find(c=>c.id===id);
+// prepara la carta del momento actual; null si la partida terminó o el día se cerró
 function siguiente(){
-  if(S.fin) return null;
-  while(S.m<=4){
+  if(S.fin || S.cerrado) return null;
+  if(S.carta) return porId(S.carta);
+  if(typeof Estados!=='undefined') Estados.vencer(S);           // los estados ocultos que vencen piden su carta
+  while(S.forzadas.length){ const id=S.forzadas.shift(); const c=porId(id); if(c && cumple(c.requiere)){ S.carta=id; guardar(); return c; } }
+  for(let vuelta=0; vuelta<6; vuelta++){
     const c=elegirCarta();
-    if(c){ S.carta=c.id; return c; }
-    S.m++;
+    if(c){ S.carta=c.id; guardar(); return c; }
+    if(S.m>=4) break;
+    pasoDelTiempo([]);                                           // un momento sin carta: pasa el tiempo
   }
-  S.carta=null; return null;
+  S.carta='noche-generica'; return porId('noche-generica');
 }
-const carta = () => CARTAS.find(c=>c.id===S.carta) || null;
+const carta = () => S && S.carta ? porId(S.carta) : null;
 
-/* ---------- aplicar una decisión ---------- */
+/* ---------------- textos con datos de la cadena ---------------- */
+function rellenar(t){
+  if(!t) return t;
+  const r=C.restos;
+  return t.replace(/\{viajero\}/g, S.viajero)
+          .replace(/\{anterior\}/g, r?r.viajero:S.viajero-1)
+          .replace(/\{causaAnterior\}/g, r&&CAUSAS[r.causa]?CAUSAS[r.causa].corta:'el frío')
+          .replace(/\{fosforos\}/g, S.fosforos)
+          .replace(/\{clima\}/g, Mundo.NOMBRE_CLIMA[S.mundo.clima]);
+}
+// la opción que de verdad se juega (si falta lo que pide, cambia por su «sino»)
+function opcion(c,lado){
+  let o=c[lado];
+  while(o.requiere && !cumple(o.requiere) && o.sino) o=o.sino;
+  return o;
+}
+// con hipotermia, la mente engaña: las opciones se presentan al revés de lo que son
+function engañado(){ return S.calor<=22 || !!(S.estados.hipotermia && S.estados.hipotermia.activo); }
+function etiqueta(c,lado){ const o=opcion(c,lado); return (engañado() && o.tEngaño) ? o.tEngaño : o.t; }
+
+/* ---------------- aplicar efectos ---------------- */
+function aplicar(o, out){
+  for(const k in (o.fx||{})){ S[k]=clamp(S[k]+o.fx[k]); out.fx[k]=(out.fx[k]||0)+o.fx[k]; }
+  [].concat(o.flag||[]).forEach(f=>S.flags[f]=true);
+  [].concat(o.quitaFlag||[]).forEach(f=>delete S.flags[f]);
+  if(o.huella){ S.huella=Math.max(0,S.huella+o.huella); out.huella=(out.huella||0)+o.huella; }
+  if(o.fosforos) S.fosforos=Math.max(0,S.fosforos+o.fosforos);
+  [].concat(o.da||[]).forEach(x=>{
+    const nuevos = x==='restos' ? (C.restos?C.restos.objetos:[]) : [x];   // lo que dejó el viajero anterior
+    nuevos.forEach(y=>{ if(!S.objetos.includes(y)) S.objetos.push(y); });
+    if(x==='restos' && C.restos){ out.c.push('Te llevas: '+(nuevos.join(', ')||'nada útil')+'.'); C.restos.encontrados=true; }
+  });
+  [].concat(o.quita||[]).forEach(x=>S.objetos=S.objetos.filter(y=>y!==x));
+  const w=S.mundo, mu=o.mundo||{};
+  if(mu.leña) w.leña=Math.max(0,w.leña+mu.leña);
+  if(mu.fuego!=null){ w.fuego=mu.fuego; w.fuegoZona=mu.fuego>0?S.zona:null; }
+  if(mu.frailejones) Mundo.dañar(S,'frailejones',-mu.frailejones);
+  if(mu.turbera) Mundo.dañar(S,'turbera',-mu.turbera);
+  if(mu.clima) w.clima=mu.clima;
+  if(o.estado && typeof Estados!=='undefined') Estados.iniciar(S,o.estado);
+  if(o.cura && typeof Estados!=='undefined') [].concat(o.cura).forEach(e=>Estados.curar(S,e));
+  if(o.forzar) S.forzadas.push(...[].concat(o.forzar));
+  if(o.ir && ZONAS[o.ir]) S.zona=o.ir;
+  if(o.aprende) aprender(o.aprende);
+  if(o.c) out.c.push(rellenar(o.c));
+  if(o.escena) out.escena=o.escena;
+  if(o.final) out.final=o.final;
+  if(o.muerte) out.muerte=o.muerte;
+}
+function aprender(id){ if(id && !C.sabe[id]){ C.sabe[id]=true; return true; } return false; }
+
+// una opción puede ser una prueba: si se cumplen las condiciones y la suerte acompaña, «bien»; si no, «mal»
+function resolver(o,out){
+  aplicar(o,out);
+  if(o.prueba){
+    const p=o.prueba, ok=cumple(p.req) && Math.random()<(p.p??1);
+    resolver(ok?p.bien:p.mal, out);
+  }
+}
+
+function pasoDelTiempo(notas){
+  const r=Mundo.paso(S,S.zona);
+  for(const k in r.fx){ S[k]=clamp(S[k]+r.fx[k]); }
+  notas.push(...r.notas);
+  if(typeof Estados!=='undefined') Estados.paso(S);
+  // rescate: humo sostenido con cielo despejado, o una llamada desde el risco
+  const w=S.mundo;
+  let p=0;
+  if(w.humo>=2 && w.clima==='despejado') p+= .12*w.humo + (S.flags['tres-fuegos']?.15:0);
+  if(S.flags.llamada) p+= .25;
+  if(p>0 && Math.random()<p && !S.forzadas.includes('rescate-llega')) S.forzadas.push('rescate-llega');
+  S.m++;
+  return r.fx;
+}
+
+/* ---------------- una decisión ---------------- */
 function elegir(lado){
   const c=carta(); if(!c) return null;
-  const o=c[lado];
   const antes={}; BARRAS.forEach(k=>antes[k]=S[k]);
-  for(const k in (o.fx||{})) S[k]=clamp(S[k]+o.fx[k]);
-  if(o.flag) S.flags[o.flag]=true;
-  if(o.huella) S.huella+=o.huella;
-  for(const k in (o.mundo||{})) S.mundo[k]=(S.mundo[k]||0)+o.mundo[k];
-  if(o.ir && ZONAS[o.ir]) S.zona=o.ir;
-  S.usadas[c.id]=true; S.hoy.push(c.id);
-  S.carta=null; S.m++;
-  return { c:o.c, fx:o.fx||{}, salva:c.salva, fuente:c.fuente, antes };
+  const out={ c:[], fx:{}, notas:[], paso:{} };
+  if(c.pagina && !C.paginas.includes(c.pagina)) C.paginas.push(c.pagina);
+  resolver(opcion(c,lado), out);
+  if(c.aprende && c.salva) aprender(c.aprende);
+  S.usadas[c.id]=true; S.hoy.push(c.id); S.carta=null;
+  S.registro.push({dia:S.dia, m:S.m, id:c.id, lado});
+  const res={ c:out.c.join(' '), fx:out.fx, salva:c.salva, fuente:c.fuente, antes, notas:out.notas, escena:out.escena||null };
+  if(out.final){ terminar(out.final); res.fin=S.fin; return res; }
+  if(out.muerte){ morir(out.muerte); res.fin=S.fin; return res; }
+  if(out.escena){ guardar(); return res; }           // la escena táctil decide antes de que pase el tiempo
+  cerrarMomento(res);
+  return res;
 }
-
-/* ---------- lo que se muestra ---------- */
-function vista(){
-  const c=carta(), z=ZONAS[S.zona];
-  const cfg=Object.assign({}, z.vista, Mundo.vista(S.mundo), c?c.escena:{}, { desnudos:S.huella });
-  if(!c){ // noche sin carta: fuego si lo armaste
-    Object.assign(cfg, S.flags.fuego ? {postura:'sentado', fuego:1, fogata:true} : {postura:'pie', viento:.35, rafagas:.3, rachas:true});
+// después de una carta (o de una escena) pasa el tiempo; si era de noche, termina el día
+function cerrarMomento(res){
+  if(S.fin) return res;
+  if(S.m>=4){
+    const fx=Mundo.noche(S,S.zona);
+    for(const k in fx) S[k]=clamp(S[k]+fx[k]);
+    res.paso=fx; res.noche=true;
+    if(typeof Estados!=='undefined') Estados.noche(S);
+    if(!revisarMuerte()){
+      S.dia++; S.m=0; S.hoy=[]; S.cerrado=hoyISO();
+      res.notas.push(...Mundo.amanecer(S));
+      res.finDia=true;
+    }
+  } else {
+    res.paso=pasoDelTiempo(res.notas);
+    revisarMuerte();
   }
-  return { cfg, m:Math.min(S.m,4), lugar: c ? z.lugar : (S.flags.fuego?'Noche junto al fuego':'Noche en el páramo') };
+  if(S.fin) res.fin=S.fin;
+  guardar();
+  return res;
+}
+// resultado de una escena táctil: efectos como los de una opción, y luego pasa el tiempo
+function resultadoEscena(o){
+  const out={ c:[], fx:{}, notas:[] };
+  resolver(o,out);
+  const res={ c:out.c.join(' '), fx:out.fx, notas:out.notas, antes:{} };
+  if(out.final){ terminar(out.final); res.fin=S.fin; guardar(); return res; }
+  return cerrarMomento(res);
 }
 
-return { nuevo, siguiente, carta, elegir, vista, cumple, get S(){ return S; }, BARRAS };
+/* ---------------- muerte y finales ---------------- */
+function revisarMuerte(){
+  if(S.fin) return true;
+  const b=BARRAS.find(k=>S[k]<=0);
+  if(b){ morir({cuerpo:'agotamiento',agua:'deshidratacion',calor:'hipotermia',mente:'extravio'}[b]); return true; }
+  return false;
+}
+function morir(causa){
+  S.fin={ tipo:'muerte', causa, dia:S.dia, m:S.m };
+  C.restos={ zona:S.zona, viajero:S.viajero, causa, objetos:S.objetos.filter(o=>o!=='celular'&&o!=='chocolatina') };
+  heredar('muerte', causa);
+}
+function terminar(tipo){
+  S.fin={ tipo, dia:S.dia, m:S.m };
+  if(tipo!=='quedarse') C.restos=null;
+  heredar(tipo);
+}
+function heredar(tipo,causa){
+  C.huella=Math.round(S.huella*.75);               // el páramo se recupera, pero muy despacio
+  C.historia.push({ viajero:S.viajero, dias:S.dia, final:tipo, causa:causa||null, huella:S.huella });
+  guardar(); escribir(CLAVE_PARTIDA,null);
+}
+
+/* ---------------- lo que se muestra ---------------- */
+function vista(){
+  const c=carta(), z=ZONAS[S.zona], w=S.mundo;
+  const fuegoAqui = w.fuego>0 && w.fuegoZona===S.zona;
+  const cfg=Object.assign({}, z.vista, Mundo.vista(w), { desnudos:S.huella, fuego:fuegoAqui?Math.min(1,.35+w.fuego*.65):0 },
+    fuegoAqui?{fogata:true, postura:'sentado'}:{}, c&&c.escena?c.escena:{});
+  if(S.fin && S.fin.tipo==='muerte') Object.assign(cfg,{ postura:'sentado', fuego:0, niebla:Math.max(cfg.niebla||0,.35) });
+  const m = S.cerrado ? 4 : Math.min(S.m,4);
+  return { cfg, m, lugar: z.lugar + ' · ' + Mundo.NOMBRE_CLIMA[w.clima] };
+}
+
+return { nuevo, cargar, guardar, bloqueado, abrirDia, siguiente, carta, opcion, etiqueta, engañado, elegir,
+  resultadoEscena, vista, cumple, rellenar, aprender, morir, terminar,
+  get S(){ return S; }, get C(){ return C; }, BARRAS };
 })();

@@ -1,0 +1,68 @@
+# Fuentes verificadas
+
+Cada dato de supervivencia, salud, botánica o mecánica que aparece en una carta («Lo que salva»), en una causa de muerte o en una escena está verificado aquí. **Sin fuente, no entra.** Verificado en diciembre de 2026.
+
+## Agua
+
+| Dato | Fuente |
+| --- | --- |
+| Filtrar o dejar reposar el agua turbia y luego hervirla; 1 minuto, o 3 por encima de 2.000 m | CDC, *Making Water Safe in an Emergency* |
+| *Campylobacter*: síntomas de 2 a 5 días después; el agua sin tratar es una vía de contagio | CDC, *Campylobacter: Clinical Overview* |
+| *Giardia*: síntomas de 1 a 2 semanas después; duran de 2 a 6 semanas | CDC, *About Giardia Infection* |
+| Los páramos de Colombia dan agua a cerca de 16,8–17 millones de personas (alrededor del 35 %) | Instituto Humboldt, *Biodiversidad 2015*, ficha 407. **No usar el 70 %**: esa cifra la dan PNUD, Parques Nacionales y WWF, no el Humboldt |
+| El musgo *Sphagnum* retiene unas 20–21 veces su peso en agua | Evaluación de la retención de agua en musgos, páramos de Mojanda (AGRIS-FAO); tesis de la Universidad de Concepción sobre *Sphagnum* |
+
+## Frío
+
+| Dato | Fuente |
+| --- | --- |
+| Hipotermia leve 32–35 °C, moderada 28–32 °C, grave < 28 °C (orientativo: la clasificación es clínica) | Wilderness Medical Society (2019), resumida en *American Family Physician* (2020); Manual MSD |
+| El temblor se debilita hacia 32 °C y cesa hacia 30 °C; aumenta la confusión | Ídem; StatPearls (NCBI), *Hypothermia* |
+| Desvestimiento paradójico en una parte importante de las muertes por hipotermia (fuentes secundarias: 20–50 %; no se usa la cifra) | StatPearls (NCBI) |
+| Aislar del suelo y cortar el viento son centrales; la ropa mojada no se quita hasta estar en un lugar cálido | Wilderness Medical Society (2019) |
+| Pie de inmersión incluso a unos 16 °C (60 °F) con los pies mojados; el pie mojado pierde calor unas 25 veces más rápido | NIOSH (CDC), *Cold-related Illnesses in Workers*; NIOSH *Fast Facts* |
+| Congelamiento: no frotar; no recalentar si hay riesgo de que vuelva a congelarse; calentar con calor corporal (axilas) | NIOSH; CDC, *Preventing Frostbite*; MedlinePlus |
+| Por encima de unos 3.500 m, temperaturas bajo cero de noche; heladas de −7 °C en el páramo de Berlín | *Freezing Risk in Tropical High-Elevation Anurans*, South American Journal of Herpetology; Agronegocios |
+
+## Altura y sol
+
+| Dato | Fuente |
+| --- | --- |
+| Mal agudo de montaña: dolor de cabeza con náuseas, mareo o cansancio; si empeora en reposo, bajar | CDC, Yellow Book, *High-Altitude Travel and Altitude Illness* |
+| Edema cerebral de altura: marcha torpe (prueba talón-punta); bajar de inmediato | Ídem |
+| Aparición del mal de altura de 6 a 12 horas después de subir | CDC Yellow Book (edición archivada de 2008); Manual Merck (6 a 10 h) |
+| La radiación UV aumenta alrededor de un 10 % por cada 1.000 m | OMS, *Radiación ultravioleta: preguntas frecuentes* |
+| Quemadura de los ojos (fotoqueratitis): síntomas horas después (de 30 min a 12 h); suele pasar en 24–48 h | Academia Americana de Oftalmología, EyeWiki; Cleveland Clinic |
+
+## Fuego y señales
+
+| Dato | Fuente |
+| --- | --- |
+| Yesca (pasto, hojas, ramitas secas) → astillas (menos de una pulgada) → leña; empezar pequeño; soplar suave en la base; no ahogar con demasiado material | Smokey Bear / Servicio Forestal de EE. UU., *How to Build Your Campfire* |
+| Triángulo del fuego: combustible, oxígeno y calor | Ídem; materiales de seguridad contra incendios |
+| Tres fuegos en triángulo como señal de auxilio; vegetación verde para humo blanco de día | Colorado Parks and Wildlife, *Survival Signals* |
+
+## Plantas, animales y minería
+
+| Dato | Fuente |
+| --- | --- |
+| El frailejón conserva sus hojas muertas pegadas al tronco; crece de 1 a 4 cm por año | Descripción botánica de *Espeletia*; estudio de lesiones en frailejones de Cundinamarca |
+| Frailejón: tallo cubierto de hojas marcescentes, médula voluminosa, pubescencia foliar | Revista Caldasia (Universidad Nacional) |
+| Chocolate tóxico para perros (teobromina); síntomas a las 6–12 h: vómito, diarrea, sed, inquietud | Manual Merck de Veterinaria, *Chocolate Toxicosis in Animals* |
+| El mercurio se evapora con facilidad; tóxico para el sistema nervioso; especialmente peligroso en la minería artesanal de oro | OMS, nota descriptiva *El mercurio y la salud* |
+| Presencia sentida en ambientes extremos (montañistas, navegantes, náufragos) | Suedfeld, P. (1987), *Environment and Behavior*, 19, 33–52; Geiger, J. (2009), *The Third Man Factor* |
+
+## Heridas
+
+| Dato | Fuente |
+| --- | --- |
+| Lavar con agua limpia y jabón; dejar abiertas las heridas sucias; señales de infección: dolor, hinchazón, enrojecimiento, supuración, fiebre | CDC, *Emergency Wound Care After a Natural Disaster* |
+
+## Mecánica de la moto
+
+| Dato | Fuente |
+| --- | --- |
+| El interruptor de apagado del manubrio en OFF impide arrancar; revisarlo primero | Manuales del propietario Honda y Polaris; guía de servicio Honda |
+| Bujía mojada (*wet fouling*): combustible u aceite la empapan; típico al ahogar el motor en frío | NGK, análisis de bujías; Polaris, *Wet Fouled Plug* |
+| Bujía con hollín seco (*carbon fouling*): mezcla muy rica, filtro de aire obstruido, uso a baja velocidad | NGK; Bosch, *Spark Plug Condition Identification* |
+| El agua en la gasolina se va al fondo; se drena por el tornillo de la cuba del carburador | Manuales Honda (drenaje de la cuba); guías de servicio |

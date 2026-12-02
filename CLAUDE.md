@@ -1,0 +1,11 @@
+# Instrucciones para Claude en este repositorio
+
+- **Idioma:** todo en español (código comentado, textos del juego, documentos). El dueño del proyecto es docente en Ibagué, Colombia.
+- **Antes de trabajar,** leer `docs/DISENO.md` (qué es el juego y qué se decidió) y `docs/ARTE.md` (reglas de arte).
+- **Lo visual es central.** El juego vive de su impacto visual. El arte generado por código se descartó como estilo final; el arte viene de ChatGPT según `docs/ARTE.md`, y el motor lo anima por capas.
+- **Veracidad:** los datos de supervivencia, salud y botánica deben verificarse con fuentes antes de escribirlos en una carta, y cada carta de aprendizaje cita su fuente.
+- **Sin dependencias externas** salvo justificación fuerte: el motor es WebGL2 propio. Debe funcionar abriendo `index.html` y desde GitHub Pages.
+- **Rendimiento:** objetivo iPhone 13 a 60 fps; mantener la calidad automática para equipos más lentos.
+- **Pruebas:** revisar visualmente con capturas (Playwright con Chromium y SwiftShader funciona) antes de dar algo por terminado.
+- **No suavizar el diseño:** el dueño pidió crudeza sin censura en la supervivencia, siempre con datos reales.
+- **Discutir, no complacer:** defender posiciones técnicas y de diseño cuando haya desacuerdo y proponer alternativas.

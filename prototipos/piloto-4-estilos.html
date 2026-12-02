@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Páramo · piloto visual</title>
+<style>
+  :root{
+    --pizarra:#1f2a31; --pizarra2:#2b3940; --niebla:#d9dcd3; --musgo:#6b7a52;
+    --plata:#b9c0aa; --turba:#7a5a34; --oro:#e0b25e; --herida:#a8432f;
+    --papel:#ece6d6; --tinta:#26231e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--pizarra);color:var(--niebla);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  .app{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  /* selector de piloto */
+  .pilotos{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px 10px 6px;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px}
+  .pilotos button{background:transparent;border:1px solid #475861;color:#aab3ad;border-radius:6px;
+    padding:6px 2px;line-height:1.25;cursor:pointer;font:inherit}
+  .pilotos button b{display:block;font-weight:600;color:var(--niebla)}
+  .pilotos button[aria-pressed="true"]{background:var(--niebla);color:var(--pizarra2);border-color:var(--niebla)}
+  .pilotos button[aria-pressed="true"] b{color:var(--pizarra)}
+  .pilotos button:focus-visible,.btn:focus-visible,.choice:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+  /* barras */
+  .barras{display:flex;justify-content:space-around;padding:6px 18px 4px}
+  .barra{display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;position:relative}
+  .barra svg{width:34px;height:34px;overflow:visible}
+  .barra span{font-family:system-ui,sans-serif;font-size:10.5px;color:#9aa49f}
+  .dot{position:absolute;top:-7px;left:50%;transform:translateX(-50%) scale(0);width:7px;height:7px;border-radius:50%;
+    background:var(--niebla);transition:transform .15s}
+  .dot.on{transform:translateX(-50%) scale(1)}
+  .dot.big.on{transform:translateX(-50%) scale(1.6)}
+  .barra.golpe svg{animation:golpe .5s}
+  @keyframes golpe{30%{transform:scale(1.25)}}
+  /* tiempo del día */
+  .dia{display:flex;align-items:center;gap:6px;justify-content:center;font-family:system-ui,sans-serif;
+    font-size:11px;color:#8d9893;padding:2px 0 8px}
+  .dia i{display:inline-block;width:18px;height:3px;border-radius:2px;background:#3d4c53}
+  .dia i.hecho{background:#7d8a83}.dia i.ahora{background:var(--oro)}
+  /* escena */
+  .escena{position:relative;margin:0 10px;border-radius:10px;overflow:hidden;aspect-ratio:4/5;max-height:52vh;
+    background:#33424a}
+  .escena svg{width:100%;height:100%;display:block}
+  .lugar{position:absolute;left:10px;top:10px;font-size:12.5px;color:#f1eee4;background:rgba(20,28,32,.55);
+    padding:3px 9px;border-radius:20px;font-style:italic}
+  /* carta */
+  .mesa{position:relative;height:200px;margin:-16px 18px 0;z-index:3}
+  .carta{position:absolute;inset:0;background:var(--papel);color:var(--tinta);border-radius:14px;
+    padding:18px 20px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);touch-action:none;cursor:grab;
+    display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;will-change:transform}
+  .carta.suelta{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+  .carta .quien{font-family:system-ui,sans-serif;font-size:11.5px;color:#7a6f5c;margin-bottom:8px}
+  .carta p{font-size:16.5px;line-height:1.42}
+  .carta .opcion{position:absolute;top:14px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;
+    padding:5px 9px;border-radius:6px;background:var(--tinta);color:var(--papel);opacity:0;transition:opacity .1s;max-width:46%}
+  .carta .izq{left:14px}.carta .der{right:14px;text-align:right}
+  .pista{margin-top:auto;font-family:system-ui,sans-serif;font-size:11.5px;color:#8a7f6a;text-align:center}
+  /* botones de elección accesibles */
+  .elecciones{display:flex;gap:8px;padding:12px 18px 6px}
+  .choice{flex:1;background:transparent;color:var(--niebla);border:1px solid #56666e;border-radius:8px;padding:10px 8px;
+    font-family:system-ui,sans-serif;font-size:13px;cursor:pointer}
+  /* consecuencia */
+  .mesa.abierta{height:auto;min-height:200px}
+  .consecuencia{position:relative;background:var(--papel);color:var(--tinta);border-radius:14px;padding:18px 20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);display:none;flex-direction:column}
+  .consecuencia.ver{display:flex}
+  .btn{margin-top:4px}
+  .consecuencia p{font-size:16px;line-height:1.45}
+  .efectos{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-family:system-ui,sans-serif;font-size:12px}
+  .efectos span{padding:3px 8px;border-radius:20px;background:#ddd5c0}
+  .efectos span.mal{background:#e8c9bf;color:#7b2c1e}.efectos span.bien{background:#cfd8bf;color:#3f4b2a}
+  .salva{border-left:3px solid var(--musgo);padding:6px 0 6px 10px;margin:4px 0 12px;font-size:14.5px;line-height:1.45}
+  .salva strong{display:block;font-family:system-ui,sans-serif;font-size:12px;color:#55623f;margin-bottom:2px}
+  .salva small{display:block;font-family:system-ui,sans-serif;font-size:10.5px;color:#8a7f6a;margin-top:4px}
+  .btn{align-self:flex-end;margin-top:auto;background:var(--tinta);color:var(--papel);border:0;border-radius:8px;
+    padding:10px 16px;font-family:system-ui,sans-serif;font-size:14px;cursor:pointer}
+  .nota{text-align:center;font-family:system-ui,sans-serif;font-size:11px;color:#77847e;padding:8px 18px 18px;line-height:1.4}
+  @media (prefers-reduced-motion:reduce){.carta.suelta,.dot,.barra.golpe svg{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="pilotos" role="group" aria-label="Versión del piloto">
+    <button data-p="0" aria-pressed="true"><b>P1 Grabado</b>3.ª persona</button>
+    <button data-p="1" aria-pressed="false"><b>P2 Pintura</b>3.ª persona</button>
+    <button data-p="2" aria-pressed="false"><b>P3 Grabado</b>1.ª persona</button>
+    <button data-p="3" aria-pressed="false"><b>P4 Pintura</b>1.ª persona</button>
+  </div>
+
+  <div class="barras" id="barras"></div>
+  <div class="dia" id="dia"></div>
+
+  <div class="escena" id="escena" aria-hidden="true"></div>
+
+  <div class="mesa" id="mesa">
+    <div class="carta" id="carta" tabindex="0" aria-live="polite">
+      <div class="opcion izq" id="optIzq"></div>
+      <div class="opcion der" id="optDer"></div>
+      <div class="quien" id="quien"></div>
+      <p id="texto"></p>
+      <div class="pista">Desliza la carta a un lado o al otro</div>
+    </div>
+    <div class="consecuencia" id="cons" aria-live="polite"></div>
+  </div>
+
+  <div class="elecciones" id="elecciones">
+    <button class="choice" id="bIzq"></button>
+    <button class="choice" id="bDer"></button>
+  </div>
+  <p class="nota">Piloto visual: la misma mañana en cuatro versiones. Cambia de versión arriba en cualquier momento; la partida sigue donde va.</p>
+</div>
+
+<script>
+/* ---------- datos ---------- */
+const BARRAS = [
+  {k:'cuerpo', n:'Cuerpo'}, {k:'agua', n:'Agua'}, {k:'calor', n:'Calor'}, {k:'mente', n:'Mente'}
+];
+const MOMENTOS = ['Madrugada','Mañana','Mediodía','Tarde','Anochecer'];
+const CARTAS = [
+ { momento:0, beat:'agua', lugar:'La turbera, 3.800 m',
+   quien:'Día 1 · Madrugada',
+   texto:'Pasaste la noche junto a la moto varada. Tienes la boca seca. El único agua cerca es un charco de la turbera, marrón como café cargado.',
+   izq:{t:'Beber ya', fx:{agua:25, mente:5}, flag:'estomago',
+        c:'El agua helada te devuelve el aliento. Por ahora no pasa nada. El agua del páramo cobra días después.'},
+   der:{t:'Filtrar y hervir', fx:{agua:20, calor:-10, cuerpo:-5},
+        c:'Pasas el agua por la camiseta y la hierves en el jarro de lata. Tarda. La camiseta queda empapada y el viento te la pega fría a la piel.'},
+   salva:'El color marrón viene de la materia orgánica de la turbera. Lo peligroso no se ve: bacterias y parásitos. Deja reposar o filtra con tela, y luego hierve. Por encima de 2.000 m, hierve 3 minutos: a esta altura el agua hierve por debajo de 90 °C.',
+   fuente:'CDC, Making Water Safe in an Emergency'
+ },
+ { momento:1, beat:'fuego', lugar:'La turbera, 3.800 m',
+   quien:'Día 1 · Mañana',
+   texto:'El viento sube por la ladera. Las brasas de anoche apenas humean. Al lado, un frailejón conserva su falda de hojas secas.',
+   izq:{t:'Arrancar sus hojas secas', fx:{calor:25}, huella:1,
+        c:'Las hojas prenden rápido y el calor te vuelve a las manos. El frailejón queda con el tronco desnudo. El páramo lo recordará.'},
+   der:{t:'Caminar para calentarte', fx:{cuerpo:-10, calor:10, agua:-5},
+        c:'Das vueltas hasta que el cuerpo responde. Gastas fuerza y agua, pero el frailejón sigue entero.'},
+   salva:'Las hojas muertas del frailejón no caen: se quedan pegadas al tronco y lo protegen del frío nocturno. Sin ellas, la planta queda expuesta. Y crece muy despacio, de 1 a 4 cm por año: lo que quemas en minutos tardó décadas.',
+   fuente:'Espeletia: descripción botánica; Universidad Javeriana (tasa de crecimiento)'
+ },
+ { momento:2, beat:'sendero', lugar:'Encrucijada en la niebla',
+   quien:'Día 1 · Mediodía',
+   texto:'La niebla se abre unos minutos. Hacia abajo brilla una laguna. Hacia arriba, un risco desde donde se vería el valle.',
+   izq:{t:'Bajar a la laguna', fx:{agua:15, calor:-10},
+        c:'Junto a la laguna hay agua de sobra, pero el aire húmedo te cala hasta los huesos.'},
+   der:{t:'Subir al risco', fx:{cuerpo:-15, agua:-10, mente:15},
+        c:'Arriba te falta el aire y el corazón golpea. Pero ves la carretera a lo lejos. Ya sabes hacia dónde caminar.'},
+   salva:'En el páramo la niebla puede cerrarse en minutos. Si te atrapa, detenerte es más seguro que caminar sin ver: perderte a ciegas gasta la energía y el calor que necesitas para la noche.',
+   fuente:'Recomendación general de montaña'
+ }
+];
+
+/* ---------- estado ---------- */
+let P = 0; // piloto
+let S;
+function reset(){ S = {cuerpo:60, agua:35, calor:45, mente:65, i:0, flags:{}, huella:0}; }
+reset();
+
+/* ---------- utilidades ---------- */
+function rng(seed){ let s = seed>>>0; return ()=>{ s = (s*1664525+1013904223)>>>0; return s/4294967296; }; }
+const $ = id => document.getElementById(id);
+const clamp = v => Math.max(0, Math.min(100, v));
+
+/* ---------- iconos de barras ---------- */
+const ICON = {
+  cuerpo:'M17 3a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM9 31l3-13l-4 1l2-6h14l2 6l-4-1l3 13h-4l-3-9l-3 9z',
+  agua:'M17 2C12 10 7 15 7 21a10 10 0 0 0 20 0c0-6-5-11-10-19z',
+  calor:'M17 2c2 6 9 9 9 18a9 9 0 0 1-18 0c0-5 3-7 4-11c1 3 2 4 3 5c1-4 1-8 2-12z',
+  mente:'M17 4a13 13 0 1 0 0 26a13 13 0 1 0 0-26zm0 5a8 8 0 1 1 0 16a8 8 0 1 1 0-16zm0 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z'
+};
+function pintarBarras(prev){
+  $('barras').innerHTML = BARRAS.map(b=>{
+    const v = S[b.k], h = 34*(v/100), low = v<=20;
+    return `<div class="barra" id="b-${b.k}" aria-label="${b.n} ${v} de 100">
+      <div class="dot" id="d-${b.k}"></div>
+      <svg viewBox="0 0 34 34"><defs><clipPath id="c-${b.k}"><rect x="0" y="${34-h}" width="34" height="${h}"/></clipPath></defs>
+        <path d="${ICON[b.k]}" fill="#3d4c53" fill-rule="evenodd"/>
+        <path d="${ICON[b.k]}" fill="${low?'#c25a43':'#d9dcd3'}" fill-rule="evenodd" clip-path="url(#c-${b.k})"/>
+      </svg><span>${b.n}</span></div>`;
+  }).join('');
+  if(prev) BARRAS.forEach(b=>{ if(prev[b.k]!==S[b.k]){ const el=$('b-'+b.k); el.classList.add('golpe'); } });
+}
+function pintarDia(){
+  const m = S.i < CARTAS.length ? CARTAS[S.i].momento : 3;
+  $('dia').innerHTML = MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"></i>`).join('') +
+    `<span style="margin-left:6px">${MOMENTOS[Math.min(m,4)]}</span>`;
+}
+
+/* ================= ILUSTRACIÓN ================= */
+/* paletas */
+const PAL = {
+  grabado:{cielo:['#2c3a42','#5d6b6a','#c9a35c'], sol:'#e8c172', m:['#4a5856','#3a4746','#2b3634'], suelo:'#3f4a37',
+           suelo2:'#2f3829', charco:'#1b2326', reflejo:'#9b8a5e', tinta:'#151a18', plata:'#c7cbb7', falda:'#3b3226',
+           niebla:'#d8d6c8'},
+  pintura:{cielo:['#3b4c5c','#8b8f8a','#e2b56c'], sol:'#f3cf86', m:['#6e7b85','#55636b','#3d4a4f'], suelo:'#58654a',
+           suelo2:'#3c4733', charco:'#3a2c1d', reflejo:'#c9a565', tinta:'#1d2220', plata:'#d6dbc7', falda:'#4a3b2a',
+           niebla:'#e6e4da'}
+};
+
+function cresta(r, y0, amp, step=16, w=400){
+  let pts=[], y=y0;
+  for(let x=-20; x<=w+20; x+=step){ y = y0 + (r()-.5)*amp + Math.sin(x/70+r())*amp*.4; pts.push([x,y]); }
+  let d=`M-20 520 L${pts[0][0]} ${pts[0][1].toFixed(1)}`;
+  for(let i=1;i<pts.length;i++){ const [x,y]=pts[i], [px,py]=pts[i-1]; d+=` Q${px} ${py.toFixed(1)} ${((px+x)/2).toFixed(1)} ${((py+y)/2).toFixed(1)}`; }
+  return d+` L${w+20} 520 Z`;
+}
+
+/* frailejón: x,y = base del tronco; s = escala */
+function frailejon(x,y,s,P,estilo,r,desnudo){
+  const H = 52*s, tw = 12*s, gr = estilo==='grabado';
+  const lw = gr?0.8:0;
+  let g = `<g>`;
+  if(desnudo){
+    g += `<path d="M${x-tw*.28} ${y} L${x-tw*.24} ${y-H} L${x+tw*.24} ${y-H} L${x+tw*.28} ${y}Z" fill="#7b6a52" stroke="${P.tinta}" stroke-width="${lw}"/>`;
+  } else {
+    // falda de hojas muertas: más ancha arriba, desflecada
+    let d=`M${x-tw*.42} ${y}`;
+    const n=7;
+    for(let k=0;k<=n;k++){ const yy=y-H*(k/n), w=tw*(.42+.18*(k/n)); d+=` L${x-w-(r()*2*s)} ${yy}`; }
+    d+=` L${x+tw*.6} ${y-H}`;
+    for(let k=n;k>=0;k--){ const yy=y-H*(k/n), w=tw*(.42+.18*(k/n)); d+=` L${x+w+(r()*2*s)} ${yy}`; }
+    g += `<path d="${d}Z" fill="${gr?'url(#rayado)':P.falda}" stroke="${P.tinta}" stroke-width="${lw}"/>`;
+    if(!gr){ for(let k=0;k<10;k++){ const yy=y-H*(k/10)-r()*3*s; g+=`<path d="M${x-tw*.5} ${yy} q${tw*.5} ${4*s} ${tw} 0" stroke="#2b2218" stroke-width="${.9*s}" fill="none" opacity=".55"/>`; }
+      g+=`<path d="M${x+tw*.15} ${y} L${x+tw*.2} ${y-H}" stroke="#7a6548" stroke-width="${2*s}" opacity=".5"/>`; }
+  }
+  const cx=x, cy=y-H;
+  // hojas viejas colgando bajo la roseta
+  for(let k=0;k<9;k++){ const a=Math.PI*(.12+.76*(k/8)), L=(9+r()*4)*s;
+    g+=`<path d="M${cx} ${cy} L${cx+Math.cos(a)*L*1.4} ${cy+Math.sin(a)*L*.7}" stroke="${gr?P.tinta:'#8a7a5c'}" stroke-width="${2.2*s}" stroke-linecap="round" opacity="${gr?.7:.9}"/>`; }
+  // roseta: dos capas de hojas lanceoladas, peludas y plateadas
+  const capa=(n,L0,col,stroke,op)=>{ let o='';
+    for(let k=0;k<n;k++){
+      const a = -Math.PI*.97 + (k/(n-1))*Math.PI*.94 + (r()-.5)*.12, L=(L0+r()*5)*s;
+      const ex=cx+Math.cos(a)*L, ey=cy+Math.sin(a)*L*.85;
+      const mx=cx+Math.cos(a)*L*.5, my=cy+Math.sin(a)*L*.5*.85;
+      const nx=-Math.sin(a)*4.2*s, ny=Math.cos(a)*4.2*s;
+      o+=`<path d="M${cx} ${cy} Q${mx+nx} ${my+ny} ${ex} ${ey} Q${mx-nx} ${my-ny} ${cx} ${cy}Z" fill="${col}" stroke="${stroke}" stroke-width="${gr?.6:.35}" opacity="${op}"/>`;
+    } return o; };
+  g += capa(13, 21, gr?'#a9ae98':'#a3ab93', gr?P.tinta:'#7d846d', 1);
+  g += capa(11, 15, P.plata, gr?P.tinta:'#9aa28a', 1);
+  g += `<ellipse cx="${cx}" cy="${cy-5*s}" rx="${4.5*s}" ry="${8*s}" fill="${gr?'#e3e5d6':'#e6eadb'}" stroke="${gr?P.tinta:'none'}" stroke-width=".6"/>`;
+  if(!gr) g += `<ellipse cx="${cx-3*s}" cy="${cy-8*s}" rx="${9*s}" ry="${4*s}" fill="#fff6dc" opacity=".25"/>`;
+  return g+'</g>';
+}
+
+function pajonal(r,P,estilo,y0,y1,n){
+  let g='';
+  for(let i=0;i<n;i++){
+    const y=y0+(y1-y0)*Math.pow(r(),.8), x=r()*420-10, s=.4+((y-y0)/(y1-y0))*1.4;
+    const c = estilo==='grabado'? P.tinta : (r()<.5?'#7d7a4c':'#5e6a42');
+    let tufts='';
+    for(let k=0;k<5;k++){ const a=(-.6+k*.3+(r()-.5)*.2); tufts+=`M${x} ${y} q${a*6*s} ${-6*s} ${a*12*s} ${-10*s-r()*4*s} `; }
+    g+=`<path d="${tufts}" stroke="${c}" stroke-width="${estilo==='grabado'?.7:1.1}" fill="none" opacity="${estilo==='grabado'?.75:.85}"/>`;
+  }
+  return g;
+}
+
+function persona3(x,y,beat,P){
+  return `<g transform="translate(${x} ${y}) scale(1.45) translate(${-x} ${-y})">${persona3b(x,y,beat,P)}</g>`;
+}
+function persona3b(x,y,beat,P){
+  const t=P.tinta;
+  if(beat==='agua') // agachada junto al charco
+    return `<g fill="${t}"><circle cx="${x+4}" cy="${y-17}" r="3.4"/>
+      <path d="M${x+2} ${y-14} C${x-6} ${y-12} ${x-8} ${y-4} ${x-6} ${y} L${x+6} ${y} C${x+6} ${y-4} ${x+9} ${y-8} ${x+8} ${y-12}Z"/>
+      <path d="M${x+6} ${y-10} L${x+12} ${y-3}" stroke="${t}" stroke-width="2"/></g>`;
+  if(beat==='fuego') // sentada ante el fuego
+    return `<g><g fill="${t}"><circle cx="${x}" cy="${y-19}" r="3.4"/>
+      <path d="M${x-5} ${y-15} C${x-8} ${y-8} ${x-8} ${y-3} ${x-7} ${y} L${x+9} ${y} L${x+5} ${y-5} C${x+5} ${y-9} ${x+4} ${y-14} ${x+3} ${y-15}Z"/></g>
+      <ellipse cx="${x+18}" cy="${y-1}" rx="10" ry="4" fill="#f2a24a" opacity=".35"/>
+      <path d="M${x+14} ${y} q2 -9 4 -11 q2 5 4 11z" fill="#f0a446"/><path d="M${x+16} ${y} q1 -5 2 -6 q1 3 2 6z" fill="#ffe08a"/></g>`;
+  // de pie
+  return `<g fill="${t}"><circle cx="${x}" cy="${y-24}" r="3.4"/>
+    <path d="M${x-4} ${y-20} L${x+4} ${y-20} L${x+5} ${y-9} L${x+3} ${y} L${x+1} ${y} L${x} ${y-8} L${x-1} ${y} L${x-3} ${y} L${x-5} ${y-9}Z"/></g>`;
+}
+
+function moto(x,y,P,op){
+  const t=P.tinta;
+  return `<g opacity="${op}" transform="translate(${x} ${y}) scale(1.25) translate(${-x} ${-y})">
+    <circle cx="${x}" cy="${y}" r="6.5" fill="none" stroke="${t}" stroke-width="2.6"/>
+    <circle cx="${x+27}" cy="${y}" r="6.5" fill="none" stroke="${t}" stroke-width="2.6"/>
+    <path d="M${x+9} ${y-2} L${x+19} ${y-2} L${x+21} ${y-9} L${x+8} ${y-9}Z" fill="${t}"/>
+    <path d="M${x+8} ${y-10} C${x+10} ${y-15} ${x+17} ${y-15} ${x+20} ${y-11}Z" fill="${t}"/>
+    <path d="M${x-1} ${y-11} L${x+9} ${y-12}" stroke="${t}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M${x+20} ${y-11} L${x+27} ${y} M${x+20} ${y-11} L${x+23} ${y-18} L${x+27} ${y-19}" stroke="${t}" stroke-width="2" fill="none"/>
+    <path d="M${x} ${y} L${x+9} ${y-6}" stroke="${t}" stroke-width="2"/></g>`;
+}
+
+function defs(estilo,P){
+  return `<defs>
+    <linearGradient id="gCielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${P.cielo[0]}"/><stop offset=".6" stop-color="${P.cielo[1]}"/><stop offset="1" stop-color="${P.cielo[2]}"/></linearGradient>
+    <linearGradient id="gSuelo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${P.suelo}"/><stop offset="1" stop-color="${P.suelo2}"/></linearGradient>
+    <radialGradient id="gSol"><stop offset="0" stop-color="${P.sol}" stop-opacity=".95"/><stop offset="1" stop-color="${P.sol}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gBrasa"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".9"/><stop offset=".5" stop-color="#e2672e" stop-opacity=".45"/><stop offset="1" stop-color="#e2672e" stop-opacity="0"/></radialGradient>
+    <pattern id="rayado" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="4" height="4" fill="${P.falda}"/><line x1="0" y1="0" x2="0" y2="4" stroke="${P.tinta}" stroke-width="1.3"/></pattern>
+    <pattern id="rayadoSuave" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="${P.tinta}" stroke-width=".6" opacity=".45"/></pattern>
+    <filter id="fNiebla" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="${estilo==='pintura'?9:3}"/></filter>
+    <filter id="fGrano"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/>
+      <feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .38  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="fPincel"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="${estilo==='pintura'?6:0}"/></filter>
+  </defs>`;
+}
+
+function cielo(estilo,P,beat,horiz){
+  let g='';
+  if(estilo==='grabado'){
+    // bandas planas
+    const bandas=[P.cielo[0],'#3c4a4f','#56635f','#7f7c5e',P.cielo[2]];
+    bandas.forEach((c,i)=>{ g+=`<rect x="0" y="${i*(horiz/bandas.length)}" width="400" height="${horiz/bandas.length+1}" fill="${c}"/>`; });
+    g+=`<circle cx="270" cy="${horiz-8}" r="26" fill="${P.sol}"/>`;
+    for(let i=0;i<7;i++) g+=`<line x1="0" x2="400" y1="${horiz-60+i*7}" y2="${horiz-60+i*7}" stroke="${P.tinta}" stroke-width=".5" opacity=".35"/>`;
+  } else {
+    g+=`<rect width="400" height="${horiz+20}" fill="url(#gCielo)"/>`;
+    g+=`<circle cx="270" cy="${horiz-6}" r="120" fill="url(#gSol)"/>`;
+    // nubes pintadas
+    g+=`<g filter="url(#fNiebla)" opacity=".75">
+       <ellipse cx="110" cy="${horiz-110}" rx="140" ry="18" fill="#9aa1a1"/>
+       <ellipse cx="320" cy="${horiz-85}" rx="120" ry="14" fill="#c7b99a"/>
+       <ellipse cx="200" cy="${horiz-150}" rx="170" ry="16" fill="#58656e"/></g>`;
+  }
+  if(beat==='fuego'){ // más frío y viento
+    g+=`<rect width="400" height="${horiz+20}" fill="#2b3d4d" opacity=".35"/>`;
+  }
+  return g;
+}
+
+function viento(estilo,P){
+  let g=''; const r=rng(99);
+  for(let i=0;i<14;i++){ const y=40+r()*300, x=r()*400, L=40+r()*80;
+    g+=`<path d="M${x} ${y} q${L/2} ${-6} ${L} 0" stroke="${estilo==='grabado'?P.tinta:'#eef0ea'}" stroke-width="${estilo==='grabado'?.8:1.4}" fill="none" opacity="${estilo==='grabado'?.5:.35}"/>`; }
+  return g;
+}
+
+function nieblaCapas(estilo,P,y,dens){
+  if(estilo==='grabado'){
+    let g=''; const r=rng(Math.round(y));
+    for(let i=0;i<Math.round(3*dens);i++){ const yy=y+i*8, x0=-20+r()*60;
+      let d=`M${x0} ${yy}`; for(let x=x0;x<420;x+=40) d+=` q20 ${-3-r()*3} 40 0`;
+      g+=`<path d="${d}" stroke="${P.niebla}" stroke-width="${1.8-i*.3}" fill="none" stroke-linecap="round" opacity="${.6-i*.12}" stroke-dasharray="${30+r()*40} ${8+r()*20}"/>`; }
+    return g;
+  }
+  return `<g filter="url(#fNiebla)">
+    <ellipse cx="80" cy="${y}" rx="200" ry="${16*dens}" fill="${P.niebla}" opacity=".55"/>
+    <ellipse cx="330" cy="${y+18}" rx="220" ry="${14*dens}" fill="${P.niebla}" opacity=".5"/>
+    <ellipse cx="200" cy="${y+40}" rx="260" ry="${12*dens}" fill="${P.niebla}" opacity="${.25*dens}"/></g>`;
+}
+
+function manchas(estilo,P,y0,seed){
+  const r=rng(seed); let g='';
+  if(estilo==='pintura'){
+    g+=`<g filter="url(#fNiebla)" opacity=".55">`;
+    for(let i=0;i<9;i++){ const y=y0+r()*(500-y0), sc=(y-y0)/(500-y0)+.3;
+      g+=`<ellipse cx="${r()*400}" cy="${y}" rx="${(40+r()*70)*sc}" ry="${(6+r()*8)*sc}" fill="${r()<.5?'#6e5a37':'#7f8a55'}"/>`; }
+    g+='</g>';
+  } else {
+    for(let i=0;i<7;i++){ const y=y0+r()*(500-y0), sc=(y-y0)/(500-y0)+.3;
+      g+=`<ellipse cx="${r()*400}" cy="${y}" rx="${(40+r()*60)*sc}" ry="${(5+r()*7)*sc}" fill="url(#rayadoSuave)"/>`; }
+  }
+  return g;
+}
+/* ---- tercera persona: plano general ---- */
+function escena3(estilo,beat){
+  const P=PAL[estilo], r=rng(7), H=228;
+  let s=`<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">`+defs(estilo,P);
+  s+=cielo(estilo,P,beat,H);
+  // cordilleras
+  const strokeM = estilo==='grabado'?`stroke="${P.tinta}" stroke-width=".8"`:'';
+  s+=`<path d="${cresta(r,H-70,40,22)}" fill="${P.m[0]}" ${strokeM} filter="url(#fPincel)"/>`;
+  if(estilo==='grabado') s+=`<path d="${cresta(rng(8),H-62,36,22)}" fill="url(#rayadoSuave)"/>`;
+  s+=nieblaCapas(estilo,P,H-34,1);
+  s+=`<path d="${cresta(r,H-30,26,18)}" fill="${P.m[1]}" ${strokeM} filter="url(#fPincel)"/>`;
+  s+=`<path d="${cresta(r,H-6,10,14)}" fill="${P.m[2]}" ${strokeM}/>`;
+  // suelo
+  s+=`<rect x="0" y="${H}" width="400" height="${500-H}" fill="url(#gSuelo)"/>`;
+  s+=manchas(estilo,P,H+8,3);
+  if(estilo==='grabado') for(let i=0;i<26;i++){ const y=H+6+i*i*.42; s+=`<line x1="0" x2="400" y1="${y}" y2="${y}" stroke="${P.tinta}" stroke-width=".5" opacity=".3"/>`; }
+  // senderos en la encrucijada
+  if(beat==='sendero'){
+    const c = estilo==='grabado'?'#8a8466':'#9b9374';
+    s+=`<path d="M190 500 C200 420 205 360 205 330 C190 300 150 270 110 250 L118 248 C160 266 205 292 215 325 C240 290 280 262 320 240 L326 243 C292 266 252 296 225 332 C228 370 232 430 240 500Z" fill="${c}" opacity=".7"/>`;
+    s+=`<ellipse cx="96" cy="252" rx="46" ry="7" fill="${estilo==='grabado'?'#8f9a95':'#a9b8b6'}" opacity=".9"/>`; // laguna
+  }
+  // charcos de la turbera
+  [[90,300,48,7],[250,342,62,9],[150,410,80,11],[330,268,34,5]].forEach(([x,y,rx,ry])=>{
+    s+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${P.charco}" ${estilo==='grabado'?`stroke="${P.tinta}" stroke-width=".8"`:''}/>`;
+    s+=`<ellipse cx="${x+rx*.15}" cy="${y-ry*.2}" rx="${rx*.55}" ry="${ry*.35}" fill="${P.reflejo}" opacity="${estilo==='grabado'?.55:.45}"/>`;
+  });
+  s+=pajonal(r,P,estilo,H+4,500,estilo==='grabado'?110:150);
+  // moto en la niebla
+  s+=moto(70,H+18,P,beat==='sendero'?0:.55);
+  // frailejones (ordenados por profundidad)
+  const fr=[[330,H+12,.24],[42,H+16,.26],[160,H+10,.2],[270,H+18,.27],[300,H+40,.42],[118,H+52,.5],[60,H+66,.6],[352,H+96,.85],[178,H+80,.62],[30,H+150,1.2],[392,H+200,1.55],[214,H+30,.36]];
+  fr.sort((a,b)=>a[1]-b[1]).forEach(([x,y,sc],i)=>{
+    const desnudo = beat!=='agua' && S.huella>0 && i===6; // el frailejón que arrancaste
+    s+=frailejon(x,y,sc,P,estilo,rng(20+i),desnudo);
+  });
+  // figura
+  const fx = beat==='agua'?236:beat==='fuego'?150:214, fy = beat==='agua'?336:beat==='fuego'?342:338;
+  s+=persona3(fx,fy,beat,P);
+  if(beat==='fuego') s+=viento(estilo,P);
+  if(beat==='sendero') s+=nieblaCapas(estilo,P,H+60,1.4);
+  else s+=nieblaCapas(estilo,P,H+6,.8);
+  if(estilo==='pintura') s+=`<rect width="400" height="500" filter="url(#fGrano)" opacity=".35"/>`;
+  else s+=`<rect width="400" height="500" fill="none" stroke="${P.tinta}" stroke-width="6"/>`;
+  return s+'</svg>';
+}
+
+/* ---- primera persona ---- */
+function manos(estilo,P){
+  const gr=estilo==='grabado', piel = gr?'#b99673':'#c99c78', sombra='#8a644a', luz='#e2b994';
+  const st = gr?`stroke="${P.tinta}" stroke-width="1.6" stroke-linejoin="round"`:'';
+  // borde superior: yemas de los dedos de ambas manos (palmas arriba, dedos hacia adelante)
+  let top=''; const tips=[[150,371],[166,366],[182,366],[196,372],[204,372],[218,366],[234,366],[250,371]];
+  tips.forEach(([x,y],i)=>{ top+=` Q${x-1} ${y-9} ${x+7} ${y-1}`; });
+  const palmas=`M152 500 C130 478 112 450 112 420 C112 404 118 392 128 384 L142 376 ${top.replace(/^ /,'')} L258 376 L272 384 C282 392 288 404 288 420 C288 450 270 478 248 500Z`;
+  return `<g>
+    <path d="M70 500 L118 462 L176 492 L172 500Z" fill="#34404a" ${st}/>
+    <path d="M330 500 L282 462 L224 492 L228 500Z" fill="#34404a" ${st}/>
+    <path d="${palmas}" fill="${piel}" ${st}/>
+    ${gr?'':`<path d="M118 430 C130 470 270 470 282 430 C276 476 124 476 118 430Z" fill="${sombra}" opacity=".35"/>`}
+    <!-- agua turbia en el cuenco -->
+    <path d="M136 402 C150 386 250 386 264 402 C258 424 142 424 136 402Z" fill="#5a3f24" ${st}/>
+    <path d="M168 398 C185 392 222 392 236 398 C220 401 184 401 168 398Z" fill="#caa566" opacity=".6"/>
+    <!-- pulgares sobre el borde exterior -->
+    <path d="M114 418 C104 398 112 372 132 360 C140 356 146 362 142 370 C134 384 130 400 132 418Z" fill="${piel}" ${st}/>
+    <path d="M286 418 C296 398 288 372 268 360 C260 356 254 362 258 370 C266 384 270 400 268 418Z" fill="${piel}" ${st}/>
+    <!-- separación de dedos y unión de las manos -->
+    <path d="M160 372 L162 386 M176 368 L177 384 M190 372 L191 386 M210 372 L209 386 M224 368 L223 384 M240 372 L238 386 M200 380 L200 476"
+      stroke="${sombra}" stroke-width="${gr?1.5:1.2}" fill="none" opacity=".75" stroke-linecap="round"/>
+    <path d="M150 440 C170 450 190 452 196 450 M250 440 C230 450 210 452 204 450" stroke="${sombra}" stroke-width="1" fill="none" opacity=".5"/>
+    ${gr?'':`<path d="M126 378 C134 368 140 366 146 368" stroke="${luz}" stroke-width="2" fill="none" opacity=".7"/><path d="M274 378 C266 368 260 366 254 368" stroke="${luz}" stroke-width="2" fill="none" opacity=".7"/>`}
+  </g>`;
+}
+function aliento(estilo){
+  return estilo==='grabado'
+    ? `<g fill="none" stroke="#e8e5d8" stroke-width="1.3" opacity=".75"><path d="M184 336 q14 -10 28 -3 q12 -8 24 0"/><path d="M194 324 q12 -7 22 -2"/></g>`
+    : `<g filter="url(#fNiebla)" opacity=".4"><ellipse cx="210" cy="330" rx="38" ry="10" fill="#f4f2ea"/><ellipse cx="226" cy="316" rx="22" ry="6" fill="#f4f2ea"/></g>`;
+}
+function hoguera(estilo,P){
+  const st = estilo==='grabado'?`stroke="${P.tinta}" stroke-width="1.4"`:'';
+  let g=`<ellipse cx="200" cy="470" rx="190" ry="110" fill="url(#gBrasa)" opacity=".8"/>`;
+  [[120,440],[160,470],[240,470],[280,440],[200,486]].forEach(([x,y])=> g+=`<ellipse cx="${x}" cy="${y}" rx="26" ry="15" fill="#5d5e58" ${st}/>`);
+  g+=`<path d="M150 450 L250 430 M160 432 L245 455" stroke="#2a211a" stroke-width="9" stroke-linecap="round"/>`;
+  g+=`<ellipse cx="200" cy="444" rx="34" ry="9" fill="#ff9f43" opacity=".9"/><ellipse cx="200" cy="442" rx="16" ry="4" fill="#ffe08a"/>`;
+  g+=`<g fill="#8a8a85" opacity=".6"><circle cx="196" cy="410" r="6"/><circle cx="205" cy="390" r="8"/><circle cx="214" cy="366" r="10"/></g>`;
+  // manos abiertas hacia el fuego
+  const piel = estilo==='grabado'?'#b99673':'#c99c78';
+  g+=`<path d="M70 500 C78 470 92 448 108 436 L104 410 C103 402 112 400 114 408 L118 428 L120 400 C120 392 130 392 130 400 L130 426 L136 404 C138 396 147 398 146 406 L140 430 L150 418 C155 412 162 418 158 424 L140 452 C132 468 126 484 124 500Z" fill="${piel}" ${st}/>`;
+  g+=`<path d="M 330.0 500 C 322.0 470 308.0 448 292.0 436 L 296.0 410 C 297.0 402 288.0 400 286.0 408 L 282.0 428 L 280.0 400 C 280.0 392 270.0 392 270.0 400 L 270.0 426 L 264.0 404 C 262.0 396 253.0 398 254.0 406 L 260.0 430 L 250.0 418 C 245.0 412 238.0 418 242.0 424 L 260.0 452 C 268.0 468 274.0 484 276.0 500 Z" fill="${piel}" ${st}/>`;
+  g+=`<path d="M60 500 L96 470 L130 492 L128 500Z M340 500 L304 470 L270 492 L272 500Z" fill="#34404a" ${st}/>`;
+  return g;
+}
+function escena1(estilo,beat){
+  const P=PAL[estilo], r=rng(11), H=150;
+  let s=`<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">`+defs(estilo,P);
+  s+=cielo(estilo,P,beat,H);
+  const strokeM = estilo==='grabado'?`stroke="${P.tinta}" stroke-width=".8"`:'';
+  s+=`<path d="${cresta(r,H-34,22,24)}" fill="${P.m[1]}" ${strokeM} filter="url(#fPincel)"/>`;
+  s+=nieblaCapas(estilo,P,H-14,1);
+  s+=`<rect x="0" y="${H}" width="400" height="${500-H}" fill="url(#gSuelo)"/>`;
+  s+=manchas(estilo,P,H+8,5);
+  if(estilo==='grabado') for(let i=0;i<30;i++){ const y=H+4+i*i*.38; s+=`<line x1="0" x2="400" y1="${y}" y2="${y}" stroke="${P.tinta}" stroke-width=".5" opacity=".3"/>`; }
+  if(beat==='sendero'){
+    const c = estilo==='grabado'?'#8a8466':'#9b9374';
+    s+=`<path d="M120 500 C150 400 180 300 190 230 C170 200 120 175 60 158 L70 154 C130 168 185 190 200 222 C215 190 270 168 330 152 L338 157 C280 176 225 200 210 232 C215 300 250 400 290 500Z" fill="${c}" opacity=".75"/>`;
+    s+=`<ellipse cx="50" cy="160" rx="60" ry="8" fill="${estilo==='grabado'?'#8f9a95':'#a9b8b6'}"/>`;
+    s+=`<path d="M318 152 L345 108 L372 152Z" fill="${P.m[2]}" ${strokeM}/>`;
+  }
+  if(beat==='agua'){ // charco grande ante ti
+    s+=`<ellipse cx="200" cy="300" rx="190" ry="44" fill="${P.charco}" ${estilo==='grabado'?`stroke="${P.tinta}" stroke-width="1"`:''}/>`;
+    s+=`<ellipse cx="230" cy="290" rx="90" ry="12" fill="${P.reflejo}" opacity=".5"/>`;
+  }
+  s+=pajonal(r,P,estilo,H+4,500,estilo==='grabado'?90:130);
+  // frailejones grandes en los bordes
+  const fr=[[60,H+24,.42],[330,H+20,.38],[250,H+12,.26],[130,H+40,.55],[24,H+170,1.7],[380,H+150,1.5]];
+  fr.forEach(([x,y,sc],i)=>{ const desnudo = beat!=='agua' && S.huella>0 && i===6; s+=frailejon(x,y,sc,P,estilo,rng(40+i),desnudo); });
+  if(beat==='agua'){ s+=`<g transform="translate(0 -40)">${manos(estilo,P)}${aliento(estilo)}</g>`; }
+  if(beat==='fuego'){ s+=`<g transform="translate(0 -46)">${hoguera(estilo,P)}</g>`; s+=viento(estilo,P); }
+  if(beat==='sendero'){ s+=nieblaCapas(estilo,P,H+40,1.3); }
+  if(estilo==='pintura') s+=`<rect width="400" height="500" filter="url(#fGrano)" opacity=".35"/>`;
+  else s+=`<rect width="400" height="500" fill="none" stroke="${P.tinta}" stroke-width="6"/>`;
+  // viñeta
+  s+=`<radialGradient id="vin" cx=".5" cy=".55" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><rect width="400" height="500" fill="url(#vin)"/>`;
+  return s+'</svg>';
+}
+
+function pintarEscena(){
+  const estilo = (P===0||P===2)?'grabado':'pintura', primera = P>=2;
+  const c = CARTAS[Math.min(S.i, CARTAS.length-1)];
+  $('escena').innerHTML = (primera?escena1:escena3)(estilo,c.beat) + `<div class="lugar">${c.lugar}</div>`;
+}
+
+/* ================= CARTA ================= */
+const carta=$('carta'), cons=$('cons');
+function pintarCarta(){
+  if(S.i>=CARTAS.length) return fin();
+  const c=CARTAS[S.i];
+  carta.style.display='flex'; cons.classList.remove('ver'); $('mesa').classList.remove('abierta');
+  carta.classList.remove('suelta'); carta.style.transform=''; carta.style.opacity=1;
+  $('quien').textContent=c.quien; $('texto').textContent=c.texto;
+  $('optIzq').textContent=c.izq.t; $('optDer').textContent=c.der.t;
+  $('bIzq').textContent='← '+c.izq.t; $('bDer').textContent=c.der.t+' →';
+  $('elecciones').style.visibility='visible';
+  pintarEscena(); pintarDia();
+}
+function vistaPrevia(lado){
+  BARRAS.forEach(b=>{ const d=$('d-'+b.k); if(!d) return; d.className='dot'; });
+  if(!lado) return;
+  const fx=CARTAS[S.i][lado].fx;
+  Object.entries(fx).forEach(([k,v])=>{ const d=$('d-'+k); if(d) d.className='dot on'+(Math.abs(v)>=15?' big':''); });
+}
+function elegir(lado){
+  const c=CARTAS[S.i], o=c[lado], prev={...S};
+  Object.entries(o.fx).forEach(([k,v])=> S[k]=clamp(S[k]+v));
+  if(o.flag) S.flags[o.flag]=true;
+  if(o.huella) S.huella+=o.huella;
+  pintarBarras(prev);
+  carta.classList.add('suelta');
+  carta.style.transform=`translateX(${lado==='izq'?-140:140}%) rotate(${lado==='izq'?-24:24}deg)`; carta.style.opacity=0;
+  $('elecciones').style.visibility='hidden';
+  setTimeout(()=>{
+    carta.style.display='none';
+    let extra='';
+    if(S.i===2 && S.flags.estomago) extra='<p style="margin-top:8px"><em>Hacia el mediodía sientes un retorcijón. El charco de la madrugada empieza a cobrar.</em></p>';
+    const ef = Object.entries(o.fx).map(([k,v])=>`<span class="${v<0?'mal':'bien'}">${BARRAS.find(b=>b.k===k).n} ${v>0?'+':''}${v}</span>`).join('');
+    cons.innerHTML = `<p>${o.c}</p>${extra}<div class="efectos">${ef}</div>
+      <div class="salva"><strong>Lo que salva</strong>${c.salva}<small>Fuente: ${c.fuente}</small></div>
+      <button class="btn" id="seguir">Seguir</button>`;
+    cons.classList.add('ver'); $('mesa').classList.add('abierta');
+    $('seguir').onclick=()=>{ S.i++; pintarCarta(); };
+    $('seguir').focus({preventScroll:true});
+  }, 320);
+}
+function fin(){
+  carta.style.display='none'; $('elecciones').style.visibility='hidden';
+  const muerto = BARRAS.find(b=>S[b.k]<=0);
+  cons.innerHTML = `<p><strong>Fin del piloto.</strong></p>
+    <p style="margin-top:6px">${muerto?`Tu ${muerto.n.toLowerCase()} llegó a cero.`:'Llegas a la tarde con vida.'} En el juego completo el día seguiría hasta el anochecer y el refugio.</p>
+    <p style="margin-top:6px">Ahora cambia de versión arriba y vuelve a jugar la misma mañana para comparar.</p>
+    <button class="btn" id="otra">Jugar de nuevo</button>`;
+  cons.classList.add('ver'); $('mesa').classList.add('abierta');
+  $('otra').onclick=()=>{ reset(); pintarBarras(); pintarCarta(); };
+  pintarDia(); pintarEscena();
+}
+
+/* arrastre */
+let x0=null, dx=0;
+carta.addEventListener('pointerdown',e=>{ x0=e.clientX; dx=0; carta.setPointerCapture(e.pointerId); carta.classList.remove('suelta'); });
+carta.addEventListener('pointermove',e=>{
+  if(x0===null) return; dx=e.clientX-x0;
+  carta.style.transform=`translateX(${dx}px) rotate(${dx/14}deg)`;
+  const lado = dx<-30?'izq':dx>30?'der':null;
+  $('optIzq').style.opacity = lado==='izq'?Math.min(1,(-dx-30)/50):0;
+  $('optDer').style.opacity = lado==='der'?Math.min(1,(dx-30)/50):0;
+  vistaPrevia(lado);
+});
+function soltar(){
+  if(x0===null) return; x0=null;
+  $('optIzq').style.opacity=0; $('optDer').style.opacity=0; vistaPrevia(null);
+  if(Math.abs(dx)>90) elegir(dx<0?'izq':'der');
+  else { carta.classList.add('suelta'); carta.style.transform=''; }
+}
+carta.addEventListener('pointerup',soltar); carta.addEventListener('pointercancel',soltar);
+$('bIzq').onclick=()=>elegir('izq'); $('bDer').onclick=()=>elegir('der');
+$('bIzq').onmouseenter=()=>vistaPrevia('izq'); $('bDer').onmouseenter=()=>vistaPrevia('der');
+$('bIzq').onmouseleave=$('bDer').onmouseleave=()=>vistaPrevia(null);
+carta.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') elegir('izq'); if(e.key==='ArrowRight') elegir('der'); });
+
+/* selector de piloto */
+document.querySelectorAll('.pilotos button').forEach(b=> b.onclick=()=>{
+  P=+b.dataset.p;
+  document.querySelectorAll('.pilotos button').forEach(o=>o.setAttribute('aria-pressed', o===b));
+  pintarEscena();
+});
+
+pintarBarras(); pintarCarta();
+</script>
+</body>
+</html>

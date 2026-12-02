@@ -243,8 +243,11 @@ function cerrarMomento(res){
 function resultadoEscena(o){
   const out={ c:[], fx:{}, notas:[] };
   resolver(o,out);
-  const res={ c:out.c.join(' '), fx:out.fx, notas:out.notas, antes:{} };
+  const res={ c:out.c.join(' '), fx:out.fx, notas:out.notas, antes:{}, salva:o.salva, fuente:o.fuente };
+  if(o.aprende) aprender(o.aprende);
   if(out.final){ terminar(out.final); res.fin=S.fin; guardar(); return res; }
+  // una escena larga se come más de un momento (sin saltarse la noche)
+  for(let k=1; k<(o.tiempo||1) && S.m<3 && !S.fin; k++){ pasoDelTiempo(res.notas); revisarMuerte(); }
   return cerrarMomento(res);
 }
 

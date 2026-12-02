@@ -33,6 +33,12 @@ const CARTAS = [
   der:{ t:'Dejarla para después', fx:{mente:-4}, flag:'moto-pendiente',
         c:'La miras un rato. Sin herramientas ni luz, cualquier cosa que toques puede empeorarla.' } },
 
+{ id:'moto-otra-vez', zonas:['turbera'], momentos:[0,1,2], requiere:{flag:'moto-revisar', diaMin:2}, peso:2, tema:'moto',
+  escena:{ postura:'pie' },
+  texto:'La moto te espera inclinada en el barro, con las ruedas medio hundidas. Ya sabes algo de ella. No todo.',
+  izq:{ t:'Volver a revisarla', escena:{tipo:'moto'}, c:'Te arrodillas junto al motor otra vez.' },
+  der:{ t:'Hoy no', fx:{mente:-2}, c:'La dejas. El barro sube un poco más por las ruedas cada día.' } },
+
 { id:'turbera-frailejon-hojas', zonas:['turbera','frailejonal'], momentos:[1,2], peso:2, unaVez:true, tema:'fuego',
   escena:{ postura:'sentado', fogata:true, fuego:.25, viento:.6, rafagas:.5, rachas:true },
   texto:'El viento sube por la ladera. Las brasas apenas humean. Al lado, un frailejón conserva su falda de hojas secas.',
@@ -263,9 +269,9 @@ const CARTAS = [
 { id:'mineros-pieza', zonas:['laguna'], requiere:{flag:['mineros-visto','moto-sin-pieza']}, peso:4, unaVez:true, tema:'moto',
   escena:{ postura:'pie' },
   texto:'Les cuentas lo de la moto. El joven se ríe: «Aquí tenemos de todo menos plata». Saca de una caja una bujía nueva y la hace girar entre los dedos.',
-  izq:{ t:'Pagar con trabajo', fx:{cuerpo:-15, agua:10}, huella:1, flag:'deuda', da:['pieza'],
-        c:'Dos turnos en la canaleta, con el agua café hasta las rodillas. La bujía es tuya.' },
-  der:{ t:'Darle tu celular', requiere:{objeto:'celular'}, quita:['celular'], da:['pieza'],
+  izq:{ t:'Pagar con trabajo', fx:{cuerpo:-15, agua:10}, huella:1, flag:'deuda', da:['pieza','llave-bujia'],
+        c:'Dos turnos en la canaleta, con el agua café hasta las rodillas. La bujía es tuya, y te prestan una llave para ponerla.' },
+  der:{ t:'Darle tu celular', requiere:{objeto:'celular'}, quita:['celular'], da:['pieza','llave-bujia'],
         c:'Lo mira, lo enciende, sonríe. Te tira la bujía. Ya no tienes cómo llamar a nadie.',
         sino:{ t:'Irte sin la pieza', fx:{mente:-6}, c:'No tienes nada que les sirva.' } } },
 

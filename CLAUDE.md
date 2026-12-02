@@ -7,6 +7,6 @@
 - **Sin dependencias externas** salvo justificación fuerte: el motor es WebGL2 propio. Debe funcionar desde GitHub Pages o un servidor local (`python3 -m http.server`); abrir `index.html` directo desde el disco no carga las texturas.
 - **Arte:** `arte/capas/*.png` se cargan tal cual; los sprites se empaquetan en `arte/atlas.png` y sus recortes viven en `js/atlas.js`. Si cambias una hoja de `arte/sprites/`, regenera el atlas.
 - **Rendimiento:** objetivo iPhone 13 a 60 fps; mantener la calidad automática para equipos más lentos.
-- **Pruebas:** revisar visualmente con capturas (Playwright con Chromium y SwiftShader funciona) antes de dar algo por terminado.
+- **Pruebas:** revisar visualmente con capturas (Playwright con Chromium y SwiftShader funciona) antes de dar algo por terminado. `index.html?prueba` salta el cierre del día. Cada dato nuevo de una carta va primero a `docs/FUENTES.md`.
 - **No suavizar el diseño:** el dueño pidió crudeza sin censura en la supervivencia, siempre con datos reales.
 - **Discutir, no complacer:** defender posiciones técnicas y de diseño cuando haya desacuerdo y proponer alternativas.

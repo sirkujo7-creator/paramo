@@ -61,19 +61,29 @@ El Frasco (simulador de ecosistema aparte) fue **descartado**.
 
 ## Estado actual
 
-- `index.html` + `js/motor.js` (v2): el motor compone el arte pintado de `arte/` por capas, con parallax, niebla entre cordilleras, viento que mece frailejones y pajonal, luz continua por hora (madrugada, mañana, mediodía, tarde, noche), fuego que ilumina y partículas (vaho, chispas, humo, rachas).
-- Escena de muestra de 4 cartas: madrugada (agua), mañana (fuego y frailejón), mediodía (encrucijada en la niebla), tarde (fuego o caminar), y final nocturno según la decisión.
-- **Decisión de arte:** el arte generado por código se descartó (se veía turbio). El arte viene de ChatGPT según `docs/ARTE.md`.
+Versión 1 del núcleo (`docs/NUCLEO.md`), construida por etapas:
+
+- **Archivos:** `js/datos/zonas.js`, `js/datos/cartas.js` y `js/datos/finales.js` (solo datos); `js/mundo.js` (simulación y estados ocultos); `js/juego.js` (ciclo, selección, efectos, cadena, finales, guardado); `js/escenas.js` (escenas táctiles); `js/motor.js` (solo dibujo); `js/sonido.js`; `index.html` (interfaz).
+- **Ciclo:** 5 momentos por día; la noche cierra el día y el juego espera a la siguiente sesión. Con `?prueba` en la dirección se puede seguir sin esperar.
+- **Mundo:** temporada seca o de lluvias, clima por momento (despejado, niebla, llovizna, granizo), temperatura, viento, fuego y leña, humo visible, daños diferidos a la turbera y al arroyo.
+- **Zonas:** turbera, frailejonal, laguna, risco y alero de roca, unidas por encrucijadas. Mientras llega el arte de cada zona, todas usan el mismo suelo y cambian plantas, objetos, viento y niebla.
+- **Cadena de viajeros:** cada partida es el «viajero N». Se heredan lo aprendido, las páginas leídas del cuaderno de Aurora, la huella (que se recupera un 25 % por viajero) y, si murió, sus cosas en la zona donde cayó.
+- **Estados ocultos:** diarrea por agua sin tratar, mal de altura y edema, quemadura de los ojos, pie de inmersión, herida infectada, congelamiento e hipotermia. Con hipotermia, las opciones engañan.
+- **Finales:** muerte (con «Lo que mató y lo que salva»), rescate, regreso a pie, la moto, con los mineros y quedarse (oculto). Epílogo de la huella con un dato real sobre el agua.
+- **Escenas táctiles:** el fuego (armar por capas, piedras o el cuerpo contra el viento, encender, soplar con ritmo) y la moto (una causa oculta por partida; cada prueba cuesta tiempo y cambiar varias cosas a la vez impide aprender cuál fue). Hechas con formas simples hasta que llegue su arte.
+- **Cartas:** 82, de supervivencia y de historia (Aurora, don Abelardo, mineros, perro, acompañante). Cada «Lo que salva» cita su fuente en `docs/FUENTES.md`.
+- **Balance (simulado con 500 partidas):** jugando al azar se muere el día 2; jugando con cuidado se llega al día 5 a 10. Falta afinarlo jugando de verdad.
 - `prototipos/`: pilotos anteriores y el motor procedural v1, solo como referencia.
 
 ## Hoja de ruta
 
 1. ~~Generar las capas y sprites con ChatGPT y guardarlos en `arte/`.~~ Hecho.
 2. ~~Adaptar el motor para componer el arte por capas.~~ Hecho (motor v2).
-3. Separar el contenido de las cartas en datos (`js/cartas.js` o JSON).
-4. Núcleo: Senderos, barras, simulación del páramo y estados ocultos.
-5. Escenas (fuego, estimación), refugio, Palacio y Hanói.
-6. Progresión, finales y pulido de sonido.
+3. ~~Separar el contenido de las cartas en datos.~~ Hecho.
+4. ~~Núcleo: Senderos, barras, simulación del páramo y estados ocultos.~~ Hecho (v1).
+5. ~~Escenas del fuego y de la moto.~~ Hecho (v1, con formas simples). Faltan estimación, refugio, Palacio y Hanói (v2).
+6. Arte de zonas, caminata y piezas de las escenas (`docs/ARTE.md`).
+7. Progresión, mapa-cuaderno, pulido de sonido y balance con partidas reales.
 
 ## Datos ya verificados (usados en cartas)
 

@@ -306,7 +306,7 @@ async function init(contenedor, fnEstado, alCargar){
   const imgs=await Promise.all(claves.map(k=>cargarImagen(RUTA+rutas[k]).then(im=>{ listas++; alCargar&&alCargar(listas/claves.length); return im; })));
   claves.forEach((k,i)=>tex[k]=textura(imgs[i]));
   Object.assign(W,{ cfg:null, m:0, luzDe:LUZ[0], luzA:LUZ[0], luzK:1, luz:LUZ[0], flash:1, flashDir:-1, pendiente:null, intro:1,
-    fuego:0, fuegoObj:0, open:0, openT:-1, punch:0 });
+    fuego:0, fuegoObj:0, open:0, openT:-1, punch:0, foco:null, focoK:0, focoZ:1, focoP:[200,300] });
   aplicar({postura:'agachado'},0);
   new ResizeObserver(redimensionar).observe(host); redimensionar();
 }
@@ -343,6 +343,12 @@ function escena(cfg,m,inmediato){
 // cambia el fuego sin transición (lo usa la escena táctil del fuego)
 function fuego(v){ if(W.cfg){ W.fuegoObj=v; if(v>0&&!W.cfg.fogata){ W.cfg.fogata=true; construirMundo(); } } }
 function reaccion(){ W.punch=1; }
+// acerca la cámara a la fogata o a la moto mientras se juega una escena táctil (null = soltar)
+function enfocar(que){
+  W.foco=que;
+  if(que==='fogata'){ W.focoP=[FOGATA[0],FOGATA[1]-30]; W.focoZ=2.1; if(W.cfg&&!W.cfg.fogata){ W.cfg.fogata=true; construirMundo(); } }
+  if(que==='moto'){ W.focoP=[318,330]; W.focoZ=2.2; if(W.cfg&&!W.cfg.moto){ W.cfg.moto=true; construirMundo(); } }
+}
 function refrescar(){ if(W.cfg) construirMundo(); }
 
 /* ---------------- BUCLE ---------------- */
@@ -372,8 +378,12 @@ function dibujar(dt){
   const fuegoNoche=1+L.night*1.2;
   const flicker=W.fuego*(.82+.18*Math.sin(T*23)*Math.sin(T*7.3)+.08*Math.random())*fuegoNoche;
   const frioCam=Math.max(0,Math.min(1,(36-s.calor)/16));
-  const zoom=1+.01*Math.sin(T*.21)+W.punch*.022+W.intro*W.flash*.1;
-  const cam=[Math.sin(T*.07)*5+(Math.random()-.5)*frioCam*.8, Math.sin(T*.05)*2+(Math.random()-.5)*frioCam*.5, zoom];
+  W.focoK+=((W.foco?1:0)-W.focoK)*Math.min(1,dt*1.8);
+  const fz=1+(W.focoZ-1)*W.focoK;
+  const zoom=(1+.01*Math.sin(T*.21)+W.punch*.022+W.intro*W.flash*.1)*fz;
+  // acercamiento: el punto enfocado se lleva hacia el centro de la escena
+  const fx=-(W.focoP[0]-200)*zoom*W.focoK, fy=-(W.focoP[1]-300)*zoom*W.focoK;
+  const cam=[Math.sin(T*.07)*5+(Math.random()-.5)*frioCam*.8+fx, Math.sin(T*.05)*2+(Math.random()-.5)*frioCam*.5+fy, zoom];
   const espesor=Math.max(W.thickBase*(1-W.open*.9), W.flash*.97);
   const fpos=W.fuego>.01?FOGATA:[-999,-999];
   const comun=p=>{ set(p,'uRes',[cw,ch]); set(p,'uCover',cover); set(p,'uCam',cam); set(p,'uTime',T); set(p,'uWind',wind); set(p,'uGust',W.gustAmp*.5);
@@ -429,5 +439,5 @@ function dibujar(dt){
   gl.bindVertexArray(prog.vq.post); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 function start(){ if(running) return; running=true; last=performance.now(); requestAnimationFrame(cuadro); }
-return { init, start, escena, fuego, reaccion, refrescar };
+return { init, start, escena, fuego, enfocar, reaccion, refrescar };
 })();

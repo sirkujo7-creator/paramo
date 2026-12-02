@@ -1,13 +1,14 @@
 # Núcleo del juego — especificación de la primera versión jugable
 
-Meta: pasar de la escena de muestra (4 cartas fijas) a un juego con días completos, zonas, un páramo simulado que genera las cartas, estados ocultos y finales. Leer antes `docs/DISENO.md`.
+Meta: pasar de la escena de muestra (4 cartas fijas) a un juego con días completos, zonas, un páramo simulado que genera las cartas, estados ocultos, finales y dos escenas que se juegan con las manos (el fuego y la moto). Leer antes `docs/DISENO.md`.
 
 ## Alcance de la versión 1
 
 - 5 zonas, unas 60 cartas, 3 finales (rescate, regreso a pie, muerte con explicación).
 - Un día por sesión, 5 momentos por día (madrugada, mañana, mediodía, tarde, noche).
 - Guardado de la partida y de lo aprendido en `localStorage` (con `try/catch`; el juego debe funcionar aunque falle).
-- Las escenas de minijuegos (fuego, estimación), el refugio, el Palacio y Hanói quedan para la versión 2. En esta versión, la noche se resuelve con una carta y se cierra el día.
+- **Cartas más escenas:** las decisiones grandes se toman con cartas; las acciones concretas se hacen con las manos en dos escenas táctiles: **el fuego** y **la moto** (ver sección "Escenas"). No es un juego de solo decisiones.
+- La escena de estimación, el refugio, el Palacio y Hanói quedan para la versión 2. En esta versión, la noche se resuelve con una carta (o con la escena del fuego) y se cierra el día.
 
 ## Archivos
 
@@ -95,6 +96,32 @@ Cuentan en silencio y aparecen como cartas forzadas cuando vencen. Ejemplos: mal
 - Crudo, concreto y sin moraleja. Dos o tres frases.
 - Cada `salva` enseña un solo dato útil y cita su fuente; si no hay fuente verificada, la carta no lleva `salva`.
 - Las consecuencias deben sentirse físicas: frío en la piel, botas mojadas, mareo.
+
+## Escenas (versión 1)
+
+Una escena se abre cuando una carta lo pide (`escena: { tipo: 'fuego' }`) y ocupa toda la pantalla sobre el mundo, que sigue vivo detrás: viento, niebla, luz. Se juega con el dedo, dura de 1 a 3 minutos y devuelve un resultado que vuelve al flujo de cartas. Cada escena enseña probando **una variable a la vez** (el minijuego "Misterios cotidianos" del diseño).
+
+### El fuego
+
+- **Objetivo:** prender y mantener un fuego con lo que hay.
+- **Elementos arrastrables:** yesca (pajonal seco, hojarasca, papel de la mochila), astillas, leña gruesa, piedras para el corta-viento; fósforos o encendedor con usos limitados.
+- **Acciones:** armar la fogata por capas arrastrando cada material, poner piedras o el propio cuerpo contra el viento, encender, y soplar manteniendo el dedo con ritmo (soplar fuerte apaga, soplar suave aviva).
+- **Por qué falla** (el juego lo muestra después de cada intento, sin decir la solución completa): yesca húmeda, leña demasiado gruesa al principio, capas apretadas que ahogan el aire, viento sin protección.
+- **Resultado:** fuerza del fuego → Calor; humo visible → probabilidad de rescate; usar hojas de frailejón vivo → huella.
+- **Aprende:** el triángulo del fuego (combustible, oxígeno, calor) y el orden yesca → astillas → leña. Verificar con fuentes antes de escribir los textos.
+
+### La moto
+
+- **Objetivo:** encontrar por qué no arranca y repararla, si se puede.
+- **Causa oculta, distinta en cada partida:** por ejemplo, bujía mojada o carbonizada, carburador ahogado, agua en la gasolina, filtro de aire empapado, cable de bujía suelto, o un daño que no tiene arreglo sin piezas.
+- **Acciones:** tocar partes de la moto para inspeccionarlas (tanque, bujía, filtro, carburador, cables), usar herramientas de la mochila o encontradas, intentar arrancar.
+- **Regla del método científico:** cada prueba cuesta tiempo (avanza el momento del día) y a veces recursos. Probar varias cosas a la vez impide saber cuál funcionó.
+- **Resultado:** moto reparada → final "La moto"; diagnóstico correcto sin pieza → saber qué buscar (por ejemplo, negociar con los mineros).
+- **Aprende:** mecánica básica de una moto de trocha. Verificar cada diagnóstico con manuales o fuentes técnicas.
+
+### Cómo encajan con el arte
+
+Las escenas usan un acercamiento de la cámara del motor sobre la fogata o la moto y piezas nuevas del atlas (yesca, astillas, leña, partes de la moto). Mientras no exista ese arte, se pueden armar con formas simples, pero el arte final se pide a ChatGPT siguiendo `docs/ARTE.md`.
 
 ## Arte pendiente para la versión 1
 

@@ -18,6 +18,7 @@ from piezas import mascara, componentes, orden_lectura
 
 RAIZ = os.path.join(os.path.dirname(__file__), '..')
 MARGEN = 6           # píxeles transparentes alrededor de cada pieza
+ESCALA_FIGURAS = .6  # las figuras animadas vienen a unos 1.500 px de alto
 ANCHO = 4096         # ancho del atlas
 
 # hoja: (nombres en orden de lectura, escala, umbral de alfa, celda de detección, unión)
@@ -29,14 +30,8 @@ HOJAS = {
     # posturas completas: misma escala que personaje.png
     'personaje-posturas-1': (['dormir', 'soplar', 'reparar', 'tiritar'], 1, 40, 4, 3),
     'personaje-posturas-2': (['escribir', 'cojear', 'visera', 'tendido'], 1, 40, 4, 3),
-    # piezas del títere: vienen más grandes que las posturas; se igualan con la escala
-    'personaje-piezas-perfil': (['cabezaP', 'bufandaCuelloP', 'torsoP', 'mochilaP', 'bufandaPuntaP',
-                                 'brazoP', 'brazoP2', 'antebrazoP', 'antebrazoP2', 'manoAbiertaP', 'manoCerradaP',
-                                 'musloP', 'musloP2', 'piernaP', 'piernaP2'], .62, 80, 2, 1),
-    'personaje-piezas-espalda': (['cabezaE', 'torsoE', 'brazoE', 'brazoE2', 'bufandaPuntaE',
-                                  'antebrazoE', 'antebrazoE2', 'antebrazoE3', 'antebrazoE4',
-                                  'manoAbiertaE', 'manoAbiertaE2', 'manoCerradaE', 'manoCerradaE2',
-                                  'musloE', 'musloE2', 'piernaE', 'piernaE2'], .62, 80, 2, 1),
+    # figura completa para animar por deformación (herramientas/esqueleto.py)
+    # (las capas de las figuras animadas, generadas por herramientas/esqueleto.py, se agregan solas abajo)
     # manos en primer plano para las escenas táctiles
     'manos': (['manoFosforo', 'manosAgua', 'manoPalma', 'manoCongelada', 'manoNavaja'], .7, 80, 2, 1),
 }
@@ -83,8 +78,21 @@ def sin_motas(pieza, umbral):
         if w * h < grande * .02: a[y:y+h, x:x+w, 3] = 0
     return Image.fromarray(a, 'RGBA')
 
-def recortar_hojas():
+def capas_generadas():
+    """Capas que escribe herramientas/esqueleto.py: se recortan enteras, igual que su malla."""
     piezas = []
+    carpeta = os.path.join(RAIZ, 'arte', 'sprites', 'generado')
+    if not os.path.isdir(carpeta): return piezas
+    for arch in sorted(os.listdir(carpeta)):
+        if not arch.endswith('.png'): continue
+        im = Image.open(os.path.join(carpeta, arch)).convert('RGBA')
+        p = im.crop(im.getchannel('A').point(lambda v: 255 if v > 80 else 0).getbbox())
+        p = p.resize((round(p.width * ESCALA_FIGURAS), round(p.height * ESCALA_FIGURAS)), Image.LANCZOS)
+        piezas.append((arch[:-4].replace('-', '_'), limpiar(p)))
+    return piezas
+
+def recortar_hojas():
+    piezas = capas_generadas()
     for hoja, (nombres, escala, umbral, celda, unir) in HOJAS.items():
         ruta = os.path.join(RAIZ, 'arte', 'sprites', hoja + '.png')
         im = Image.open(ruta).convert('RGBA')

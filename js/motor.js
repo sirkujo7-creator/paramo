@@ -52,9 +52,9 @@ const POSTURAS = {
   cojear:   { pose:'cojear',   x:196, y:380 },
   visera:   { pose:'visera',   x:196, y:378 },
   tendido:  { pose:'tendido',  x:200, y:404 },
-  // títere por piezas: de espaldas quieto, y de perfil caminando
-  titere:   { titere:'E', x:196, y:378 },
-  camina:   { titere:'P', x:196, y:382 }
+  // figura completa animada por deformación (js/esqueleto.js): de perfil caminando, o quieta
+  camina:   { malla:'neutroP', anim:'caminar', x:196, y:382 },
+  perfil:   { malla:'neutroP', anim:'quieto',  x:196, y:382 }
 };
 const FOGATA = [262,394];
 // frailejones: [x, y, sprite, grupo]; el grupo decide en qué densidades aparece
@@ -124,6 +124,19 @@ void main(){
   gl_Position=toClip(w,aP.y);
   vUV=mix(aU.xy,aU.zw,aC); vW=w; vHaze=aP.z; vFire=aF.x;
   vSide=(uSun.x>aR.x)?aC.x:1.-aC.x;
+}`;
+// Malla con esqueleto: cada vértice lo mueven dos huesos (rotación + traslación en px de la hoja)
+const VS_MALLA = COMUN + `
+in vec2 aPos; in vec2 aUV; in vec3 aHP;
+uniform vec4 uHueso[24]; uniform vec4 uFig; uniform vec2 uPies; uniform vec3 uFig2;
+out vec2 vUV; out vec2 vW; out float vHaze; out float vFire; out float vSide;
+vec2 mover(vec4 b, vec2 p){ return vec2(b.x*p.x-b.y*p.y+b.z, b.y*p.x+b.x*p.y+b.w); }
+void main(){
+  vec4 A=uHueso[int(aHP.x+.5)], B=uHueso[int(aHP.y+.5)];
+  vec2 p=mover(A,aPos)*aHP.z+mover(B,aPos)*(1.-aHP.z);
+  vec2 w=uFig.xy+vec2((p.x-uPies.x)*uFig.w, p.y-uPies.y)*uFig.z;
+  gl_Position=toClip(w,uFig2.x);
+  vUV=aUV; vW=w; vHaze=uFig2.y; vFire=uFig2.z; vSide=.5;
 }`;
 const FS_CAPA = COMUN + `
 uniform sampler2D uTex; uniform vec3 uAmb, uHazeCol, uGlowCol; uniform float uHazeAmt, uGlow, uRim;
@@ -249,7 +262,7 @@ function construirMundo(){
 }
 function personaje(t,s,wind){
   const ps=POSTURAS[W.cfg.postura]||POSTURAS.pie;
-  if(ps.titere) return titere(ps,t,s,wind);
+  if(ps.malla) return figuraMalla(ps,t,s,wind);
   const frio=Math.max(0,Math.min(1,(36-s.calor)/16)), abat=Math.max(0,Math.min(1,(34-s.mente)/18));
   const resp=1+Math.sin(t*1.65)*.012;
   const temblor=frio>0?(Math.random()-.5)*frio*.8:0;
@@ -259,98 +272,79 @@ function personaje(t,s,wind){
   return { sps:[sp], cabeza:[ps.x+cab[0], ps.y+cab[1]], frio };
 }
 
-/* ---------------- TÍTERE POR PIEZAS ----------------
-   arte/sprites/personaje-piezas-*.png. Cada pieza tiene su pivote (u, v de 0 a 1
-   dentro de su recorte del atlas, v desde arriba) y articulaciones donde se cuelgan
-   sus hijas. Se arma desde la cadera: piernas abajo, torso, cabeza y brazos arriba.
-   Ángulo positivo = giro en el sentido del reloj en pantalla. */
-const PIEZAS = {
-  // de espaldas
-  torsoE:       { e:1.28, piv:[.5,.92], art:{ cuello:[.5,.13], hombroI:[.2,.22], hombroD:[.8,.22], caderaI:[.37,.9], caderaD:[.63,.9], bufanda:[.6,.12] } },
-  cabezaE:      { e:.68, piv:[.5,.9] },
-  brazoE:       { e:.84, piv:[.45,.08], art:{ codo:[.47,.86] } },
-  antebrazoE:   { e:.8, piv:[.5,.08], art:{ muneca:[.5,.84] } },
-  manoAbiertaE: { e:.55, piv:[.5,.84] }, manoCerradaE: { e:.55, piv:[.5,.84] },
-  musloE:       { e:1.08, piv:[.5,.07], art:{ rodilla:[.5,.88] } },
-  piernaE:      { piv:[.5,.06] },
-  bufandaPuntaE:{ e:.6, piv:[.5,.05] },
-  // de perfil, mirando a la derecha
-  torsoP:       { e:1.3, piv:[.5,.93], art:{ cuello:[.56,.1], hombro:[.48,.22], cadera:[.5,.88], mochila:[.1,.3], bufanda:[.72,.14] } },
-  cabezaP:      { e:.64, piv:[.42,.9] },
-  bufandaCuelloP:{ e:.62, piv:[.5,.55] },
-  mochilaP:     { e:.95, piv:[.3,.3] },
-  brazoP:       { e:1.05, piv:[.5,.08], art:{ muneca:[.5,.88] } },
-  manoCerradaP: { e:.55, piv:[.18,.55] },
-  musloP:       { piv:[.5,.06], art:{ rodilla:[.55,.9] } },
-  piernaP:      { piv:[.42,.05] },
-  bufandaPuntaP:{ e:.55, piv:[.5,.05] }
-};
-// variantes del lado lejano: misma forma, más oscuras
-['brazoP','musloP','piernaP'].forEach(n=>PIEZAS[n+'2']=PIEZAS[n]);
-const largo=(n,de,a)=>{ const [, , , h]=ATLAS[n]; return h*(PIEZAS[n].e||1)*(a-de); };   // distancia vertical en píxeles del atlas
-
-// coloca una pieza: pivote en el punto P del mundo, girada `ang`; k = unidades de escena por píxel
-function pieza(n,P,ang,k,y,flip,bruma){
-  const d=PIEZAS[n], [, , w,h]=ATLAS[n], W=w*k*(d.e||1), H=h*k*(d.e||1);
-  const pu=flip?1-d.piv[0]:d.piv[0], pv=d.piv[1];
-  const uv=uvAtlas(n), u=flip?[uv[2],uv[1],uv[0],uv[3]]:uv;
-  const c=Math.cos(ang), sn=Math.sin(ang);
-  const punto=(nombre)=>{ const [a,b]=d.art[nombre]; const lx=((flip?1-a:a)-pu)*W, ly=(b-pv)*H; return [P[0]+lx*c-ly*sn, P[1]+lx*sn+ly*c]; };
-  return { punto, inst:{ y, d:[P[0],P[1],W,H, ...u, 0,.85,bruma,0, 1, ang,pu,pv] } };
+/* ---------------- FIGURA CON ESQUELETO (deformación) ----------------
+   js/esqueleto.js trae una malla sobre la figura completa y dos huesos por vértice.
+   Aquí se mueven los huesos (cinemática directa desde la cadera) y la tarjeta
+   gráfica dobla la imagen: sin cortes, las uniones se estiran como la tela. */
+const MALLAS={};
+function prepararMalla(nombre){
+  const E=ESQUELETO[nombre], capas=[];
+  E.capas.forEach(C=>{
+    const r=ATLAS[C.atlas]; if(!r) return;
+    const [x0,y0,x1]=C.caja, esc=(r[2]-12)/(x1-x0), n=C.v.length/2, d=new Float32Array(n*7);
+    for(let i=0;i<n;i++){ const x=C.v[2*i], y=C.v[2*i+1];
+      d.set([x,y,(r[0]+6+(x-x0)*esc)/ATLAS_TAM[0],(r[1]+6+(y-y0)*esc)/ATLAS_TAM[1],C.h[2*i],C.h[2*i+1],C.p[i]],i*7); }
+    const vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
+    const ib=gl.createBuffer();
+    const v=vao(()=>{ const p=prog.malla; attr(p,'aPos',vb,2,7,0,0); attr(p,'aUV',vb,2,7,2,0); attr(p,'aHP',vb,3,7,4,0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(C.i),gl.STATIC_DRAW); });
+    capas.push({ vao:v, nIdx:C.i.length });
+  });
+  const idx={}; E.huesos.forEach((h,i)=>idx[h.nombre]=i);
+  const arriba=Math.min(...E.capas.map(C=>C.caja[1]));
+  MALLAS[nombre]={ E, capas, idx, alto:E.pies[1]-arriba, huesos:new Float32Array(24*4) };
 }
-const ruido=(t,f)=>Math.sin(t*f)*.6+Math.sin(t*f*2.3+1.7)*.4;
-
-function titere(ps,t,s,wind){
-  const frio=Math.max(0,Math.min(1,(36-s.calor)/16)), abat=Math.max(0,Math.min(1,(34-s.mente)/18));
-  const bruma=Math.pow(1-Math.min(1,prof(ps.y)),3)*.8, sps=[];
-  const tiembla=a=>a+(frio>0?(Math.random()-.5)*frio*.05:0);
-  let cabeza;
-  if(ps.titere==='E'){
-    // altura total del títere en píxeles del atlas, para igualar la escala de las posturas completas
-    const pierna=largo('musloE',.07,.88)+largo('piernaE',.06,1), arriba=largo('torsoE',.13,.92)+largo('cabezaE',0,.9)*.94;
-    const k=714*UPX.persona*escala(ps.y)/(pierna+arriba);
-    const resp=Math.sin(t*1.65)*.35*k*10;
-    const cadera=[ps.x+tiembla(0)*20, ps.y-pierna*k+resp*.1];
-    const torso=pieza('torsoE',cadera,tiembla(abat*.04),k,ps.y,false,bruma);
-    const piernas=[['caderaI',true],['caderaD',false]].map(([j,fl])=>{ const m=pieza('musloE',torso.punto(j),tiembla(fl?.02:-.02),k,ps.y,fl,bruma);
-      return [m, pieza('piernaE',m.punto('rodilla'),fl?.015:-.015,k,ps.y,fl,bruma)]; });
-    const brazos=[['hombroI',true,1],['hombroD',false,-1]].map(([j,fl,sg])=>{
-      const a=tiembla(sg*(.07+frio*.08)+ruido(t+sg,.6)*.02+wind*.02);
-      const b=pieza('brazoE',torso.punto(j),a,k,ps.y,fl,bruma);
-      const ab=pieza('antebrazoE',b.punto('codo'),a+sg*(.04+frio*.25),k,ps.y,fl,bruma);
-      const m=pieza(frio>.4?'manoCerradaE':'manoAbiertaE',ab.punto('muneca'),Math.PI+a+sg*.05,k,ps.y,fl,bruma);
-      return [b,ab,m]; });
-    const cab=pieza('cabezaE',torso.punto('cuello'),tiembla(ruido(t,.31)*.05-abat*.08),k,ps.y,false,bruma);
-    const buf=pieza('bufandaPuntaE',torso.punto('bufanda'),-wind*.35+ruido(t,2.1)*.07,k,ps.y,false,bruma);
-    piernas.forEach(p=>p.forEach(x=>sps.push(x.inst)));
-    brazos.forEach(p=>p.forEach(x=>sps.push(x.inst)));
-    sps.push(cab.inst, torso.inst, buf.inst);
-    cabeza=[cab.inst.d[0], cab.inst.d[1]-cab.inst.d[3]*.55];
-  } else {
-    // de perfil caminando hacia la derecha
-    const pierna=largo('musloP',.06,.9)+largo('piernaP',.05,1), arriba=largo('torsoP',.1,.93)+largo('cabezaP',0,.9)*.94;
-    const k=714*UPX.persona*escala(ps.y)/(pierna+arriba);
-    const vel=.9, f=t*Math.PI*2*vel, sinf=Math.sin(f), cosf=Math.cos(f);
-    const tramo=150, x=W.cfg.enSitio ? ps.x : ps.x-tramo/2+((t*7.5)%tramo);   // enSitio: camina sin avanzar (pruebas, escenas)
-    const bob=(1-Math.abs(sinf))*pierna*k*.035;
-    const cadera=[x, ps.y-pierna*k*.985-bob];
-    const torso=pieza('torsoP',cadera,.06+abat*.12+tiembla(0),k,ps.y,false,bruma);
-    const pata=(lado,fase)=>{ const ang=-.42*Math.sin(f+fase), rod=.08+.8*Math.max(0,Math.cos(f+fase));
-      const m=pieza('musloP'+lado,torso.punto('cadera'),ang,k,ps.y,false,bruma);
-      const p=pieza('piernaP'+lado,m.punto('rodilla'),ang+rod,k,ps.y,false,bruma); return [p,m]; };
-    const brazo=(lado,fase)=>{ const ang=.38*Math.sin(f+fase)+.04;
-      const b=pieza('brazoP'+lado,torso.punto('hombro'),ang,k,ps.y,false,bruma);
-      const m=pieza('manoCerradaP',b.punto('muneca'),ang+Math.PI/2,k,ps.y,false,bruma); return [b,m]; };
-    const lejos=brazo('2',Math.PI), cerca=brazo('',0);
-    const pl=pata('2',Math.PI), pc=pata('',0);
-    const moch=pieza('mochilaP',torso.punto('mochila'),.06+Math.sin(f*2)*.02,k,ps.y,false,bruma);
-    const cuello=pieza('bufandaCuelloP',torso.punto('cuello'),.04,k,ps.y,false,bruma);
-    const cab=pieza('cabezaP',torso.punto('cuello'),-.03+Math.sin(f*2)*.015+abat*.15,k,ps.y,false,bruma);
-    const buf=pieza('bufandaPuntaP',torso.punto('bufanda'),-.35-wind*.3+Math.sin(f*2+1)*.12,k,ps.y,false,bruma);
-    [...lejos,...pl,...pc,moch,torso,cuello,cab,buf,...cerca].forEach(x=>sps.push(x.inst));
-    cabeza=[cab.inst.d[0]+cab.inst.d[2]*.35, cab.inst.d[1]-cab.inst.d[3]*.35];
+// ang: ángulo local de cada hueso (radianes, + = sentido del reloj); mov: traslación de la cadera en px de la hoja
+function posar(M,ang,mov){
+  const H=M.E.huesos, A=new Float32Array(H.length), J=new Float32Array(H.length*2);
+  H.forEach((h,i)=>{
+    const a=(ang[h.nombre]||0)+(h.padre>=0?A[h.padre]:0); A[i]=a;
+    if(h.padre<0){ J[2*i]=h.reposo[0]+mov[0]; J[2*i+1]=h.reposo[1]+mov[1]; }
+    else { const p=h.padre, ap=A[p], c=Math.cos(ap), sn=Math.sin(ap), dx=h.reposo[0]-H[p].reposo[0], dy=h.reposo[1]-H[p].reposo[1];
+      J[2*i]=J[2*p]+dx*c-dy*sn; J[2*i+1]=J[2*p+1]+dx*sn+dy*c; }
+    const c=Math.cos(a), sn=Math.sin(a), rx=h.reposo[0], ry=h.reposo[1];
+    M.huesos.set([c,sn,J[2*i]-(c*rx-sn*ry),J[2*i+1]-(sn*rx+c*ry)],i*4);
+  });
+  return J;
+}
+// animaciones: devuelven los ángulos de los huesos y el movimiento de la cadera
+const ANIM = {
+  caminar(t,frio,abat,wind){
+    const f=t*Math.PI*2*.85, s=Math.sin(f), c=Math.cos(f), ida=(1-c)/2;
+    return { mov:[0,-Math.abs(s)*14], ang:{
+      torso:.035+abat*.1+Math.sin(2*f)*.012, cabeza:-.02+Math.sin(2*f+.6)*.012-abat*.04,
+      musloC:.38*ida, piernaC:.6*Math.max(0,-s), pieC:-(.38*ida+.6*Math.max(0,-s))*.8,
+      musloL:-.38*ida, piernaL:.6*Math.max(0,s), pieL:(.38*ida-.6*Math.max(0,s))*.8,
+      brazoC:.08-.3*ida, antebrazoC:-.12*ida, manoC:-.05*ida,
+      brazoL:-.04+.1*ida, antebrazoL:-.06*(1-ida), manoL:0,   // el brazo lejano apenas se mueve: va detrás del cuerpo
+      bufanda:-.12-wind*.25+Math.sin(2*f+1)*.08, mochila:Math.sin(2*f)*.03 } };
+  },
+  quieto(t,frio,abat,wind){
+    const r=Math.sin(t*1.65), sh=()=>frio>0?(Math.random()-.5)*frio*.03:0;
+    return { mov:[0,r*1.5], ang:{
+      torso:.01+abat*.12+r*.006+sh(), cabeza:Math.sin(t*.37)*.035-abat*.06+sh(),
+      brazoC:Math.sin(t*.8)*.012+sh(), brazoL:-Math.sin(t*.8)*.012+sh(), antebrazoC:sh(), antebrazoL:sh(),
+      bufanda:-wind*.3+Math.sin(t*2.1)*.05+Math.sin(t*5.3)*.02*wind, mochila:0 } };
   }
-  return { sps, cabeza, frio };
+};
+function figuraMalla(ps,t,s,wind){
+  const M=MALLAS[ps.malla]; if(!M) return { sps:[], cabeza:[ps.x,ps.y-50], frio:0 };
+  const frio=Math.max(0,Math.min(1,(36-s.calor)/16)), abat=Math.max(0,Math.min(1,(34-s.mente)/18));
+  const a=ANIM[ps.anim](t,frio,abat,wind);
+  const J=posar(M,a.ang,a.mov);
+  const k=714*UPX.persona*escala(ps.y)/M.alto;
+  const tramo=150, x=(ps.anim!=='caminar'||W.cfg.enSitio) ? ps.x : ps.x-tramo/2+((t*7)%tramo);   // enSitio: sin avanzar
+  const ci=M.idx.cabeza, pies=M.E.pies;
+  const cabeza=[x+(J[2*ci]+60-pies[0])*k, ps.y+(J[2*ci+1]-20-pies[1])*k];
+  return { sps:[], cabeza, frio, malla:{ M, x, y:ps.y, k, flip:1, bruma:Math.pow(1-Math.min(1,prof(ps.y)),3)*.8 } };
+}
+function dibujarMalla(m,comun,L){
+  const p=prog.malla; gl.useProgram(p); comun(p);
+  set(p,'uAmb',L.amb); set(p,'uHazeCol',L.fog); set(p,'uGlowCol',L.glowCol); set(p,'uHazeAmt',L.haze); set(p,'uGlow',L.glow); set(p,'uSun',L.sun); set(p,'uRim',1);
+  gl.uniform1i(p.loc('uTex'),0); gl.bindTexture(gl.TEXTURE_2D,tex.atlas);
+  gl.uniform4fv(gl.getUniformLocation(p,'uHueso[0]'),m.M.huesos);
+  set(p,'uFig',[m.x,m.y,m.k,m.flip]); set(p,'uPies',m.M.E.pies); set(p,'uFig2',[.85,m.bruma,1]);
+  m.M.capas.forEach(c=>{ gl.bindVertexArray(c.vao); gl.drawElements(gl.TRIANGLES,c.nIdx,gl.UNSIGNED_SHORT,0); });   // en orden: pierna trasera … brazo cercano
 }
 
 /* ---------------- PARTÍCULAS ---------------- */
@@ -402,7 +396,7 @@ async function init(contenedor, fnEstado, alCargar){
   gl=cv.getContext('webgl2',{antialias:false,alpha:false,premultipliedAlpha:false,powerPreference:'high-performance'});
   if(!gl) throw new Error('Este navegador no soporta WebGL2.');
   prog.cielo=programa(VS_QUAD,FS_CIELO); prog.niebla=programa(VS_QUAD,FS_NIEBLA); prog.post=programa(VS_QUAD,FS_POST);
-  prog.capa=programa(VS_CAPA,FS_CAPA); prog.part=programa(VS_PART,FS_PART);
+  prog.capa=programa(VS_CAPA,FS_CAPA); prog.part=programa(VS_PART,FS_PART); prog.malla=programa(VS_MALLA,FS_CAPA);
   const nuevo=(d,u)=>{ const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,d,u||gl.STATIC_DRAW); return b; };
   buf.quad=nuevo(new Float32Array([-1,-1,1,-1,-1,1,1,1])); buf.esq=nuevo(new Float32Array([0,0,1,0,0,1,1,1]));
   buf.inst=nuevo(new Float32Array(STRIDE*256),gl.DYNAMIC_DRAW); buf.part=nuevo(pdata.byteLength,gl.DYNAMIC_DRAW);
@@ -414,6 +408,7 @@ async function init(contenedor, fnEstado, alCargar){
   const claves=Object.keys(rutas); let listas=0;
   const imgs=await Promise.all(claves.map(k=>cargarImagen(RUTA+rutas[k]).then(im=>{ listas++; alCargar&&alCargar(listas/claves.length); return im; })));
   claves.forEach((k,i)=>tex[k]=textura(imgs[i]));
+  if(typeof ESQUELETO!=='undefined') Object.keys(ESQUELETO).forEach(prepararMalla);
   Object.assign(W,{ cfg:null, m:0, luzDe:LUZ[0], luzA:LUZ[0], luzK:1, luz:LUZ[0], flash:1, flashDir:-1, pendiente:null, intro:1,
     fuego:0, fuegoObj:0, open:0, openT:-1, punch:0, foco:null, focoK:0, focoZ:1, focoP:[200,300] });
   aplicar({postura:'agachado'},0);
@@ -454,6 +449,8 @@ function fuego(v){ if(W.cfg){ W.fuegoObj=v; if(v>0&&!W.cfg.fogata){ W.cfg.fogata
 function reaccion(){ W.punch=1; }
 // cambia la postura del personaje sin transición (escenas táctiles)
 function postura(p){ if(W.cfg) W.cfg.postura=p; }
+// solo para pruebas: fija el reloj del motor (null = tiempo real)
+function fijarTiempo(t){ W.tiempoFijo=t; }
 // acerca la cámara a la fogata o a la moto mientras se juega una escena táctil (null = soltar)
 function enfocar(que){
   W.foco=que;
@@ -466,7 +463,8 @@ function refrescar(){ if(W.cfg) construirMundo(); }
 /* ---------------- BUCLE ---------------- */
 function cuadro(now){
   if(!running) return;
-  const dt=Math.min(.05,(now-last)/1000||.016); last=now; T+=dt;
+  let dt=Math.min(.05,(now-last)/1000||.016); last=now;
+  if(W.tiempoFijo!=null){ dt=Math.max(0,W.tiempoFijo-T); T=W.tiempoFijo; } else T+=dt;   // pruebas: tiempo controlado
   if(!medido && T>1.5){ nMed++; accMed+=dt; if(nMed>=90){ medido=true; if(accMed/nMed>1/38){ quality=.6; generarPajonal(.6*W.cfg.pajonal); construirMundo(); cw=0; redimensionar(); } } }
   actualizar(dt); dibujar(dt);
   requestAnimationFrame(cuadro);
@@ -521,16 +519,21 @@ function dibujar(dt){
     set(pn,'uY',y); set(pn,'uAncho',ancho); set(pn,'uDens',dens); set(pn,'uPar',par); set(pn,'uThick',-1); set(pn,'uOpen',0);
     set(pn,'uFogCol',L.fog); set(pn,'uGlowCol',L.glowCol); set(pn,'uGlow',L.glow); set(pn,'uSun',L.sun);
     gl.bindVertexArray(prog.vq.niebla); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); };
-  const cord=(t,top,par,bruma)=>{ const w=560, h=w*t.h/t.w; return [200, top+h, w, h, 0,0,1,1, 0,par,bruma,0, 0,0,0,0]; };
+  const cord=(t,top,par,bruma)=>{ const w=560, h=w*t.h/t.w; return [200, top+h, w, h, 0,0,1,1, 0,par,bruma,0, 0,0,.5,1]; };
   capa(tex.lejana, cord(tex.lejana,135,.3,.75)); banda(262,13,.5,.35);
   capa(tex.media,  cord(tex.media,170,.45,.45)); banda(304,15,.45,.5);
   capa(tex.cercana,cord(tex.cercana,206,.6,.22)); banda(338,16,.85,.65);
-  capa(tex.suelo, [200,500,400,500, 0,0,1,1, 0,.85,0,0, 1,0,0,0]);
+  capa(tex.suelo, [200,500,400,500, 0,0,1,1, 0,.85,0,0, 1,0,.5,1]);
   // mundo ordenado por profundidad
   const pj=personaje(T,s,wind);
-  const todos=[...W.mundo, ...pj.sps].sort((a,b)=>a.y-b.y);   // orden estable: las piezas del títere conservan su orden
-  const datos=[]; todos.forEach(o=>datos.push(...o.d));
-  capa(tex.atlas, datos);
+  const todos=[...W.mundo, ...pj.sps].sort((a,b)=>a.y-b.y);
+  if(pj.malla){ // la figura con esqueleto se dibuja aparte, en su lugar de profundidad
+    const corte=todos.findIndex(o=>o.y>pj.malla.y), n=corte<0?todos.length:corte;
+    const antes=[], despues=[]; todos.forEach((o,i)=>(i<n?antes:despues).push(...o.d));
+    if(antes.length) capa(tex.atlas, antes);
+    dibujarMalla(pj.malla, comun, L);
+    if(despues.length) capa(tex.atlas, despues);
+  } else { const datos=[]; todos.forEach(o=>datos.push(...o.d)); capa(tex.atlas, datos); }
   // niebla cercana
   { const pn=prog.niebla; gl.useProgram(pn); comun(pn);
     set(pn,'uY',0); set(pn,'uAncho',1); set(pn,'uDens',0); set(pn,'uPar',1); set(pn,'uThick',espesor); set(pn,'uOpen',W.cfg.abrir?W.open:0);
@@ -551,5 +554,5 @@ function dibujar(dt){
   gl.bindVertexArray(prog.vq.post); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 function start(){ if(running) return; running=true; last=performance.now(); requestAnimationFrame(cuadro); }
-return { init, start, escena, fuego, enfocar, postura, reaccion, refrescar };
+return { init, start, escena, fuego, enfocar, postura, fijarTiempo, reaccion, refrescar };
 })();

@@ -20,7 +20,9 @@ RAIZ = os.path.join(os.path.dirname(__file__), '..')
 MARGEN = 6           # píxeles transparentes alrededor de cada pieza
 ESCALA_FIGURAS = .6
 # hojas de animación: el centro horizontal de cada cuadro es el del torso, no el de las piernas abiertas
-CENTRAR_TORSO = {'personaje-camina', 'personaje-camina-espalda'}  # las figuras animadas vienen a unos 1.500 px de alto
+CENTRAR_TORSO = {'personaje-camina', 'personaje-camina-espalda'}
+# hojas que ChatGPT entregó con un resplandor semitransparente alrededor de cada objeto
+CON_RESPLANDOR = {'fuego-materiales'}  # las figuras animadas vienen a unos 1.500 px de alto
 ANCHO = 4096         # ancho del atlas
 
 # hoja: (nombres en orden de lectura, escala, umbral de alfa, celda de detección, unión)
@@ -37,6 +39,10 @@ HOJAS = {
     # caminata por cuadros: cada cuadro se centra en el torso (ver CENTRAR_TORSO)
     'personaje-camina':         (['caminaP1','caminaP2','caminaP3','caminaP4','caminaP5','caminaP6'], 1, 80, 4, 3),
     'personaje-camina-espalda': (['caminaE1','caminaE2','caminaE3','caminaE4','caminaE5','caminaE6'], 1, 80, 4, 3),
+    # escena del fuego (las hojas vienen con resplandor: ver CON_RESPLANDOR)
+    'fuego-materiales': (['pajonalSeco','pajonalHumedo','hojasFrailejon','astillas','leño1','leño2','leño3',
+                          'piedra1','piedra2','piedra3','piedra4','cajaFosforos','fosforo','papel'], .6, 120, 2, 1),
+    'fuego-estados':    (['fogataTipi','fogataMedia','fogataBrasas','fogataCeniza'], .6, 80, 2, 1),
     # manos en primer plano para las escenas táctiles
     'manos': (['manoFosforo', 'manosAgua', 'manoPalma', 'manoCongelada', 'manoNavaja'], .7, 80, 2, 1),
 }
@@ -96,6 +102,40 @@ def capas_generadas():
         piezas.append((arch[:-4].replace('-', '_'), limpiar(p)))
     return piezas
 
+def sin_resplandor(p, borde=2):
+    """Conserva el objeto y un borde fino de antialias; borra el halo semitransparente que lo rodea."""
+    a = np.array(p)
+    nucleo = a[..., 3] > 200
+    cerca = nucleo.copy()
+    for _ in range(borde):
+        e = cerca.copy(); e[1:] |= cerca[:-1]; e[:-1] |= cerca[1:]; e[:, 1:] |= cerca[:, :-1]; e[:, :-1] |= cerca[:, 1:]; cerca = e
+    a[..., 3] = np.where(cerca, a[..., 3], 0)
+    return Image.fromarray(a, 'RGBA')
+
+def solo_mayor(p, umbral):
+    """Deja solo la pieza conectada más grande del recorte (los vecinos que se colaron, fuera)."""
+    a = np.array(p); m = a[..., 3] > umbral
+    h, w = m.shape; etiqueta = np.zeros((h, w), np.int32); tamaños = [0]; n = 0
+    for y0, x0 in zip(*np.nonzero(m)):
+        if etiqueta[y0, x0]: continue
+        n += 1; pila = [(y0, x0)]; etiqueta[y0, x0] = n; cuenta = 0
+        while pila:
+            y, x = pila.pop(); cuenta += 1
+            for yy, xx in ((y+1, x), (y-1, x), (y, x+1), (y, x-1)):
+                if 0 <= yy < h and 0 <= xx < w and m[yy, xx] and not etiqueta[yy, xx]:
+                    etiqueta[yy, xx] = n; pila.append((yy, xx))
+        tamaños.append(cuenta)
+    if n < 2: return p
+    mayor = int(np.argmax(tamaños))
+    # conserva la pieza mayor y su borde suave (antialias a 2 px)
+    dentro = etiqueta == mayor
+    for _ in range(2):
+        e = dentro.copy(); e[1:] |= dentro[:-1]; e[:-1] |= dentro[1:]; e[:, 1:] |= dentro[:, :-1]; e[:, :-1] |= dentro[:, 1:]
+        dentro = e & ((etiqueta == 0) | (etiqueta == mayor))
+    a[..., 3] = np.where(dentro, a[..., 3], 0)
+    p = Image.fromarray(a, 'RGBA')
+    return p.crop(p.getchannel('A').point(lambda v: 255 if v > umbral else 0).getbbox())
+
 def centrar_torso(p, umbral):
     """Agrega margen transparente para que el torso (mitad superior) quede en el centro del recorte."""
     al = np.array(p.getchannel('A')) > umbral
@@ -116,6 +156,7 @@ def recortar_hojas():
         for nombre, (x, y, w, h) in zip(nombres, cajas):
             p = sin_motas(im.crop((x, y, x + w, y + h)), umbral)
             p = p.crop(p.getchannel('A').point(lambda v: 255 if v > umbral else 0).getbbox())   # recortar de nuevo sin las motas
+            if hoja in CON_RESPLANDOR: p = solo_mayor(sin_resplandor(p), umbral)
             if hoja in CENTRAR_TORSO: p = centrar_torso(p, umbral)
             if escala != 1: p = p.resize((max(1, round(p.width * escala)), max(1, round(p.height * escala))), Image.LANCZOS)
             piezas.append((nombre, limpiar(p)))

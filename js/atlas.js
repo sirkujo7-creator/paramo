@@ -1,5 +1,5 @@
 /* Generado por herramientas/atlas.py a partir de arte/sprites/*.png: [x, y, ancho, alto] en píxeles de arte/atlas.png */
-const ATLAS_TAM = [4096,2696];
+const ATLAS_TAM = [4096,2904];
 const ATLAS = {
   frailejon1:[0,0,458,845],
   moto:[458,0,1071,714],
@@ -43,7 +43,25 @@ const ATLAS = {
   pajonal2:[2946,2066,369,269],
   pajonal6:[3315,2066,518,264],
   pajonal1:[0,2433,699,262],
-  jarro:[699,2433,245,223],
-  tendido:[944,2433,871,209],
-  pajonal4:[1815,2433,364,183]
+  fogataTipi:[699,2433,325,244],
+  fogataMedia:[1024,2433,323,244],
+  fogataBrasas:[1347,2433,323,244],
+  fogataCeniza:[1670,2433,325,244],
+  jarro:[1995,2433,245,223],
+  pajonalSeco:[2240,2433,323,218],
+  hojasFrailejon:[2563,2433,285,210],
+  tendido:[2848,2433,871,209],
+  leño3:[3719,2433,237,208],
+  leño2:[0,2695,237,206],
+  leño1:[237,2695,225,197],
+  pajonalHumedo:[462,2695,314,195],
+  papel:[776,2695,193,193],
+  astillas:[969,2695,256,184],
+  pajonal4:[1225,2695,364,183],
+  piedra1:[1589,2695,175,167],
+  cajaFosforos:[1764,2695,193,164],
+  piedra2:[1957,2695,129,122],
+  fosforo:[2086,2695,91,92],
+  piedra3:[2177,2695,93,77],
+  piedra4:[2270,2695,63,50]
 };

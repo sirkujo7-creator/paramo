@@ -113,6 +113,8 @@ Misma conversación de ChatGPT y mismas reglas. Orden de prioridad: **A → B �
 
 ### A. El personaje por piezas y posturas completas
 
+**Caminata (3 de diciembre de 2026):** se anima con cuadros dibujados (`sprites/personaje-camina.png` y `sprites/personaje-camina-espalda.png`, 6 cuadros cada una); salieron consistentes y se ven mejor que la deformación. `herramientas/atlas.py` centra cada cuadro en el torso para que no tiemble de lado.
+
 **Decisión del 3 de diciembre de 2026:** se descartó el títere de piezas sueltas (ChatGPT las dibuja sin proporciones comunes y se ve ordinario). El movimiento sale de **figuras completas animadas por deformación**: `herramientas/esqueleto.py` separa la figura en capas, rellena lo tapado y le pone una malla con esqueleto que el motor dobla (como Spine). Lo quieto usa posturas completas. **Todas las piezas y posturas a la misma escala que `sprites/personaje.png`.**
 
 | Archivo | Prompt |

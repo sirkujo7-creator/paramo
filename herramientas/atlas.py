@@ -18,7 +18,9 @@ from piezas import mascara, componentes, orden_lectura
 
 RAIZ = os.path.join(os.path.dirname(__file__), '..')
 MARGEN = 6           # píxeles transparentes alrededor de cada pieza
-ESCALA_FIGURAS = .6  # las figuras animadas vienen a unos 1.500 px de alto
+ESCALA_FIGURAS = .6
+# hojas de animación: el centro horizontal de cada cuadro es el del torso, no el de las piernas abiertas
+CENTRAR_TORSO = {'personaje-camina', 'personaje-camina-espalda'}  # las figuras animadas vienen a unos 1.500 px de alto
 ANCHO = 4096         # ancho del atlas
 
 # hoja: (nombres en orden de lectura, escala, umbral de alfa, celda de detección, unión)
@@ -32,6 +34,9 @@ HOJAS = {
     'personaje-posturas-2': (['escribir', 'cojear', 'visera', 'tendido'], 1, 40, 4, 3),
     # figura completa para animar por deformación (herramientas/esqueleto.py)
     # (las capas de las figuras animadas, generadas por herramientas/esqueleto.py, se agregan solas abajo)
+    # caminata por cuadros: cada cuadro se centra en el torso (ver CENTRAR_TORSO)
+    'personaje-camina':         (['caminaP1','caminaP2','caminaP3','caminaP4','caminaP5','caminaP6'], 1, 80, 4, 3),
+    'personaje-camina-espalda': (['caminaE1','caminaE2','caminaE3','caminaE4','caminaE5','caminaE6'], 1, 80, 4, 3),
     # manos en primer plano para las escenas táctiles
     'manos': (['manoFosforo', 'manosAgua', 'manoPalma', 'manoCongelada', 'manoNavaja'], .7, 80, 2, 1),
 }
@@ -91,6 +96,15 @@ def capas_generadas():
         piezas.append((arch[:-4].replace('-', '_'), limpiar(p)))
     return piezas
 
+def centrar_torso(p, umbral):
+    """Agrega margen transparente para que el torso (mitad superior) quede en el centro del recorte."""
+    al = np.array(p.getchannel('A')) > umbral
+    cx = np.nonzero(al[:int(p.height * .55)])[1].mean()
+    izq, der = cx, p.width - cx
+    ancho = int(2 * max(izq, der)) + 2
+    c = Image.new('RGBA', (ancho, p.height), (0, 0, 0, 0)); c.paste(p, (int(ancho / 2 - cx), 0))
+    return c
+
 def recortar_hojas():
     piezas = capas_generadas()
     for hoja, (nombres, escala, umbral, celda, unir) in HOJAS.items():
@@ -102,6 +116,7 @@ def recortar_hojas():
         for nombre, (x, y, w, h) in zip(nombres, cajas):
             p = sin_motas(im.crop((x, y, x + w, y + h)), umbral)
             p = p.crop(p.getchannel('A').point(lambda v: 255 if v > umbral else 0).getbbox())   # recortar de nuevo sin las motas
+            if hoja in CENTRAR_TORSO: p = centrar_torso(p, umbral)
             if escala != 1: p = p.resize((max(1, round(p.width * escala)), max(1, round(p.height * escala))), Image.LANCZOS)
             piezas.append((nombre, limpiar(p)))
     return piezas

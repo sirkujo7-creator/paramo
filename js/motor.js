@@ -53,7 +53,11 @@ const POSTURAS = {
   visera:   { pose:'visera',   x:196, y:378 },
   tendido:  { pose:'tendido',  x:200, y:404 },
   // figura completa animada por deformación (js/esqueleto.js): de perfil caminando, o quieta
-  camina:   { malla:'neutroP', anim:'caminar', x:196, y:382 },
+  // caminata por cuadros dibujados (arte/sprites/personaje-camina*.png)
+  camina:   { cuadros:'caminaP', n:6, fps:7.5, avance:.95, x:196, y:382 },
+  alejarse: { cuadros:'caminaE', n:6, fps:7.5, avance:0,   x:196, y:382 },
+  // figura deformable (respaldo y pruebas)
+  caminaMalla: { malla:'neutroP', anim:'caminar', x:196, y:382 },
   perfil:   { malla:'neutroP', anim:'quieto',  x:196, y:382 }
 };
 const FOGATA = [262,394];
@@ -263,6 +267,7 @@ function construirMundo(){
 function personaje(t,s,wind){
   const ps=POSTURAS[W.cfg.postura]||POSTURAS.pie;
   if(ps.malla) return figuraMalla(ps,t,s,wind);
+  if(ps.cuadros) return caminaCuadros(ps,t,s);
   const frio=Math.max(0,Math.min(1,(36-s.calor)/16)), abat=Math.max(0,Math.min(1,(34-s.mente)/18));
   const resp=1+Math.sin(t*1.65)*.012;
   const temblor=frio>0?(Math.random()-.5)*frio*.8:0;
@@ -345,6 +350,17 @@ function dibujarMalla(m,comun,L){
   gl.uniform4fv(gl.getUniformLocation(p,'uHueso[0]'),m.M.huesos);
   set(p,'uFig',[m.x,m.y,m.k,m.flip]); set(p,'uPies',m.M.E.pies); set(p,'uFig2',[.85,m.bruma,1]);
   m.M.capas.forEach(c=>{ gl.bindVertexArray(c.vao); gl.drawElements(gl.TRIANGLES,c.nIdx,gl.UNSIGNED_SHORT,0); });   // en orden: pierna trasera … brazo cercano
+}
+
+// caminata por cuadros: avanza a la velocidad del paso para que los pies no patinen
+// avance = cuánto se desplaza por ciclo, en alturas de la figura
+function caminaCuadros(ps,t,s){
+  const i=Math.floor(t*ps.fps)%ps.n, nombre=ps.cuadros+(i+1);
+  const h=714*UPX.persona*escala(ps.y), ciclo=ps.n/ps.fps, vel=ps.avance*h/ciclo;
+  const tramo=150, x=(W.cfg.enSitio||!vel) ? ps.x : ps.x-tramo/2+((t*vel)%tramo);
+  const frio=Math.max(0,Math.min(1,(36-s.calor)/16));
+  const sp=sprite(nombre,x+(frio>0?(Math.random()-.5)*frio*.6:0),ps.y,UPX.persona,{viento:0});
+  return { sps:[sp], cabeza:[x+sp.d[2]*.12, ps.y-sp.d[3]*.9], frio };
 }
 
 /* ---------------- PARTÍCULAS ---------------- */

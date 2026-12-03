@@ -26,7 +26,7 @@ const CARTAS = [
   fuente:'CDC, Making Water Safe in an Emergency', aprende:'agua-hervir' },
 
 { id:'turbera-moto-muerta', zonas:['turbera'], momentos:[0,1,2], peso:4, unaVez:true, tema:'moto',
-  escena:{ postura:'pie' },
+  escena:{ postura:'reparar' },
   texto:'La moto está donde la dejaste, inclinada en el barro. Anoche tosió dos veces y se apagó. Pateas el pedal de arranque: nada.',
   izq:{ t:'Revisarla con calma', fx:{cuerpo:-3}, flag:'moto-revisar', escena:{tipo:'moto'},
         c:'Te arrodillas junto al motor. El barro te moja las rodillas.' },
@@ -34,7 +34,7 @@ const CARTAS = [
         c:'La miras un rato. Sin herramientas ni luz, cualquier cosa que toques puede empeorarla.' } },
 
 { id:'moto-otra-vez', zonas:['turbera'], momentos:[0,1,2], requiere:{flag:'moto-revisar', diaMin:2}, peso:2, tema:'moto',
-  escena:{ postura:'pie' },
+  escena:{ postura:'reparar' },
   texto:'La moto te espera inclinada en el barro, con las ruedas medio hundidas. Ya sabes algo de ella. No todo.',
   izq:{ t:'Volver a revisarla', escena:{tipo:'moto'}, c:'Te arrodillas junto al motor otra vez.' },
   der:{ t:'Hoy no', fx:{mente:-2}, c:'La dejas. El barro sube un poco más por las ruedas cada día.' } },
@@ -79,7 +79,7 @@ const CARTAS = [
   fuente:'Wilderness Medical Society, guías de hipotermia accidental (2019)', aprende:'aislar-suelo' },
 
 { id:'encrucijada-niebla', zonas:['turbera'], momentos:[2], peso:4, unaVez:true, tema:'orientacion',
-  escena:{ postura:'pie', niebla:.9, abrir:true, moto:false },
+  escena:{ postura:'visera', niebla:.9, abrir:true, moto:false },
   texto:'La niebla se abre unos minutos. Hacia abajo brilla una laguna. Hacia arriba, un risco desde donde se vería el valle.',
   izq:{ t:'Bajar a la laguna', fx:{agua:10, calor:-6}, ir:'laguna',
         c:'Junto a la laguna hay agua de sobra, pero el aire húmedo te cala hasta los huesos.' },
@@ -137,7 +137,7 @@ const CARTAS = [
 
 /* ---------- Cuaderno de Aurora: una página por carta ---------- */
 { id:'aurora-crecer', zonas:['frailejonal','refugio','turbera'], requiere:{flag:'cuaderno'}, pagina:'crecer', peso:2, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'«Marqué cuarenta frailejones con alambre. El más alto pasa de tres metros. Si crecen de 1 a 4 cm por año, este ya estaba aquí cuando mi abuela nació.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:7, cuerpo:-2}, c:'Su letra es redonda, tranquila. Hay dibujos de hojas a lápiz en los márgenes.' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'Arrancas la hoja con cuidado. El papel seco es lo mejor para prender fuego. Aun así te pesa.' },
@@ -145,7 +145,7 @@ const CARTAS = [
   fuente:'Estudio de lesiones en frailejones de Cundinamarca (tasa de crecimiento de Espeletia)', aprende:'frailejon-edad' },
 
 { id:'aurora-esponja', zonas:['*'], requiere:{flag:'cuaderno'}, pagina:'esponja', peso:2, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'«Exprimí un puñado de Sphagnum seco al sol y lo dejé en agua. Pesó veinte veces más. Toda esta turbera es eso: un tanque. Si se rompe, se vacía.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:7, cuerpo:-2}, c:'Hay una mancha de barro en la esquina, con la forma de un dedo.' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'El papel cruje. Lo doblas y lo guardas junto a los fósforos.' },
@@ -153,7 +153,7 @@ const CARTAS = [
   fuente:'Evaluación de la retención de agua en musgos en los páramos de Mojanda (Ecuador), AGRIS-FAO', aprende:'turbera-esponja' },
 
 { id:'aurora-agua-valle', zonas:['*'], requiere:{flag:'cuaderno'}, pagina:'valle', peso:2, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'«Lo que cae aquí arriba baja al valle durante meses, aunque no llueva. Abajo nadie sabe de dónde sale el agua de la llave.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:7, cuerpo:-2}, c:'Debajo hay un mapa a mano: la laguna, el risco, una flecha hacia el valle.' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'Arrancas el mapa. Te arrepientes enseguida.' },
@@ -161,7 +161,7 @@ const CARTAS = [
   fuente:'Instituto Humboldt, Biodiversidad 2015 (ficha 407)', aprende:'paramo-agua' },
 
 { id:'aurora-helada', zonas:['*'], requiere:{flag:'cuaderno'}, pagina:'helada', peso:2, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'«Termómetro de mínima, 5 a. m.: bajo cero otra vez. A mediodía, sol que quema. Aquí se vive el invierno cada noche y el verano cada día.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:7, cuerpo:-2}, c:'Hay una columna de números con fechas. Las últimas filas están vacías.' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'Los números de Aurora arderán bien.' },
@@ -169,7 +169,7 @@ const CARTAS = [
   fuente:'«Freezing Risk in Tropical High-Elevation Anurans», South American Journal of Herpetology; Agronegocios, heladas en el páramo de Berlín', aprende:'helada' },
 
 { id:'aurora-sol', zonas:['*'], requiere:{flag:'cuaderno'}, pagina:'sol', peso:1.5, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'«Me quemé la nariz con el cielo nublado. Aquí el sol no se ve y aun así muerde.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:6, cuerpo:-2}, c:'Al lado dibujó un sombrero de ala ancha y escribió: «comprar».' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'La guardas seca dentro de la chaqueta.' },
@@ -177,25 +177,25 @@ const CARTAS = [
   fuente:'Organización Mundial de la Salud, Radiación ultravioleta: preguntas frecuentes', aprende:'uv-altura' },
 
 { id:'aurora-abelardo', zonas:['*'], requiere:{flag:'cuaderno'}, pagina:'abelardo', peso:1.5, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'«Pasó don Abelardo con las mulas. Me regaló aguapanela y un consejo: "El páramo es bravo con el que llega bravo". No le pregunté qué quería decir.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:8, cuerpo:-2}, flag:'sabe-abelardo', c:'Más abajo: «Dice que sube cada quince días. Que conoce un paso por el risco».' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'Arrancas la hoja. El nombre del arriero se queda dando vueltas.' } },
 
 { id:'aurora-motobombas', zonas:['*'], requiere:{flag:'cuaderno', diaMin:2}, pagina:'motobombas', peso:1.5, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'«De noche se oyen motobombas al otro lado de la laguna. Hoy el agua bajó color café. No voy a anotar lo que vi en la orilla.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:4, cuerpo:-2}, flag:'sabe-mineros', c:'La frase siguiente está tachada con tanta fuerza que rompió el papel.' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'Hay cosas que es mejor no saber todavía.' } },
 
 { id:'aurora-fosforos', zonas:['*'], requiere:{flag:'cuaderno', diaMin:2}, pagina:'fosforos', peso:1.5, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'«Me quedan dos fósforos. Gasté tres con la paja mojada. Mañana pruebo primero con lo más fino y seco, y no lo aprieto.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:5, cuerpo:-2}, c:'La letra ya no es tan redonda. La tinta se corrió con algo de agua.' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-6}, flag:'yesca-seca', c:'La ironía no se te escapa.' } },
 
 { id:'aurora-temblor', zonas:['*'], requiere:{flag:'cuaderno', paginasMin:4}, pagina:'temblor', peso:1.5, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'«Hoy dejé de temblar. Qué alivio. Tengo calor, mucho. Creo que mañana bajo.» — Aurora. Es la última fecha escrita.',
   izq:{ t:'Seguir leyendo', fx:{mente:-8}, flag:'sabe-temblor', c:'Después de esa frase, nada. Pasas las hojas en blanco hasta el final, por si acaso.' },
   der:{ t:'Cerrar el cuaderno', fx:{mente:-4}, flag:'sabe-temblor', c:'Lo cierras despacio. Sabes cómo termina esa frase, aunque ella no lo supiera.' },
@@ -203,7 +203,7 @@ const CARTAS = [
   fuente:'Wilderness Medical Society, guías de hipotermia accidental (2019), resumidas en American Family Physician (2020)', aprende:'hipotermia-temblor' },
 
 { id:'cuaderno-escribir', zonas:['*'], momentos:[3,4], requiere:{flag:'cuaderno'}, peso:1.2, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'escribir' },
   texto:'Abres el cuaderno de Aurora en una hoja en blanco. Debajo de «viajero {viajero}» no has escrito nada todavía.',
   izq:{ t:'Escribir lo que aprendiste', fx:{mente:9, cuerpo:-2},
         c:'Escribes despacio: el agua, el frío, el suelo. Si no sales, que al menos esto llegue al siguiente.' },
@@ -293,7 +293,7 @@ const CARTAS = [
 
 /* =========================== EL RISCO =========================== */
 { id:'risco-vista', zonas:['risco'], peso:4, unaVez:true, tema:'orientacion',
-  escena:{ postura:'pie', niebla:.02 },
+  escena:{ postura:'visera', niebla:.02 },
   texto:'Desde arriba se abre el valle: una cinta gris que serpentea muy abajo. La carretera. Entre el risco y ella, una canaleta de piedras sueltas y pajonal.',
   izq:{ t:'Memorizar el camino', fx:{mente:10, calor:-5}, flag:'vista-carretera',
         c:'Cuentas los recodos, marcas una piedra blanca, la forma de la canaleta. Ya sabes hacia dónde.' },
@@ -334,7 +334,7 @@ const CARTAS = [
   fuente:'Colorado Parks and Wildlife, Survival Signals', aprende:'señal-humo' },
 
 { id:'risco-bajar', zonas:['risco'], momentos:[0,1,2], requiere:{flag:'vista-carretera', diaMin:2}, peso:3, tema:'salida',
-  escena:{ postura:'pie' },
+  escena:{ postura:'visera' },
   texto:'La canaleta baja hasta perderse en la niebla. Abajo está la carretera. Son horas de bajada por piedra suelta, y no hay vuelta atrás.',
   izq:{ t:'Bajar ahora', fx:{cuerpo:-15, agua:-10},
         prueba:{ req:{cuerpoMin:25, calorMin:22}, p:.75,
@@ -344,7 +344,7 @@ const CARTAS = [
         c:'Te sientas en el borde. Las piernas te tiemblan solo de mirar.' } },
 
 { id:'risco-bajar-ruta', zonas:['risco'], momentos:[0,1,2], requiere:{flag:['vista-carretera','ruta-abelardo']}, peso:5, unaVez:true, tema:'salida',
-  escena:{ postura:'pie' },
+  escena:{ postura:'visera' },
   texto:'Recuerdas lo que dijo don Abelardo: «No por la canaleta. Por el lomo, siguiendo las piedras paradas». Ahí están: piedras puestas de pie, cada tanto, bajando por la cresta.',
   izq:{ t:'Seguir las piedras paradas', fx:{cuerpo:-10, agua:-8},
         prueba:{ req:{cuerpoMin:25, calorMin:20}, p:.95,
@@ -485,7 +485,7 @@ const CARTAS = [
         c:'Te sientas con la espalda contra la roca y no te mueves hasta que la voz se calla.' } },
 
 { id:'acompanante-calor', zonas:['*'], requiere:{calorMax:20}, peso:4, unaVez:true, tema:'acompanante',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'dormir' },
   texto:'De pronto tienes calor. Mucho. La chaqueta te asfixia. La voz dice: «Ya no tienes frío. Quítatela. Descansa».',
   izq:{ t:'Quitarte la chaqueta', tEngaño:'Refrescarte, por fin', fx:{calor:-30}, muerte:'hipotermia',
         c:'El aire te muerde la piel y no te importa. Te acuestas en el pajonal. Qué alivio.' },
@@ -507,7 +507,7 @@ const CARTAS = [
   fuente:'NIOSH (CDC), Cold Stress; Wilderness Medical Society, guías de hipotermia accidental (2019)', aprende:'mantenerse-seco' },
 
 { id:'clima-granizo', zonas:['*'], momentos:[1,2,3], requiere:{clima:'granizo'}, peso:3, tema:'frio',
-  escena:{ postura:'agachado' },
+  escena:{ postura:'tiritar' },
   texto:'El cielo se pone blanco y empieza a granizar: bolitas duras que rebotan en el pajonal y en tu cabeza. En un minuto el suelo es blanco.',
   izq:{ t:'Acurrucarte con la mochila sobre la cabeza', fx:{calor:-8, cuerpo:-3},
         c:'Te encoges como una piedra más. El granizo te golpea la espalda durante veinte minutos.' },
@@ -612,7 +612,7 @@ const CARTAS = [
         c:'Las cuentas una y otra vez en la oscuridad. Siempre te da un número distinto.' } },
 
 { id:'noche-generica', zonas:['*'], momentos:[4], peso:1, tema:'frio',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'dormir' },
   texto:'Cae la noche sobre el páramo y el frío baja como agua. No hay fuego.',
   izq:{ t:'Prender fuego a oscuras', requiere:{fosforosMin:1}, escena:{tipo:'fuego'}, fx:{cuerpo:-3},
         c:'Tanteas el suelo buscando pajonal seco con las manos entumecidas.',
@@ -636,7 +636,7 @@ const CARTAS = [
   fuente:'CDC, Campylobacter: Clinical Overview', aprende:'diarrea-tarda' },
 
 { id:'estado-altura', forzada:true, zonas:['*'], tema:'estado',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'cojear' },
   texto:'La cabeza te late como si te la apretaran con un cinturón. Tienes náuseas y ningún hambre. Te mareas al ponerte de pie.',
   izq:{ t:'Bajar aunque cueste', fx:{cuerpo:-8}, ir:'turbera', cura:'altura',
         c:'Bajas despacio, parando cada cien pasos. A media bajada el cinturón se afloja.' },
@@ -668,7 +668,7 @@ const CARTAS = [
   fuente:'Academia Americana de Oftalmología, EyeWiki: Photokeratitis; Cleveland Clinic, Photokeratitis', aprende:'uv-ojos' },
 
 { id:'estado-pies', forzada:true, zonas:['*'], tema:'estado',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'cojear' },
   texto:'Te quitas las botas al amanecer. Los pies están blancos, arrugados como de muerto, hinchados. Los tocas y no los sientes. Al rato empiezan a arder.',
   izq:{ t:'Secarlos y calentarlos', requiere:{fuego:true}, fx:{cuerpo:-4, mente:4}, cura:'pies',
         c:'Escurres las medias, las pones junto al fuego y te quedas descalzo sobre la lona, con los pies cerca de las brasas, sin tocarlas. El dolor que viene después es buena señal.',
@@ -713,7 +713,7 @@ const CARTAS = [
   fuente:'NIOSH (CDC), Cold-related Illnesses in Workers; CDC, Preventing Frostbite; MedlinePlus, Frostbite', aprende:'congelamiento' },
 
 { id:'estado-hipotermia', forzada:true, zonas:['*'], tema:'estado',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'tiritar' },
   texto:'Tiritas tanto que los dientes suenan. Intentas abrir la cremallera de la mochila y los dedos no atinan. Se te olvida qué ibas a sacar.',
   izq:{ t:'Parar todo y abrigarte', fx:{calor:8, cuerpo:-2}, flag:'aislado',
         c:'Te sientas sobre la mochila, de espaldas al viento, te subes la bufanda hasta los ojos y metes las manos en las axilas. No haces nada más hasta que el temblor afloja.' },
@@ -723,7 +723,7 @@ const CARTAS = [
   fuente:'Wilderness Medical Society, guías de hipotermia accidental (2019)', aprende:'hipotermia-leve' },
 
 { id:'estado-hipotermia-grave', forzada:true, zonas:['*'], tema:'estado',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'dormir' },
   texto:'Ya no tiemblas. Estás tranquilo. Piensas despacio, como en un sueño. Una parte de ti sabe que esto está mal; la otra quiere dormir.',
   izq:{ t:'Dormir un rato', tEngaño:'Descansar: por fin estás tranquilo', muerte:'hipotermia',
         c:'Cierras los ojos. Qué bien se está.' },

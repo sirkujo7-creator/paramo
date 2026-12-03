@@ -42,7 +42,19 @@ const ESTANQUE = { x:272, y:433, rx:132, ry:44 };       // charco grande pintado
 const POSTURAS = {
   pie:      { pose:'pie',      x:196, y:378 },
   agachado: { pose:'agachado', x:182, y:414 },
-  sentado:  { pose:'sentado',  x:214, y:390 }
+  sentado:  { pose:'sentado',  x:214, y:390 },
+  // posturas completas (arte/sprites/personaje-posturas-*.png)
+  dormir:   { pose:'dormir',   x:206, y:396 },
+  soplar:   { pose:'soplar',   x:228, y:398 },
+  reparar:  { pose:'reparar',  x:280, y:384 },
+  tiritar:  { pose:'tiritar',  x:196, y:378 },
+  escribir: { pose:'escribir', x:214, y:392 },
+  cojear:   { pose:'cojear',   x:196, y:380 },
+  visera:   { pose:'visera',   x:196, y:378 },
+  tendido:  { pose:'tendido',  x:200, y:404 },
+  // títere por piezas: de espaldas quieto, y de perfil caminando
+  titere:   { titere:'E', x:196, y:378 },
+  camina:   { titere:'P', x:196, y:382 }
 };
 const FOGATA = [262,394];
 // frailejones: [x, y, sprite, grupo]; el grupo decide en qué densidades aparece
@@ -103,9 +115,11 @@ in vec2 aC; in vec4 aR; in vec4 aU; in vec4 aP; in vec4 aF;
 out vec2 vUV; out vec2 vW; out float vHaze; out float vFire; out float vSide;
 uniform vec2 uSun;
 void main(){
-  vec2 l=vec2((aC.x-.5)*aR.z,(aC.y-1.)*aR.w);
+  // aR.xy es la posición del pivote; aF.zw, el pivote dentro de la pieza (0-1); aF.y, el giro
+  vec2 l=vec2((aC.x-aF.z)*aR.z,(aC.y-aF.w)*aR.w);
   float k=pow(1.-aC.y,2.);
   l.x+=k*aP.x*(windAt(aR.x)*1.2+sin(uTime*1.3+aP.w)*.12)*aR.w*.06;
+  float cg=cos(aF.y), sg=sin(aF.y); l=vec2(l.x*cg-l.y*sg, l.x*sg+l.y*cg);
   vec2 w=aR.xy+l;
   gl_Position=toClip(w,aP.y);
   vUV=mix(aU.xy,aU.zw,aC); vW=w; vHaze=aP.z; vFire=aF.x;
@@ -204,7 +218,7 @@ function sprite(n,x,y,upx,opt={}){
   const [, , w,h]=ATLAS[n]; const s=(opt.s||escala(y))*(opt.mult||1);
   const sx=(opt.flip?-1:1);
   const uv=uvAtlas(n); const u=sx<0?[uv[2],uv[1],uv[0],uv[3]]:uv;
-  return { y, d:[x, y, w*upx*s*(opt.esX||1), h*upx*s*(opt.esY||1), ...u, opt.viento||0, opt.par||.85, opt.bruma!=null?opt.bruma:Math.pow(1-Math.min(1,prof(y)),3)*.8, opt.fase||0, opt.fuego!=null?opt.fuego:1, 0,0,0] };
+  return { y, d:[x, y, w*upx*s*(opt.esX||1), h*upx*s*(opt.esY||1), ...u, opt.viento||0, opt.par||.85, opt.bruma!=null?opt.bruma:Math.pow(1-Math.min(1,prof(y)),3)*.8, opt.fase||0, opt.fuego!=null?opt.fuego:1, 0,.5,1] };
 }
 let PAJONAL=[];
 function generarPajonal(factor){
@@ -235,13 +249,108 @@ function construirMundo(){
 }
 function personaje(t,s,wind){
   const ps=POSTURAS[W.cfg.postura]||POSTURAS.pie;
+  if(ps.titere) return titere(ps,t,s,wind);
   const frio=Math.max(0,Math.min(1,(36-s.calor)/16)), abat=Math.max(0,Math.min(1,(34-s.mente)/18));
   const resp=1+Math.sin(t*1.65)*.012;
   const temblor=frio>0?(Math.random()-.5)*frio*.8:0;
   const sp=sprite(ps.pose,ps.x+temblor,ps.y,UPX.persona,{esY:resp*(1-abat*.05),esX:1+abat*.03,viento:0});
   const w=sp.d[2], h=sp.d[3];
   const cab = ps.pose==='pie'?[0,-h*.9]: ps.pose==='agachado'?[w*.2,-h*.78]:[w*.12,-h*.86];
-  return { sp, cabeza:[ps.x+cab[0], ps.y+cab[1]], frio };
+  return { sps:[sp], cabeza:[ps.x+cab[0], ps.y+cab[1]], frio };
+}
+
+/* ---------------- TÍTERE POR PIEZAS ----------------
+   arte/sprites/personaje-piezas-*.png. Cada pieza tiene su pivote (u, v de 0 a 1
+   dentro de su recorte del atlas, v desde arriba) y articulaciones donde se cuelgan
+   sus hijas. Se arma desde la cadera: piernas abajo, torso, cabeza y brazos arriba.
+   Ángulo positivo = giro en el sentido del reloj en pantalla. */
+const PIEZAS = {
+  // de espaldas
+  torsoE:       { e:1.28, piv:[.5,.92], art:{ cuello:[.5,.13], hombroI:[.2,.22], hombroD:[.8,.22], caderaI:[.37,.9], caderaD:[.63,.9], bufanda:[.6,.12] } },
+  cabezaE:      { e:.68, piv:[.5,.9] },
+  brazoE:       { e:.84, piv:[.45,.08], art:{ codo:[.47,.86] } },
+  antebrazoE:   { e:.8, piv:[.5,.08], art:{ muneca:[.5,.84] } },
+  manoAbiertaE: { e:.55, piv:[.5,.84] }, manoCerradaE: { e:.55, piv:[.5,.84] },
+  musloE:       { e:1.08, piv:[.5,.07], art:{ rodilla:[.5,.88] } },
+  piernaE:      { piv:[.5,.06] },
+  bufandaPuntaE:{ e:.6, piv:[.5,.05] },
+  // de perfil, mirando a la derecha
+  torsoP:       { e:1.3, piv:[.5,.93], art:{ cuello:[.56,.1], hombro:[.48,.22], cadera:[.5,.88], mochila:[.1,.3], bufanda:[.72,.14] } },
+  cabezaP:      { e:.64, piv:[.42,.9] },
+  bufandaCuelloP:{ e:.62, piv:[.5,.55] },
+  mochilaP:     { e:.95, piv:[.3,.3] },
+  brazoP:       { e:1.05, piv:[.5,.08], art:{ muneca:[.5,.88] } },
+  manoCerradaP: { e:.55, piv:[.18,.55] },
+  musloP:       { piv:[.5,.06], art:{ rodilla:[.55,.9] } },
+  piernaP:      { piv:[.42,.05] },
+  bufandaPuntaP:{ e:.55, piv:[.5,.05] }
+};
+// variantes del lado lejano: misma forma, más oscuras
+['brazoP','musloP','piernaP'].forEach(n=>PIEZAS[n+'2']=PIEZAS[n]);
+const largo=(n,de,a)=>{ const [, , , h]=ATLAS[n]; return h*(PIEZAS[n].e||1)*(a-de); };   // distancia vertical en píxeles del atlas
+
+// coloca una pieza: pivote en el punto P del mundo, girada `ang`; k = unidades de escena por píxel
+function pieza(n,P,ang,k,y,flip,bruma){
+  const d=PIEZAS[n], [, , w,h]=ATLAS[n], W=w*k*(d.e||1), H=h*k*(d.e||1);
+  const pu=flip?1-d.piv[0]:d.piv[0], pv=d.piv[1];
+  const uv=uvAtlas(n), u=flip?[uv[2],uv[1],uv[0],uv[3]]:uv;
+  const c=Math.cos(ang), sn=Math.sin(ang);
+  const punto=(nombre)=>{ const [a,b]=d.art[nombre]; const lx=((flip?1-a:a)-pu)*W, ly=(b-pv)*H; return [P[0]+lx*c-ly*sn, P[1]+lx*sn+ly*c]; };
+  return { punto, inst:{ y, d:[P[0],P[1],W,H, ...u, 0,.85,bruma,0, 1, ang,pu,pv] } };
+}
+const ruido=(t,f)=>Math.sin(t*f)*.6+Math.sin(t*f*2.3+1.7)*.4;
+
+function titere(ps,t,s,wind){
+  const frio=Math.max(0,Math.min(1,(36-s.calor)/16)), abat=Math.max(0,Math.min(1,(34-s.mente)/18));
+  const bruma=Math.pow(1-Math.min(1,prof(ps.y)),3)*.8, sps=[];
+  const tiembla=a=>a+(frio>0?(Math.random()-.5)*frio*.05:0);
+  let cabeza;
+  if(ps.titere==='E'){
+    // altura total del títere en píxeles del atlas, para igualar la escala de las posturas completas
+    const pierna=largo('musloE',.07,.88)+largo('piernaE',.06,1), arriba=largo('torsoE',.13,.92)+largo('cabezaE',0,.9)*.94;
+    const k=714*UPX.persona*escala(ps.y)/(pierna+arriba);
+    const resp=Math.sin(t*1.65)*.35*k*10;
+    const cadera=[ps.x+tiembla(0)*20, ps.y-pierna*k+resp*.1];
+    const torso=pieza('torsoE',cadera,tiembla(abat*.04),k,ps.y,false,bruma);
+    const piernas=[['caderaI',true],['caderaD',false]].map(([j,fl])=>{ const m=pieza('musloE',torso.punto(j),tiembla(fl?.02:-.02),k,ps.y,fl,bruma);
+      return [m, pieza('piernaE',m.punto('rodilla'),fl?.015:-.015,k,ps.y,fl,bruma)]; });
+    const brazos=[['hombroI',true,1],['hombroD',false,-1]].map(([j,fl,sg])=>{
+      const a=tiembla(sg*(.07+frio*.08)+ruido(t+sg,.6)*.02+wind*.02);
+      const b=pieza('brazoE',torso.punto(j),a,k,ps.y,fl,bruma);
+      const ab=pieza('antebrazoE',b.punto('codo'),a+sg*(.04+frio*.25),k,ps.y,fl,bruma);
+      const m=pieza(frio>.4?'manoCerradaE':'manoAbiertaE',ab.punto('muneca'),Math.PI+a+sg*.05,k,ps.y,fl,bruma);
+      return [b,ab,m]; });
+    const cab=pieza('cabezaE',torso.punto('cuello'),tiembla(ruido(t,.31)*.05-abat*.08),k,ps.y,false,bruma);
+    const buf=pieza('bufandaPuntaE',torso.punto('bufanda'),-wind*.35+ruido(t,2.1)*.07,k,ps.y,false,bruma);
+    piernas.forEach(p=>p.forEach(x=>sps.push(x.inst)));
+    brazos.forEach(p=>p.forEach(x=>sps.push(x.inst)));
+    sps.push(cab.inst, torso.inst, buf.inst);
+    cabeza=[cab.inst.d[0], cab.inst.d[1]-cab.inst.d[3]*.55];
+  } else {
+    // de perfil caminando hacia la derecha
+    const pierna=largo('musloP',.06,.9)+largo('piernaP',.05,1), arriba=largo('torsoP',.1,.93)+largo('cabezaP',0,.9)*.94;
+    const k=714*UPX.persona*escala(ps.y)/(pierna+arriba);
+    const vel=.9, f=t*Math.PI*2*vel, sinf=Math.sin(f), cosf=Math.cos(f);
+    const tramo=150, x=W.cfg.enSitio ? ps.x : ps.x-tramo/2+((t*7.5)%tramo);   // enSitio: camina sin avanzar (pruebas, escenas)
+    const bob=(1-Math.abs(sinf))*pierna*k*.035;
+    const cadera=[x, ps.y-pierna*k*.985-bob];
+    const torso=pieza('torsoP',cadera,.06+abat*.12+tiembla(0),k,ps.y,false,bruma);
+    const pata=(lado,fase)=>{ const ang=-.42*Math.sin(f+fase), rod=.08+.8*Math.max(0,Math.cos(f+fase));
+      const m=pieza('musloP'+lado,torso.punto('cadera'),ang,k,ps.y,false,bruma);
+      const p=pieza('piernaP'+lado,m.punto('rodilla'),ang+rod,k,ps.y,false,bruma); return [p,m]; };
+    const brazo=(lado,fase)=>{ const ang=.38*Math.sin(f+fase)+.04;
+      const b=pieza('brazoP'+lado,torso.punto('hombro'),ang,k,ps.y,false,bruma);
+      const m=pieza('manoCerradaP',b.punto('muneca'),ang+Math.PI/2,k,ps.y,false,bruma); return [b,m]; };
+    const lejos=brazo('2',Math.PI), cerca=brazo('',0);
+    const pl=pata('2',Math.PI), pc=pata('',0);
+    const moch=pieza('mochilaP',torso.punto('mochila'),.06+Math.sin(f*2)*.02,k,ps.y,false,bruma);
+    const cuello=pieza('bufandaCuelloP',torso.punto('cuello'),.04,k,ps.y,false,bruma);
+    const cab=pieza('cabezaP',torso.punto('cuello'),-.03+Math.sin(f*2)*.015+abat*.15,k,ps.y,false,bruma);
+    const buf=pieza('bufandaPuntaP',torso.punto('bufanda'),-.35-wind*.3+Math.sin(f*2+1)*.12,k,ps.y,false,bruma);
+    [...lejos,...pl,...pc,moch,torso,cuello,cab,buf,...cerca].forEach(x=>sps.push(x.inst));
+    cabeza=[cab.inst.d[0]+cab.inst.d[2]*.35, cab.inst.d[1]-cab.inst.d[3]*.35];
+  }
+  return { sps, cabeza, frio };
 }
 
 /* ---------------- PARTÍCULAS ---------------- */
@@ -343,9 +452,12 @@ function escena(cfg,m,inmediato){
 // cambia el fuego sin transición (lo usa la escena táctil del fuego)
 function fuego(v){ if(W.cfg){ W.fuegoObj=v; if(v>0&&!W.cfg.fogata){ W.cfg.fogata=true; construirMundo(); } } }
 function reaccion(){ W.punch=1; }
+// cambia la postura del personaje sin transición (escenas táctiles)
+function postura(p){ if(W.cfg) W.cfg.postura=p; }
 // acerca la cámara a la fogata o a la moto mientras se juega una escena táctil (null = soltar)
 function enfocar(que){
   W.foco=que;
+  if(Array.isArray(que)){ W.focoP=[que[0],que[1]]; W.focoZ=que[2]||2; }   // un punto cualquiera: [x, y, zoom]
   if(que==='fogata'){ W.focoP=[FOGATA[0],FOGATA[1]-30]; W.focoZ=2.1; if(W.cfg&&!W.cfg.fogata){ W.cfg.fogata=true; construirMundo(); } }
   if(que==='moto'){ W.focoP=[318,330]; W.focoZ=2.2; if(W.cfg&&!W.cfg.moto){ W.cfg.moto=true; construirMundo(); } }
 }
@@ -416,7 +528,7 @@ function dibujar(dt){
   capa(tex.suelo, [200,500,400,500, 0,0,1,1, 0,.85,0,0, 1,0,0,0]);
   // mundo ordenado por profundidad
   const pj=personaje(T,s,wind);
-  const todos=[...W.mundo, pj.sp].sort((a,b)=>a.y-b.y);
+  const todos=[...W.mundo, ...pj.sps].sort((a,b)=>a.y-b.y);   // orden estable: las piezas del títere conservan su orden
   const datos=[]; todos.forEach(o=>datos.push(...o.d));
   capa(tex.atlas, datos);
   // niebla cercana
@@ -439,5 +551,5 @@ function dibujar(dt){
   gl.bindVertexArray(prog.vq.post); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 function start(){ if(running) return; running=true; last=performance.now(); requestAnimationFrame(cuadro); }
-return { init, start, escena, fuego, enfocar, reaccion, refrescar };
+return { init, start, escena, fuego, enfocar, postura, reaccion, refrescar };
 })();

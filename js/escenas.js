@@ -240,7 +240,7 @@ function fuego(S, listo){
   }
   actualizarBotones();
   msg(`Arrastra la yesca, las astillas y la leña al círculo de piedras, en el orden que quieras. Las piedras sueltas sirven contra el viento. Luego enciende.`);
-  if(typeof Motor!=='undefined'&&Motor.enfocar) Motor.enfocar('fogata');
+  if(typeof Motor!=='undefined'&&Motor.enfocar){ Motor.enfocar('fogata'); Motor.postura('soplar'); }
   alTerminar=listo; abrir(esc,'El fuego');
 }
 
@@ -383,7 +383,7 @@ function moto(S, listo){
   }
   menu();
   msg(`Toca una parte de la moto para revisarla. Cada cosa que haces cuesta tiempo. ${tiene('llave-bujia')?'Tienes llave de bujía.':'No tienes llave de bujía.'}${tiene('pieza')?' Tienes una bujía nueva.':''}`);
-  if(typeof Motor!=='undefined'&&Motor.enfocar) Motor.enfocar('moto');
+  if(typeof Motor!=='undefined'&&Motor.enfocar){ Motor.enfocar('moto'); Motor.postura('reparar'); }
   alTerminar=listo; abrir(esc,'La moto');
 }
 

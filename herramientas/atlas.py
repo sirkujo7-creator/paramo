@@ -1,0 +1,128 @@
+"""Genera arte/atlas.png y js/atlas.js a partir de las hojas de arte/sprites/.
+
+Uso:  python3 herramientas/atlas.py
+Necesita Pillow y numpy. Cada hoja se separa en piezas (en orden de lectura:
+filas de arriba abajo, de izquierda a derecha) y cada pieza recibe un nombre.
+Si una hoja cambia, se revisa aquí que el número y el orden de piezas sigan
+siendo los mismos; el script se detiene si no coinciden.
+
+Limpieza: corta los restos semitransparentes y repinta el borde de cada pieza
+con el color de su interior (quita los halos amarillos, rojizos o verdes que
+deja el generador de imágenes).
+"""
+import os, sys
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(__file__))
+from piezas import mascara, componentes, orden_lectura
+
+RAIZ = os.path.join(os.path.dirname(__file__), '..')
+MARGEN = 6           # píxeles transparentes alrededor de cada pieza
+ANCHO = 4096         # ancho del atlas
+
+# hoja: (nombres en orden de lectura, escala, umbral de alfa, celda de detección, unión)
+HOJAS = {
+    'frailejones': (['frailejon1', 'frailejon2', 'frailejon3', 'frailejonDesnudo'], 1, 40, 4, 3),
+    'objetos':     (['moto', 'fogata', 'jarro'], 1, 40, 4, 3),
+    'pajonal':     (['pajonal2', 'pajonal3', 'pajonal6', 'pajonal1', 'pajonal4', 'pajonal5'], 1, 40, 4, 3),
+    'personaje':   (['pie', 'agachado', 'sentado'], 1, 40, 4, 3),
+    # posturas completas: misma escala que personaje.png
+    'personaje-posturas-1': (['dormir', 'soplar', 'reparar', 'tiritar'], 1, 40, 4, 3),
+    'personaje-posturas-2': (['escribir', 'cojear', 'visera', 'tendido'], 1, 40, 4, 3),
+    # piezas del títere: vienen más grandes que las posturas; se igualan con la escala
+    'personaje-piezas-perfil': (['cabezaP', 'bufandaCuelloP', 'torsoP', 'mochilaP', 'bufandaPuntaP',
+                                 'brazoP', 'brazoP2', 'antebrazoP', 'antebrazoP2', 'manoAbiertaP', 'manoCerradaP',
+                                 'musloP', 'musloP2', 'piernaP', 'piernaP2'], .62, 80, 2, 1),
+    'personaje-piezas-espalda': (['cabezaE', 'torsoE', 'brazoE', 'brazoE2', 'bufandaPuntaE',
+                                  'antebrazoE', 'antebrazoE2', 'antebrazoE3', 'antebrazoE4',
+                                  'manoAbiertaE', 'manoAbiertaE2', 'manoCerradaE', 'manoCerradaE2',
+                                  'musloE', 'musloE2', 'piernaE', 'piernaE2'], .62, 80, 2, 1),
+    # manos en primer plano para las escenas táctiles
+    'manos': (['manoFosforo', 'manosAgua', 'manoPalma', 'manoCongelada', 'manoNavaja'], .7, 80, 2, 1),
+}
+
+def limpiar(pieza):
+    """Quita restos semitransparentes y repinta el borde con el color del interior."""
+    a = np.array(pieza).astype(np.float32)
+    alfa = a[..., 3]
+    alfa[alfa < 24] = 0
+    opaco = alfa > 235
+    # interior: opaco y a más de 2 píxeles del borde
+    interior = opaco.copy()
+    for _ in range(2):
+        e = interior.copy()
+        e[1:] &= interior[:-1]; e[:-1] &= interior[1:]; e[:, 1:] &= interior[:, :-1]; e[:, :-1] &= interior[:, 1:]
+        interior = e
+    color = a[..., :3].copy()
+    conocido = interior.copy()
+    # propaga el color del interior hacia afuera, 4 pasos
+    for _ in range(4):
+        suma = np.zeros_like(color); n = np.zeros(alfa.shape, np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            c = np.roll(color, (dy, dx), (0, 1)); k = np.roll(conocido, (dy, dx), (0, 1))
+            suma += c * k[..., None]; n += k
+        nuevo = (~conocido) & (n > 0)
+        color[nuevo] = suma[nuevo] / n[nuevo][:, None]
+        conocido |= nuevo
+    # el borde y también los píxeles transparentes cercanos: al filtrar la textura,
+    # su color se mezcla con el contorno, así que deben tener el color de la pieza
+    borde = ~interior & conocido
+    a[..., :3][borde] = color[borde]
+    a[..., 3] = alfa
+    a[..., :3][(alfa == 0) & ~conocido] = 0             # lo invisible y lejano, sin color
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+
+def sin_motas(pieza, umbral):
+    """Borra trocitos sueltos que quedaron dentro del recorte (motas del generador)."""
+    m = mascara(pieza, umbral)
+    cajas = componentes(m, escala=2, unir=1, area_min=1)
+    if len(cajas) < 2: return pieza
+    grande = max(c[2] * c[3] for c in cajas)
+    a = np.array(pieza)
+    for x, y, w, h in cajas:
+        if w * h < grande * .02: a[y:y+h, x:x+w, 3] = 0
+    return Image.fromarray(a, 'RGBA')
+
+def recortar_hojas():
+    piezas = []
+    for hoja, (nombres, escala, umbral, celda, unir) in HOJAS.items():
+        ruta = os.path.join(RAIZ, 'arte', 'sprites', hoja + '.png')
+        im = Image.open(ruta).convert('RGBA')
+        cajas = orden_lectura(componentes(mascara(im, umbral), escala=celda, unir=unir))
+        if len(cajas) != len(nombres):
+            sys.exit(f'{hoja}.png: se esperaban {len(nombres)} piezas y hay {len(cajas)}. Revisa HOJAS en herramientas/atlas.py.')
+        for nombre, (x, y, w, h) in zip(nombres, cajas):
+            p = sin_motas(im.crop((x, y, x + w, y + h)), umbral)
+            p = p.crop(p.getchannel('A').point(lambda v: 255 if v > umbral else 0).getbbox())   # recortar de nuevo sin las motas
+            if escala != 1: p = p.resize((max(1, round(p.width * escala)), max(1, round(p.height * escala))), Image.LANCZOS)
+            piezas.append((nombre, limpiar(p)))
+    return piezas
+
+def empaquetar(piezas):
+    """Estantes: de la más alta a la más baja, llenando filas de ANCHO píxeles."""
+    orden = sorted(piezas, key=lambda p: -p[1].height)
+    x = y = alto_fila = 0; lugares = {}
+    for nombre, im in orden:
+        w, h = im.width + 2 * MARGEN, im.height + 2 * MARGEN
+        if x + w > ANCHO: x = 0; y += alto_fila; alto_fila = 0
+        lugares[nombre] = (x, y, w, h); x += w; alto_fila = max(alto_fila, h)
+    alto = y + alto_fila
+    alto += (-alto) % 4                                  # WebGL2 no exige potencia de dos
+    atlas = Image.new('RGBA', (ANCHO, alto), (0, 0, 0, 0))
+    for nombre, im in piezas:
+        x, y, w, h = lugares[nombre]
+        atlas.paste(im, (x + MARGEN, y + MARGEN))
+    return atlas, lugares
+
+def main():
+    piezas = recortar_hojas()
+    atlas, lugares = empaquetar(piezas)
+    atlas.save(os.path.join(RAIZ, 'arte', 'atlas.png'), optimize=True)
+    lineas = ',\n'.join(f'  {n}:[{x},{y},{w},{h}]' for n, (x, y, w, h) in lugares.items())
+    with open(os.path.join(RAIZ, 'js', 'atlas.js'), 'w') as f:
+        f.write('/* Generado por herramientas/atlas.py a partir de arte/sprites/*.png: [x, y, ancho, alto] en píxeles de arte/atlas.png */\n')
+        f.write(f'const ATLAS_TAM = [{atlas.width},{atlas.height}];\nconst ATLAS = {{\n{lineas}\n}};\n')
+    print(f'atlas {atlas.width}×{atlas.height}, {len(lugares)} piezas')
+
+if __name__ == '__main__':
+    main()

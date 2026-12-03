@@ -280,7 +280,11 @@ function vista(){
   const fuegoAqui = w.fuego>0 && w.fuegoZona===S.zona;
   const cfg=Object.assign({}, z.vista, Mundo.vista(w), { desnudos:S.huella, fuego:fuegoAqui?Math.min(1,.35+w.fuego*.65):0 },
     fuegoAqui?{fogata:true, postura:'sentado'}:{}, c&&c.escena?c.escena:{});
-  if(S.fin && S.fin.tipo==='muerte') Object.assign(cfg,{ postura:'sentado', fuego:0, niebla:Math.max(cfg.niebla||0,.35) });
+  // el cuerpo se ve: de pie con frío tirita; con los pies dañados cojea
+  const activo=e=>S.estados[e]&&S.estados[e].activo;
+  if(cfg.postura==='pie' && S.calor<=25) cfg.postura='tiritar';
+  else if(cfg.postura==='pie' && (activo('pies')||activo('congelamiento'))) cfg.postura='cojear';
+  if(S.fin && S.fin.tipo==='muerte') Object.assign(cfg,{ postura:'tendido', fuego:0, niebla:Math.max(cfg.niebla||0,.35) });
   const m = S.cerrado ? 4 : Math.min(S.m,4);
   return { cfg, m, lugar: z.lugar + ' · ' + Mundo.NOMBRE_CLIMA[w.clima] };
 }

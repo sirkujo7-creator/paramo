@@ -45,6 +45,34 @@ function cerrar(resultado){
   const f=alTerminar; alTerminar=null; f&&f(resultado);
 }
 
+/* ---------------- arte pintado: atlas, fondos y piezas quemadas ---------------- */
+const IMG={};
+function imagen(ruta){ if(!IMG[ruta]){ const im=new Image(); im.src=ruta; IMG[ruta]=im; } return IMG[ruta]; }
+const atlas=()=>imagen('arte/atlas.png');
+const cargada=im=>im.complete&&im.naturalWidth>0;
+// dibuja un recorte del atlas en (x, y) con el ancho dado; ancla [u, v] dentro de la pieza
+function pieza(n,x,y,ancho,o={}){
+  const a=atlas(), r=ATLAS[n]; if(!r||!cargada(a)) return 0;
+  const sw=r[2]-12, sh=r[3]-12, alto=ancho*sh/sw, an=o.ancla||[.5,.5];
+  ctx.save(); ctx.globalAlpha*=(o.alfa??1); ctx.translate(x,y); if(o.rot) ctx.rotate(o.rot); if(o.espejo) ctx.scale(-1,1);
+  ctx.drawImage(o.img||a, o.img?0:r[0]+6, o.img?0:r[1]+6, sw, sh, -ancho*an[0], -alto*an[1], ancho, alto);
+  ctx.restore(); return alto;
+}
+// versión carbonizada de una pieza (se calcula una vez)
+const CARBON={};
+function carbon(n){
+  if(CARBON[n]) return CARBON[n];
+  const a=atlas(), r=ATLAS[n]; if(!r||!cargada(a)) return null;
+  const c=document.createElement('canvas'); c.width=r[2]-12; c.height=r[3]-12; const g=c.getContext('2d');
+  g.drawImage(a,r[0]+6,r[1]+6,c.width,c.height,0,0,c.width,c.height);
+  try{ const d=g.getImageData(0,0,c.width,c.height), p=d.data;
+    for(let i=0;i<p.length;i+=4){ const l=(p[i]+p[i+1]+p[i+2])/3; p[i]=l*.28+18; p[i+1]=l*.22+12; p[i+2]=l*.2+10; }
+    g.putImageData(d,0,0); }catch(e){ return null; }
+  return CARBON[n]=c;
+}
+// tinte de la hora sobre el primer plano (el fuego se suma después y lo ilumina)
+const TINTE_HORA=['rgb(150,150,190)','rgb(255,255,255)','rgb(255,255,250)','rgb(255,205,170)','rgb(70,82,120)'];
+
 /* ===================================================================
    EL FUEGO
    Yesca → astillas → leña. Piedras o el cuerpo contra el viento.
@@ -74,7 +102,12 @@ function fuego(S, listo){
   const E = { capas:[], piedras:[], fosforos:S.fosforos, usados:0, cubrir:false, encendido:false, H:0, aire:1,
     arrastre:null, soplo:null, soploT:0, pulsos:0, intentos:0, motivos:[], exito:false, mejor:0, leñaArde:0, hojas:false,
     llamas:[], terminado:false, t:0 };
-  const cx=()=>W/2, cy=()=>H*.46, R=()=>Math.min(W,H)*.13;
+  // el fondo pintado cubre la pantalla; la mancha de ceniza (565, 680 en la imagen) queda a 44 % del alto
+  const FONDO='arte/capas/cerca-fogata.png', BW=1122, BH=1402, CENIZA=[565,680];
+  imagen(FONDO); atlas();
+  const geo=()=>{ const s=Math.max(W/BW,H/BH); let ox=(W-BW*s)/2, oy=H*.44-CENIZA[1]*s; oy=Math.min(0,Math.max(H-BH*s,oy)); return {s,ox,oy}; };
+  const cx=()=>{ const g=geo(); return g.ox+CENIZA[0]*g.s; }, cy=()=>{ const g=geo(); return g.oy+CENIZA[1]*g.s; };
+  const anillo=()=>Math.min(W*.86, BW*geo().s*.5), R=()=>anillo()*.3;
   const vientoAng = -Math.PI*.1;                    // el viento llega desde la izquierda
   function protegido(){ // piedras del lado del viento, o el cuerpo
     const lado = E.piedras.filter(p=>Math.cos(Math.atan2(p.y-cy(),p.x-cx())-Math.PI-vientoAng)>.3).length;
@@ -86,7 +119,7 @@ function fuego(S, listo){
   function encender(){
     if(E.terminado) return;
     if(E.fosforos<=0){ msg('No quedan fósforos.'); return; }
-    E.fosforos--; E.usados++; E.intentos++;
+    E.fosforos--; E.usados++; E.intentos++; E.cerilla={t:0};
     const primera = E.capas.find(c=>c.estado==='nueva');
     if(!primera){ msg('El fósforo arde entre tus dedos y se apaga. No había nada que prender.'); return actualizarBotones(); }
     if(Math.random() < vientoEf()*.85){ msg('El viento apaga el fósforo antes de que toque la yesca. Queda un hilo de humo.'); E.motivos.push('viento'); return actualizarBotones(); }
@@ -155,13 +188,14 @@ function fuego(S, listo){
       const a=E.arrastre; if(!a) return; E.arrastre=null;
       const d=Math.hypot(p.x-cx(),p.y-cy());
       if(a.tipo==='piedra'){
-        if(d<R()*2.4){ bandeja[a.i].n--; const ang=Math.atan2(p.y-cy(),p.x-cx()); E.piedras.push({x:cx()+Math.cos(ang)*R()*1.45, y:cy()+Math.sin(ang)*R()*1.45*.6});
+        if(d<R()*3.2){ bandeja[a.i].n--; const ang=Math.atan2(p.y-cy(),p.x-cx()); E.piedras.push({x:cx()+Math.cos(ang)*R()*1.75, y:cy()+Math.sin(ang)*R()*1.05+R()*.15, n:'piedra'+(1+E.piedras.length%4)});
           msg(protegido()>=1?'Las piedras cortan el viento.':'Una piedra. El viento todavía pasa.'); }
         return;
       }
       if(d<R()*1.2){
         bandeja[a.i].n--;
-        E.capas.push({ tipo:a.tipo, estado:'nueva', t:0, humedo:a.humedo&&a.tipo==='pajonal', j:Math.random() });
+        const k=E.capas.length; E.capas.push({ tipo:a.tipo, estado:'nueva', t:0, humedo:a.humedo&&a.tipo==='pajonal', j:Math.random(),
+          dx:(Math.random()-.5)*.7, dy:(Math.random()-.5)*.35-k*.05, rot:(Math.random()-.5)*(a.tipo==='leña'?1.2:.6), leño:1+k%3 });
         if(a.tipo==='hojas' && !E.hojas){ E.hojas=true; msg('Arrancas las hojas secas de un frailejón vivo. Prenden muy bien. El tronco queda pelado.'); }
         else if(a.humedo && a.tipo==='pajonal') msg('El pajonal está húmedo por {clima}.'.replace('{clima}', w.clima==='niebla'?'la niebla':w.clima));
         if(E.encendido) msg('Agregas '+TIPOS[a.tipo].nombre.toLowerCase()+' al fuego.');
@@ -193,50 +227,76 @@ function fuego(S, listo){
     else if(seg>1.1){ E.H+=.05; msg('Soplido largo: el fuego ya aguanta, pero gastas aire.'); }
     else { E.H+=.09*E.aire; E.pulsos++; if(E.pulsos===3) msg('Así: soplos cortos, en la base. El fuego respira contigo.'); }
   }
+  const SPRITE={ pajonal:h=>h?'pajonalHumedo':'pajonalSeco', papel:()=>'papel', hojas:()=>'hojasFrailejon', astillas:()=>'astillas', leña:(h,k)=>'leño'+(k||1), piedra:()=>'piedra2' };
+  const ANCHO={ pajonal:1.15, papel:.6, hojas:1.0, astillas:1.05, leña:1.15, piedra:.6 };
+  let humo=[];
   function dibujarFuego(){
-    const x=cx(), y=cy(), r=R();
-    // indicador de viento
-    const ve=vientoEf();
-    ctx.save(); ctx.globalAlpha=.75; ctx.strokeStyle='#dfe3de'; ctx.lineWidth=2;
-    for(let k=0;k<5;k++){ const yy=y-r*2.2+k*14, off=((E.t*90*(.3+viento))+k*37)%(W*.4);
-      ctx.globalAlpha=.15+.5*ve; ctx.beginPath(); ctx.moveTo(10+off,yy); ctx.lineTo(10+off+40+viento*60,yy); ctx.stroke(); }
-    ctx.globalAlpha=1; ctx.fillStyle='#dfe3de'; ctx.font='12px system-ui,sans-serif';
-    ctx.fillText(ve>.45?'Viento fuerte →':ve>.2?'Viento →':'Protegido del viento', 12, y-r*2.45); ctx.restore();
-    // suelo y piedras del círculo
-    ctx.fillStyle='rgba(30,26,22,.85)'; ctx.beginPath(); ctx.ellipse(x,y+r*.25,r*1.25,r*.55,0,0,7); ctx.fill();
-    for(let k=0;k<9;k++){ const a=k/9*6.283; piedra(x+Math.cos(a)*r*1.12, y+r*.25+Math.sin(a)*r*.5, 11); }
-    E.piedras.forEach(p=>piedra(p.x,p.y,18));
-    // capas
-    E.capas.forEach((c,i)=>{ const yy=y+r*.15-i*7, col={yesca:'#c9962f',astilla:'#7a5a3a',leña:'#4a3b2a'}[TIPOS[c.tipo].clase];
-      ctx.globalAlpha=c.estado==='ceniza'?.35:1; dibujarItem(c.tipo, x+(c.j-.5)*r*.5, yy, r*1.1, c.estado==='ceniza'?'#3a3530':col, c.humedo); ctx.globalAlpha=1; });
-    // llamas y brasas
-    if(E.encendido||E.H>0){
-      const g=ctx.createRadialGradient(x,y,2,x,y,r*2.6); g.addColorStop(0,`rgba(255,170,80,${.55*E.H})`); g.addColorStop(1,'rgba(255,120,40,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*2.6,0,7); ctx.fill();
+    const x=cx(), y=cy(), r=R(), g=geo(), fondo=imagen(FONDO), A=anillo();
+    // fondo pintado y luz de la hora
+    if(cargada(fondo)) ctx.drawImage(fondo,g.ox,g.oy,BW*g.s,BH*g.s); else { ctx.fillStyle='#2a241e'; ctx.fillRect(0,0,W,H); }
+    // círculo de piedras: vacío con ceniza vieja; si el fuego agarró, leña ardiendo
+    pieza(E.exito?'fogataMedia':'fogataCeniza',x,y,A,{ancla:[.5,.55]});
+    // piedras puestas contra el viento
+    E.piedras.forEach(p=>pieza(p.n,p.x,p.y,r*.85,{ancla:[.5,.7]}));
+    // lo que armaste, en el orden en que lo pusiste; lo que arde se carboniza
+    const desvanece = E.exito ? Math.max(0,1-E.leñaArde/3) : 1;
+    E.capas.forEach(c=>{
+      const n=SPRITE[c.tipo](c.humedo,c.leño), px=x+c.dx*r, py=y+c.dy*r, an=r*ANCHO[c.tipo];
+      const q = c.estado==='ceniza' ? 1 : c.estado==='arde' ? Math.min(1,c.t/TIPOS[c.tipo].arde) : 0;
+      if(q<1) pieza(n,px,py,an,{rot:c.rot,alfa:(1-q*.85)*desvanece});
+      const cb=carbon(n); if(cb&&q>0) pieza(n,px,py,an,{rot:c.rot,alfa:q*desvanece,img:cb});
+    });
+    // luz de la hora sobre todo lo pintado (el fuego se suma después y lo ilumina)
+    ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.fillStyle=TINTE_HORA[Math.min(4,S.m)]; ctx.fillRect(0,0,W,H); ctx.restore();
+    // humo: blanco y espeso si la yesca está húmeda o el fuego se ahoga
+    const humea = !E.exito && ((E.encendido && (E.aire<1 || E.capas.some(c=>c.humedo&&c.estado!=='nueva'))) || (E.H>0 && E.H<.25));
+    if((E.encendido||E.exito) && Math.random()<(humea?.35:.12)) humo.push({x:x+(Math.random()-.5)*r*.6, y:y-r*.2, t:0, s:r*.25});
+    humo=humo.filter(h=>{ h.t+=1/60; h.y-=r*.012; h.x+=vientoEf()*r*.02+Math.sin(h.t*2)*.3; h.s+=r*.006; if(h.t>4) return false;
+      ctx.fillStyle=`rgba(${humea?225:150},${humea?225:148},${humea?222:145},${(1-h.t/4)*(humea?.28:.08)})`; ctx.beginPath(); ctx.arc(h.x,h.y,h.s,0,7); ctx.fill(); return true; });
+    // luz del fuego: ilumina el suelo, las piedras y lo que está cerca
+    const luz=Math.max(E.H, E.exito?.75:0)*(.85+.15*Math.sin(E.t*23)*Math.sin(E.t*7.3)+.05*Math.random());
+    if(luz>.01){ ctx.save(); ctx.globalCompositeOperation='lighter';
+      const gl=ctx.createRadialGradient(x,y-r*.3,r*.2,x,y-r*.3,r*4.5); gl.addColorStop(0,`rgba(255,140,50,${.34*luz})`); gl.addColorStop(.4,`rgba(220,100,35,${.14*luz})`); gl.addColorStop(1,'rgba(200,80,30,0)');
+      ctx.fillStyle=gl; ctx.fillRect(0,0,W,H); ctx.restore(); }
+    // llamas: lenguas que suben, se tuercen con el viento y se apagan
+    if(E.encendido || E.exito){
+      const n=E.exito?2:1; for(let k=0;k<n;k++) if(Math.random()<Math.max(E.H,E.exito?.8:0)*1.2)
+        E.llamas.push({x:x+(Math.random()-.5)*r*(E.exito?.9:.55), y:y-r*.05, v:r*(.7+Math.random()*.8)*(.5+Math.max(E.H,.5)), t:0, s:r*(.09+Math.random()*.11)*(.6+E.H)});
     }
-    E.llamas=E.llamas.filter(l=>{ l.t+=1/60; l.y-=l.v/60; l.x+=(vientoEf()*30)/60; const k=l.t/.7; if(k>1) return false;
-      ctx.fillStyle=`rgba(255,${200-140*k|0},${90-80*k|0},${(1-k)*.85})`; ctx.beginPath(); ctx.ellipse(l.x,l.y,Math.max(.1,l.s*(1-k*.5)*.55),Math.max(.1,l.s*(1-k*.3)),0,0,7); ctx.fill(); return true; });
-    // barra de calor
-    ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(W/2-80,y+r*1.05,160,6); ctx.fillStyle='#e0b25e'; ctx.fillRect(W/2-80,y+r*1.05,160*E.H,6);
-    // bandeja
-    bandeja.forEach((b,i)=>{ const s=slot(i);
-      ctx.fillStyle='rgba(236,230,214,.12)'; ctx.strokeStyle='rgba(236,230,214,.35)'; roundRect(s.x-s.w/2,s.y-s.h/2,s.w,s.h,10); ctx.fill(); ctx.stroke();
-      ctx.globalAlpha=b.n?1:.3; dibujarItem(b.tipo,s.x,s.y-6,s.w*.75,null,b.humedo); ctx.globalAlpha=1;
-      ctx.fillStyle='#ece6d6'; ctx.font='11px system-ui,sans-serif'; ctx.textAlign='center';
-      ctx.fillText(TIPOS[b.tipo].nombre, s.x, s.y+s.h/2+14); if(b.humedo){ ctx.fillStyle='#9fb3c0'; ctx.fillText('húmedo', s.x, s.y+s.h/2+27); } ctx.fillText('×'+b.n, s.x+s.w/2-12, s.y-s.h/2+14); ctx.textAlign='left'; });
-    if(E.arrastre){ dibujarItem(E.arrastre.tipo,E.arrastre.x,E.arrastre.y,60,null,E.arrastre.humedo); }
-    $('.t-estado').textContent = E.exito?'Fuego vivo':E.encendido?'Ardiendo':'Apagado';
-  }
-  function piedra(x,y,s){ ctx.fillStyle='#3b3d40'; ctx.beginPath(); ctx.ellipse(x,y,s,s*.7,0,0,7); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.08)'; ctx.beginPath(); ctx.ellipse(x-s*.2,y-s*.25,s*.5,s*.25,0,0,7); ctx.fill(); }
-  function dibujarItem(tipo,x,y,ancho,color,humedo){
-    ctx.save(); ctx.translate(x,y);
-    if(tipo==='pajonal'){ ctx.strokeStyle=color||(humedo?'#8a7a4a':'#c9962f'); ctx.lineWidth=2; for(let k=0;k<9;k++){ ctx.beginPath(); ctx.moveTo(-ancho*.35+k*ancho*.08,6); ctx.quadraticCurveTo(0,-8,ancho*.35-k*ancho*.05,-2+k%3*3); ctx.stroke(); } }
-    else if(tipo==='papel'){ ctx.fillStyle=color||'#ece6d6'; ctx.rotate(-.2); ctx.fillRect(-ancho*.22,-ancho*.16,ancho*.44,ancho*.32); ctx.fillStyle='#9a917f'; for(let k=0;k<3;k++) ctx.fillRect(-ancho*.17,-ancho*.08+k*6,ancho*.3,1.5); }
-    else if(tipo==='hojas'){ ctx.fillStyle=color||'#b9bca8'; for(let k=0;k<5;k++){ ctx.save(); ctx.rotate(-.6+k*.3); ctx.beginPath(); ctx.ellipse(0,-ancho*.12,ancho*.05,ancho*.22,0,0,7); ctx.fill(); ctx.restore(); } }
-    else if(tipo==='astillas'){ ctx.strokeStyle=color||'#8a6a45'; ctx.lineWidth=3; ctx.lineCap='round'; for(let k=0;k<4;k++){ ctx.beginPath(); ctx.moveTo(-ancho*.32,-6+k*4); ctx.lineTo(ancho*.32,-2+k*3-(k%2)*6); ctx.stroke(); } }
-    else if(tipo==='leña'){ ctx.fillStyle=color||'#4a3b2a'; roundRect(-ancho*.36,-ancho*.08,ancho*.72,ancho*.17,6); ctx.fill(); ctx.fillStyle='#8a6a45'; ctx.beginPath(); ctx.ellipse(ancho*.36,0,ancho*.05,ancho*.085,0,0,7); ctx.fill(); }
-    else if(tipo==='piedra'){ ctx.restore(); return piedra(x,y,ancho*.25); }
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    E.llamas=E.llamas.filter(l=>{ l.t+=1/60; const k=l.t/.75; if(k>1) return false;
+      l.y-=l.v/60; l.x+=(vientoEf()*r*.9+Math.sin(l.t*14+l.v)*r*.25)/60;
+      const al=Math.max(.1,l.s*(1-k*.6)), gr=ctx.createRadialGradient(l.x,l.y,0,l.x,l.y,al*1.6);
+      gr.addColorStop(0,`rgba(255,${210-100*k|0},${110-90*k|0},${(1-k)*.42})`); gr.addColorStop(.55,`rgba(240,${110-60*k|0},25,${(1-k)*.2})`); gr.addColorStop(1,'rgba(180,50,15,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.ellipse(l.x,l.y-al*.6,al*.55,al*2.1,Math.sin(l.t*9+l.v)*.15,0,7); ctx.fill(); return true; });
     ctx.restore();
+    // la mano con el fósforo, al encender
+    if(E.cerilla){ const c=E.cerilla; c.t+=1/60; const k=Math.min(1,c.t/.45), sal=Math.max(0,(c.t-.9)/.35);
+      if(sal>=1) E.cerilla=null; else {
+        const hx=W*.92+(x+r*.55-W*.92)*k, hy=H*.82+(y-r*.1-H*.82)*k, an=r*2.2;
+        pieza('manoFosforo',hx,hy,an,{ancla:[.86,.06],alfa:1-sal});
+        ctx.save(); ctx.globalCompositeOperation='lighter'; const fl=ctx.createRadialGradient(hx,hy,0,hx,hy,r*.35);
+        fl.addColorStop(0,`rgba(255,220,140,${.9*(1-sal)})`); fl.addColorStop(1,'rgba(255,120,40,0)'); ctx.fillStyle=fl; ctx.beginPath(); ctx.arc(hx,hy,r*.35,0,7); ctx.fill(); ctx.restore(); } }
+    // viento
+    const ve=vientoEf();
+    ctx.save(); ctx.strokeStyle='rgba(236,240,236,.6)'; ctx.lineWidth=1.5;
+    for(let k=0;k<5;k++){ const yy=H*.2+k*16, off=((E.t*110*(.3+viento))+k*53)%(W*.9);
+      ctx.globalAlpha=.08+.45*ve; ctx.beginPath(); ctx.moveTo(off-40,yy); ctx.lineTo(off+20+viento*50,yy+3); ctx.stroke(); }
+    ctx.restore();
+    ctx.fillStyle='rgba(20,24,26,.65)'; roundRect(10,H*.2-22,150,18,6); ctx.fill();
+    ctx.fillStyle='#ece6d6'; ctx.font='12px system-ui,sans-serif'; ctx.fillText(ve>.45?'Viento fuerte →':ve>.2?'Viento →':'Protegido del viento',18,H*.2-9);
+    // calor de la fogata
+    ctx.fillStyle='rgba(0,0,0,.45)'; roundRect(W/2-82,y+A*.42,164,8,4); ctx.fill();
+    ctx.fillStyle='#e0b25e'; roundRect(W/2-82,y+A*.42,164*Math.max(E.H,E.exito?1:0),8,4); ctx.fill();
+    // bandeja con los materiales
+    const s0=slot(0); ctx.fillStyle='rgba(20,24,26,.72)'; roundRect(8,s0.y-s0.h/2-10,W-16,s0.h+48,14); ctx.fill();
+    bandeja.forEach((b,i)=>{ const s=slot(i);
+      ctx.globalAlpha=b.n?1:.3; pieza(SPRITE[b.tipo](b.humedo,1),s.x,s.y,s.w*.92); ctx.globalAlpha=1;
+      ctx.fillStyle='#ece6d6'; ctx.font='11px system-ui,sans-serif'; ctx.textAlign='center';
+      ctx.fillText(TIPOS[b.tipo].nombre, s.x, s.y+s.h/2+14); if(b.humedo){ ctx.fillStyle='#9fb3c0'; ctx.fillText('húmedo', s.x, s.y+s.h/2+27); }
+      ctx.fillStyle='#e0b25e'; ctx.fillText('×'+b.n, s.x+s.w/2-8, s.y-s.h/2+4); ctx.textAlign='left'; });
+    if(E.arrastre){ const a=E.arrastre; pieza(SPRITE[a.tipo](a.humedo,1),a.x,a.y,r*ANCHO[a.tipo]); }
+    $('.t-estado').textContent = E.exito?'Fuego vivo':E.encendido?'Ardiendo':'Apagado';
   }
   actualizarBotones();
   msg(`Arrastra la yesca, las astillas y la leña al círculo de piedras, en el orden que quieras. Las piedras sueltas sirven contra el viento. Luego enciende.`);

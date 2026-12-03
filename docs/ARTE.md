@@ -57,6 +57,10 @@ REGLAS DE ARTE — PROYECTO "PÁRAMO" (aplícalas a TODAS las imágenes de esta 
 - Sin texto, sin letras, sin marcas de agua, sin marcos, sin bordes, sin firmas.
 - La mayor resolución posible.
 
+10. LUZ DE LOS OBJETOS SUELTOS (agregada el 3 de diciembre de 2026)
+- Todo objeto o sprite que vaya sobre un fondo pintado lleva la misma luz que el fondo: difusa, desde arriba, de día nublado. Sin brillos ni reflejos fuertes, sin sombra propia proyectada.
+- La perspectiva del objeto debe coincidir con la del fondo donde se usará (por ejemplo, vista desde arriba a 45 grados en los primeros planos).
+
 9. CONSISTENCIA
 - No inventes elementos que no pedí.
 - Si una regla choca con el prompt, gana la regla, salvo que el prompt diga "excepción".

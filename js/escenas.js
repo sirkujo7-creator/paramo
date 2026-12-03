@@ -70,6 +70,42 @@ function carbon(n){
     g.putImageData(d,0,0); }catch(e){ return null; }
   return CARBON[n]=c;
 }
+// versión de una pieza ajustada a la luz del fondo donde se pone: mismo brillo y saturación
+// de la zona, reflejos comprimidos y más oscura abajo (luz difusa desde arriba). Se calcula una vez.
+const AJUSTADA={};
+function medirZona(img,x,y,w,h){
+  const c=document.createElement('canvas'); c.width=16; c.height=16; const g=c.getContext('2d');
+  g.drawImage(img,x,y,w,h,0,0,16,16); const p=g.getImageData(0,0,16,16).data; let l=0,sa=0,n=0;
+  for(let i=0;i<p.length;i+=4){ const mx=Math.max(p[i],p[i+1],p[i+2]), mn=Math.min(p[i],p[i+1],p[i+2]); l+=(p[i]*.3+p[i+1]*.59+p[i+2]*.11); sa+=mx?(mx-mn)/mx:0; n++; }
+  return { l:l/n, s:sa/n };
+}
+function ajustada(n,zona){
+  const clave=n+'|'+(zona?Math.round(zona.l)+','+zona.s.toFixed(2):'');
+  if(AJUSTADA[clave]!==undefined) return AJUSTADA[clave];
+  const a=atlas(), r=ATLAS[n]; if(!r||!cargada(a)||!zona) return null;
+  const c=document.createElement('canvas'); c.width=r[2]-12; c.height=r[3]-12; const g=c.getContext('2d');
+  g.drawImage(a,r[0]+6,r[1]+6,c.width,c.height,0,0,c.width,c.height);
+  try{
+    const d=g.getImageData(0,0,c.width,c.height), p=d.data; let l=0,sa=0,k=0;
+    for(let i=0;i<p.length;i+=4){ if(p[i+3]<200) continue; const mx=Math.max(p[i],p[i+1],p[i+2]), mn=Math.min(p[i],p[i+1],p[i+2]); l+=p[i]*.3+p[i+1]*.59+p[i+2]*.11; sa+=mx?(mx-mn)/mx:0; k++; }
+    l/=k||1; sa/=k||1;
+    const fl=Math.min(1.1,Math.max(.78,1+(zona.l/l-1)*.6)), fs=Math.min(1.05,Math.max(.86,1+(zona.s/Math.max(.05,sa)-1)*.5));
+    for(let y=0;y<c.height;y++){ const sombra=1-.22*Math.pow(y/c.height,1.4);
+      for(let x=0;x<c.width;x++){ const i=(y*c.width+x)*4; if(!p[i+3]) continue;
+        let R=p[i],G=p[i+1],B=p[i+2]; const L=R*.3+G*.59+B*.11;
+        R=L+(R-L)*fs; G=L+(G-L)*fs; B=L+(B-L)*fs;                       // saturación de la zona
+        const f=fl*sombra, comp=v=>{ v*=f; return v>200?200+(v-200)*.45:v; };   // brillo y reflejos comprimidos
+        p[i]=comp(R); p[i+1]=comp(G); p[i+2]=comp(B); } }
+    g.putImageData(d,0,0);
+  }catch(e){ return AJUSTADA[clave]=null; }
+  return AJUSTADA[clave]=c;
+}
+// sombra de contacto: asienta la pieza en el suelo
+function sombraContacto(x,y,ancho,fuerza=.5){
+  const g=ctx.createRadialGradient(x,y,0,x,y,ancho*.5);
+  g.addColorStop(0,`rgba(20,14,10,${fuerza})`); g.addColorStop(1,'rgba(20,14,10,0)');
+  ctx.save(); ctx.fillStyle=g; ctx.translate(x,y); ctx.scale(1,.32); ctx.beginPath(); ctx.arc(0,0,ancho*.5,0,7); ctx.fill(); ctx.restore();
+}
 // tinte de la hora sobre el primer plano (el fuego se suma después y lo ilumina)
 const TINTE_HORA=['rgb(150,150,190)','rgb(255,255,255)','rgb(255,255,250)','rgb(255,205,170)','rgb(70,82,120)'];
 
@@ -235,15 +271,18 @@ function fuego(S, listo){
     // fondo pintado y luz de la hora
     if(cargada(fondo)) ctx.drawImage(fondo,g.ox,g.oy,BW*g.s,BH*g.s); else { ctx.fillStyle='#2a241e'; ctx.fillRect(0,0,W,H); }
     // círculo de piedras: vacío con ceniza vieja; si el fuego agarró, leña ardiendo
-    pieza(E.exito?'fogataMedia':'fogataCeniza',x,y,A,{ancla:[.5,.55]});
+    const zona = cargada(fondo) ? (E.zona||(E.zona=medirZona(fondo,CENIZA[0]-300,CENIZA[1]-260,600,520))) : null;
+    const nf=E.exito?'fogataMedia':'fogataCeniza';
+    sombraContacto(x,y+A*.12,A*1.05,.55);
+    pieza(nf,x,y,A,{ancla:[.5,.55],img:ajustada(nf,zona)||undefined});
     // piedras puestas contra el viento
-    E.piedras.forEach(p=>pieza(p.n,p.x,p.y,r*.85,{ancla:[.5,.7]}));
+    E.piedras.forEach(p=>{ sombraContacto(p.x,p.y+r*.12,r*.95,.5); pieza(p.n,p.x,p.y,r*.85,{ancla:[.5,.7],img:ajustada(p.n,zona)||undefined}); });
     // lo que armaste, en el orden en que lo pusiste; lo que arde se carboniza
     const desvanece = E.exito ? Math.max(0,1-E.leñaArde/3) : 1;
     E.capas.forEach(c=>{
       const n=SPRITE[c.tipo](c.humedo,c.leño), px=x+c.dx*r, py=y+c.dy*r, an=r*ANCHO[c.tipo];
       const q = c.estado==='ceniza' ? 1 : c.estado==='arde' ? Math.min(1,c.t/TIPOS[c.tipo].arde) : 0;
-      if(q<1) pieza(n,px,py,an,{rot:c.rot,alfa:(1-q*.85)*desvanece});
+      if(q<1){ sombraContacto(px,py+an*.12,an*.9,.4*desvanece); pieza(n,px,py,an,{rot:c.rot,alfa:(1-q*.85)*desvanece,img:ajustada(n,zona)||undefined}); }
       const cb=carbon(n); if(cb&&q>0) pieza(n,px,py,an,{rot:c.rot,alfa:q*desvanece,img:cb});
     });
     // luz de la hora sobre todo lo pintado (el fuego se suma después y lo ilumina)

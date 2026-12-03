@@ -1,16 +1,17 @@
 # Páramo — sucesos: la vida que interrumpe
 
-Los grandes momentos (`docs/HISTORIA.md`) son pocos y pesan. Entre ellos, el mundo no puede quedarse quieto: **la vida pasa todo el tiempo**, en cosas pequeñas, sociales, culturales y del paisaje. Sin eso el juego se siente vacío y simple. Este documento define esa capa.
+Los grandes momentos (`docs/HISTORIA.md`) son pocos y pesan. Entre ellos, el mundo no puede quedarse quieto: la vida pasa en cosas pequeñas, sociales, culturales y del paisaje. Sin eso el juego se siente simple. Pero son **detalles**, no espectáculo: dan valor, desarrollo de personaje y drama por pura narrativa. Los ejemplos de abajo son un repertorio para elegir con mesura, no una lista para usar completa.
 
 Regla de veracidad: lo social y lo cultural puede ser inventado si es creíble para el campo andino colombiano. Lo que enseña a sobrevivir (salud, frío, agua, plantas, animales) sigue llevando fuente en `docs/FUENTES.md`.
 
 ## Cómo funcionan
 
-1. **Densidad:** de uno a tres sucesos por día, además de las cartas de los hilos. Algunos son una carta; otros cambian el día entero (un «día de ceniza», un «día de mercado»).
-2. **Siempre dejan algo:** un objeto que se pierde, una persona que cambia de opinión, un camino que se cierra, una pista. Nada pasa sin consecuencia.
-3. **Se cruzan con los hilos:** un suceso cotidiano puede abrir un eslabón de la red (la radio da una noticia que asusta a Hernán; la fiesta deja borracho a Rubén y suelta la lengua).
-4. **Calendario:** cada viajero llega en un año, un mes y un día de la semana. El calendario elige sucesos: el domingo de mercado, la quincena de pago en el campamento, diciembre con novenas, la Semana Santa, la temporada de lluvias o la seca.
-5. **La vereda habla de ti:** hay una reputación del forastero que corre de boca en boca y cambia cómo te recibe cada persona antes de conocerte.
+1. **Pocos y discretos (decisión del 3 de diciembre de 2026):** nada de saturar ni de exagerar. La mayoría de los sucesos **no son cartas propias**: son un detalle dentro de una carta, una línea en una consecuencia o un gesto de un personaje. Como mucho, un suceso con carta propia cada dos o tres días.
+2. **Valen por lo que revelan:** un suceso sirve si desarrolla a un personaje, abre un drama pequeño o le da peso a la narrativa. Si solo agrega ruido, no entra.
+3. **Dejan algo, aunque sea pequeño:** un objeto que se pierde, una mirada distinta, un camino que se cierra.
+4. **Se cruzan con los hilos:** un suceso cotidiano puede abrir un eslabón de la red (la radio da una noticia que asusta a Hernán; la fiesta deja borracho a Rubén y suelta la lengua).
+5. **Calendario:** cada viajero llega en un año, un mes y un día de la semana. El calendario elige sucesos: el domingo de mercado, la quincena de pago en el campamento, diciembre con novenas, la Semana Santa, la temporada de lluvias o la seca.
+6. **La vereda habla de ti:** hay una reputación del forastero que corre de boca en boca y cambia cómo te recibe cada persona antes de conocerte.
 
 ## Cotidianos: el cuerpo y las cosas
 
@@ -36,17 +37,15 @@ Las cosas se gastan y se pierden. El cuerpo tiene molestias que no matan pero es
 El mundo humano sigue su curso aunque tú estés varado.
 
 - **Día de pago en el campamento:** el patrón no manda la plata completa; hay pelea.
-- **Borrachera del sábado:** Rubén habla de más; Wilson llora; alguien saca una navaja.
+- **El sábado en la noche:** Rubén toma más de la cuenta y habla de su papá; Wilson se queda callado.
 - **Mercado del domingo en el pueblo:** los Guzmán bajan y la finca queda sola (o suben con noticias).
 - **Minga:** la vereda arregla el camino de herradura; si ayudas, te ganas a todos.
 - **Trueque:** papa por gasolina, panela por fósforos, trabajo por una cobija.
 - **Junta de acción comunal:** reunión por el agua que baja turbia; los Guzmán, los mineros y Hernán en la misma discusión.
-- **Un niño de la vereda perdido en la niebla:** todos lo buscan, también tú.
-- **El forastero:** corre el rumor de que eres un espía del gobierno, un minero nuevo o un muerto que camina.
+- **El forastero:** en la vereda se preguntan quién eres; cada uno se imagina algo distinto.
 - **Una carta que nunca llega:** Yesenia espera noticias de su hijo.
 - **La radio:** paro camionero, la vía principal cerrada por un derrumbe, un partido de la Selección que todo el campamento escucha junto al fuego.
-- **Visitas que no se esperan:** un vendedor de lotería que sube en mula, un evangelizador, unos turistas mal equipados que hay que devolver.
-- **Velorio campesino** si alguien muere: rezos, aguardiente, café, la vereda entera.
+- **Velorio campesino**, solo si alguien de la red muere: rezos, café, la vereda reunida.
 
 ## Culturales: creencias, costumbres y saberes
 
@@ -75,10 +74,8 @@ El paisaje no es un fondo fijo: cambia, y obliga a cambiar.
 - Ventisca de granizo que deja el páramo blanco al amanecer.
 - El veranillo: días de sol en medio de las lluvias; los Guzmán aprovechan para quemar.
 - Helada que quema la papa de los Guzmán: hambre y rabia en la finca.
-- Un temblor de tierra pequeño; las piedras ruedan; el agua se enturbia.
-- Ceniza del volcán en el viento.
 - Eco en el risco que repite tu voz con retraso.
-- Una estrella fugaz, la Vía Láctea completa, la luna llena que permite caminar de noche.
+- La luna llena que permite caminar de noche.
 
 ## Con quién se cruza cada tipo
 
@@ -86,7 +83,6 @@ El paisaje no es un fondo fijo: cambia, y obliga a cambiar.
 | --- | --- |
 | Día de pago, borrachera | Rubén, Wilson, Yesenia, los hombres del patrón |
 | Mercado, minga, junta | Los Guzmán, Abelardo, Hernán |
-| Niño perdido, turistas | Rescate, Hernán, el perro |
 | La radio | Hernán, los mineros, la salida (vía cerrada) |
 | Leyendas, páramo bravo | Abelardo, el acompañante |
 | Remedios | Yesenia, Abelardo, tus estados ocultos |

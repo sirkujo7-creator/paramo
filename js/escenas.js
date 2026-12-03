@@ -486,5 +486,173 @@ function moto(S, listo){
   alTerminar=listo; abrir(esc,'La moto');
 }
 
-return { fuego, moto };
+/* ===================================================================
+   BUSCAR Y FABRICAR (js/datos/recetas.js, docs/MINIJUEGOS.md)
+   =================================================================== */
+// materiales sin arte todavía: formas simples (docs/ARTE.md los pedirá)
+const SPRITE_MAT={ pajonal:'pajonalSeco', piedra:'piedra2', hojarasca:'hojasFrailejon' };
+function material(m,x,y,ancho,o={}){
+  if(!(ancho>0)) return 0;
+  if(SPRITE_MAT[m] && ATLAS[SPRITE_MAT[m]]) return pieza(SPRITE_MAT[m],x,y,ancho,o);
+  ctx.save(); ctx.translate(x,y); if(o.rot) ctx.rotate(o.rot); ctx.globalAlpha*=(o.alfa??1); const a=ancho;
+  if(m==='palo'){ ctx.strokeStyle='#5b4330'; ctx.lineWidth=a*.09; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(-a*.45,a*.05); ctx.quadraticCurveTo(0,-a*.06,a*.45,0); ctx.stroke(); ctx.strokeStyle='#7a5a3d'; ctx.lineWidth=a*.03; ctx.stroke(); }
+  else if(m==='tela'){ ctx.fillStyle='#5f6467'; ctx.beginPath(); ctx.moveTo(-a*.4,-a*.12); ctx.lineTo(a*.38,-a*.16); ctx.lineTo(a*.42,a*.1); ctx.lineTo(-a*.36,a*.14); ctx.closePath(); ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.lineWidth=1.5; for(let k=-2;k<=2;k++){ ctx.beginPath(); ctx.moveTo(k*a*.12,-a*.12); ctx.lineTo(k*a*.12+a*.04,a*.12); ctx.stroke(); } }
+  else if(m==='carbon'){ ctx.fillStyle='#1c1a19'; for(let k=0;k<6;k++){ ctx.beginPath(); ctx.ellipse((k%3-1)*a*.22,(k<3?-1:1)*a*.08,a*.13,a*.09,k,0,7); ctx.fill(); } }
+  else if(m==='arena'){ const g=ctx.createRadialGradient(0,0,0,0,0,a*.4); g.addColorStop(0,'#b9a27a'); g.addColorStop(1,'rgba(150,130,95,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(0,0,a*.45,a*.2,0,0,7); ctx.fill(); }
+  else if(m==='botella'){ ctx.fillStyle='rgba(190,215,220,.55)'; ctx.strokeStyle='rgba(230,240,240,.8)'; ctx.lineWidth=1.5; roundRect(-a*.13,-a*.35,a*.26,a*.62,a*.06); ctx.fill(); ctx.stroke(); ctx.fillRect(-a*.05,-a*.47,a*.1,a*.13); }
+  else if(m==='alambre'){ ctx.strokeStyle='#8a8f93'; ctx.lineWidth=2; ctx.beginPath(); for(let k=0;k<3;k++) ctx.ellipse(0,0,a*(.28-k*.05),a*(.16-k*.03),k*.4,0,7); ctx.stroke(); }
+  else if(m==='cuerda'){ ctx.strokeStyle='#a08a5e'; ctx.lineWidth=3; ctx.beginPath(); for(let k=0;k<3;k++) ctx.ellipse(0,0,a*(.28-k*.05),a*(.16-k*.03),k*.6,0,7); ctx.stroke(); }
+  ctx.restore();
+}
+const NOMBRE_MAT=m=>MATERIALES[m]?MATERIALES[m].nombre:m;
+const dedos=S=>Math.max(0,Math.min(1,(36-S.calor)/16));        // frío en las manos: 0 bien, 1 torpe
+
+/* ---------- BUSCAR: tocar el suelo del paisaje ---------- */
+function buscar(S, listo){
+  montar(); medir(); raiz.classList.add('transparente');
+  const zona=S.zona, tabla=Object.entries(MATERIALES).map(([m,d])=>[m,(d.zonas[zona]||0)+((S.mundo.cenizas||{})[zona]&&d.fogata?d.fogata:0)]).filter(([,p])=>p>0);
+  const E={ toques:0, max:6, hallados:{}, marcas:[], fx:{cuerpo:0}, flags:[], huella:0, t:0, fin:false };
+  const frio=dedos(S);
+  // se busca sobre la vista del páramo (el recuadro de la escena), no sobre el resto de la pantalla
+  const caja=()=>{ const e=document.getElementById('escena'); const r=e?e.getBoundingClientRect():{left:0,top:H*.2,width:W,height:H*.5}; return {x:r.left,y:r.top+r.height*.45,w:r.width,h:r.height*.55,top:r.top,alto:r.height}; };
+  function tocar(p){
+    const c=caja();
+    if(E.fin || E.toques>=E.max || p.x<c.x || p.x>c.x+c.w || p.y<c.y || p.y>c.y+c.h) return;
+    E.toques++;
+    let txt, m=null;
+    if(Math.random()<frio*.35) txt='Tus dedos no sienten nada. Tocas y no sabes qué tocas.';
+    else if(Math.random()<.08){ if(zona==='laguna'){ txt='Metes la mano en el agua helada hasta el codo.'; E.flags.push('mojado'); } else { txt='El pajonal te corta la mano.'; E.fx.cuerpo-=2; } }
+    else if(Math.random()<.1 && ['turbera','laguna','frailejonal'].includes(zona)){ txt='Un caminito de hierba aplastada y bolitas de excremento: por aquí pasan conejos.'; E.flags.push('rastro-conejo'); }
+    else { const tot=tabla.reduce((a,[,p])=>a+p,0)+.6; let r=Math.random()*tot;
+      for(const [mm,pp] of tabla){ r-=pp; if(r<=0){ m=mm; break; } }
+      if(m){ E.hallados[m]=(E.hallados[m]||0)+1; txt=`Encuentras ${NOMBRE_MAT(m)}.`; if(MATERIALES[m].huella){ E.huella+=MATERIALES[m].huella; txt+=' La arrancas de un frailejón vivo.'; } }
+      else txt='Nada que sirva.'; }
+    E.marcas.push({x:p.x,y:p.y,t:0,m}); msg(txt); estado();
+    if(E.toques>=E.max) setTimeout(terminar,900);
+  }
+  function estado(){ $('.t-estado').textContent=`Búsquedas: ${E.max-E.toques}`; }
+  function terminar(){ if(E.fin) return; E.fin=true; raiz.classList.remove('transparente'); cerrar({ hallados:E.hallados, fx:E.fx, flags:E.flags, huella:E.huella }); }
+  const esc={ abajo:tocar, paso(dt){ E.t+=dt; }, dibujar(){
+    const c=caja(); ctx.fillStyle='rgba(14,19,23,.86)';                     // oscurece todo menos la vista del páramo
+    ctx.fillRect(0,0,W,c.top); ctx.fillRect(0,c.top+c.alto,W,H-c.top-c.alto);
+    ctx.strokeStyle='rgba(224,178,94,.5)'; ctx.setLineDash([6,6]); ctx.strokeRect(c.x+6,c.y,c.w-12,c.h-6); ctx.setLineDash([]);
+    E.marcas.forEach(k=>{ k.t+=1/60; const a=Math.max(0,1-k.t/2.2);
+      ctx.strokeStyle=`rgba(236,230,214,${a*.8})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(k.x,k.y,10+k.t*22,0,7); ctx.stroke();
+      if(k.m){ material(k.m,k.x,k.y-18-k.t*14,58,{alfa:Math.min(1,a*1.5)}); } });
+  } };
+  botones([['Terminar de buscar',terminar]]);
+  msg(`Toca el suelo donde quieras buscar. Tienes ${E.max} intentos antes de que se vaya el momento.${frio>.4?' Tienes los dedos tan fríos que cuesta sentir lo que tocas.':''}`);
+  if(typeof Motor!=='undefined'&&Motor.enfocar){ Motor.enfocar([200,410,1.7]); Motor.postura('agachado'); }
+  alTerminar=listo; abrir(esc,'Buscar'); estado();
+}
+
+/* ---------- FABRICAR: un minijuego por receta ---------- */
+function fabricar(S, receta, piezas, listo){
+  montar(); medir();
+  const r=RECETAS.find(x=>x.id===receta), frio=dedos(S), FONDO='arte/capas/cerca-fogata.png'; imagen(FONDO);
+  const E={ t:0, fin:false, usados:{}, calidad:0, arr:null };
+  const tiembla=()=>frio>0?(Math.random()-.5)*frio*28:0;
+  const usa=(m,n=1)=>{ E.usados[m]=(E.usados[m]||0)+n; };
+  const tengo=m=>(piezas[m]||0)-(E.usados[m]||0);
+  function fondo(){ const f=imagen(FONDO); if(cargada(f)){ const s=Math.max(W/1122,H/1402); ctx.drawImage(f,(W-1122*s)/2,(H-1402*s)/2,1122*s,1402*s); }
+    ctx.fillStyle='rgba(10,12,14,.35)'; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.fillStyle=TINTE_HORA[Math.min(4,S.m)]; ctx.fillRect(0,0,W,H); ctx.restore(); }
+  function bandeja(lista){ const n=lista.length, w2=Math.min(90,(W-24)/n), y=H-170;
+    ctx.fillStyle='rgba(20,24,26,.75)'; roundRect(8,y-40,W-16,92,14); ctx.fill();
+    lista.forEach((m,i)=>{ const x=W/2+(i-(n-1)/2)*w2; ctx.globalAlpha=tengo(m)>0?1:.3; material(m,x,y,w2*.8); ctx.globalAlpha=1;
+      ctx.fillStyle='#ece6d6'; ctx.font='11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText(NOMBRE_MAT(m).split(' ')[0],x,y+38); ctx.fillStyle='#e0b25e'; ctx.fillText('×'+tengo(m),x+w2*.32,y-26); ctx.textAlign='left'; });
+    return lista.map((m,i)=>({m,x:W/2+(i-(n-1)/2)*w2,y,w:w2})); }
+  function tomarDe(slots,p){ const s=slots.find(s=>Math.abs(p.x-s.x)<s.w/2&&Math.abs(p.y-s.y)<40&&tengo(s.m)>0); if(s) E.arr={m:s.m,x:p.x,y:p.y}; }
+  function terminar(){ if(E.fin) return; E.fin=true; cerrar({ calidad:E.calidad, usados:E.usados, receta:r.id }); }
+  let esc, slots=[];
+  const comun={ mover(p){ if(E.arr){ E.arr.x=p.x; E.arr.y=p.y; } }, paso(dt){ E.t+=dt; } };
+
+  if(r.juego==='capas'){        // cama: capas de pajonal sobre el lecho
+    const lecho=()=>({x:W/2,y:H*.48,rx:W*.36,ry:H*.12}); const capas=[];
+    esc={...comun, abajo(p){ tomarDe(slots,p); }, arriba(p){ const a=E.arr; E.arr=null; if(!a) return; const l=lecho();
+        if(((p.x-l.x)/l.rx)**2+((p.y-l.y)/l.ry)**2<1.2){ usa(a.m); capas.push({x:p.x+tiembla(),y:p.y+tiembla(),rot:(Math.random()-.5)*.8});
+          E.calidad=Math.min(1,capas.length/4); msg(capas.length<4?`Capa ${capas.length}. Todavía sientes el frío del suelo a través.`:'Un colchón de un palmo. Al acostarte, el frío ya no sube.'); estado(); } },
+      dibujar(){ fondo(); const l=lecho(); ctx.fillStyle='rgba(30,22,16,.35)'; ctx.beginPath(); ctx.ellipse(l.x,l.y,l.rx,l.ry,0,0,7); ctx.fill();
+        capas.forEach((c,i)=>material('pajonal',c.x,c.y-i*2,W*.3,{rot:c.rot}));
+        slots=bandeja(['pajonal']); if(E.arr) material(E.arr.m,E.arr.x,E.arr.y,W*.25); } };
+    msg('Arrastra el pajonal sobre el lecho, capa por capa. Mientras más grueso, menos frío sube del suelo.');
+  }
+  else if(r.juego==='muro'){    // corta-viento: piedras del lado del viento
+    const ang=-Math.PI+(Math.random()-.5)*.8, c=()=>({x:W/2,y:H*.5}); const puestas=[];
+    const cubre=()=>puestas.filter(q=>Math.cos(Math.atan2(q.y-c().y,q.x-c().x)-ang)>.5).length;
+    esc={...comun, abajo(p){ tomarDe(slots,p); }, arriba(p){ const a=E.arr; E.arr=null; if(!a) return;
+        if(Math.hypot(p.x-c().x,p.y-c().y)<W*.42){ usa(a.m); puestas.push({x:p.x+tiembla(),y:p.y+tiembla()}); E.calidad=Math.min(1,cubre()/3);
+          msg(E.calidad>=1?'El muro corta el viento. Detrás, el aire está quieto.':cubre()?'Esa piedra ayuda. El viento todavía entra.':'Esa piedra no tapa nada: el viento viene del otro lado.'); estado(); } },
+      dibujar(){ fondo(); const o=c();
+        ctx.strokeStyle='rgba(236,240,236,.7)'; ctx.lineWidth=2; for(let k=0;k<6;k++){ const d=((E.t*120+k*60)%(W*.6)), px=o.x+Math.cos(ang)*(W*.55-d), py=o.y+Math.sin(ang)*(W*.55-d)+(k-3)*14;
+          ctx.globalAlpha=.6; ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px-Math.cos(ang)*26,py-Math.sin(ang)*26); ctx.stroke(); } ctx.globalAlpha=1;
+        ctx.fillStyle='rgba(184,50,42,.9)'; ctx.beginPath(); ctx.arc(o.x,o.y,9,0,7); ctx.fill(); ctx.fillStyle='#ece6d6'; ctx.font='11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText('donde duermes',o.x,o.y+24); ctx.textAlign='left';
+        puestas.forEach((q,i)=>{ sombraContacto(q.x,q.y+8,W*.14,.45); pieza('piedra'+(1+i%4),q.x,q.y,W*.13,{ancla:[.5,.7]}); });
+        slots=bandeja(['piedra']); if(E.arr) material('piedra',E.arr.x,E.arr.y,W*.12); } };
+    msg('Las rayas muestran de dónde llega el viento. Arrastra las piedras para hacer un muro de ese lado.');
+  }
+  else if(r.juego==='orden'){   // filtro: capas dentro de la botella cortada, de abajo hacia arriba
+    const capas=[], b=()=>({x:W/2,y:H*.47,w:W*.26,h:H*.34}); let probado=null;
+    esc={...comun, abajo(p){ tomarDe(slots,p); }, arriba(p){ const a=E.arr; E.arr=null; if(!a||probado) return; const o=b();
+        if(Math.abs(p.x-o.x)<o.w*.8 && Math.abs(p.y-o.y)<o.h*.6 && capas.length<3){ usa(a.m); capas.push(a.m); msg(`Pones ${NOMBRE_MAT(a.m)}.`); estado(); } },
+      dibujar(){ fondo(); const o=b();
+        ctx.fillStyle='rgba(190,215,220,.22)'; ctx.strokeStyle='rgba(230,240,240,.8)'; ctx.lineWidth=2; roundRect(o.x-o.w/2,o.y-o.h/2,o.w,o.h,12); ctx.fill(); ctx.stroke();
+        ctx.fillRect(o.x-o.w*.12,o.y+o.h/2,o.w*.24,o.h*.08);   // pico, boca abajo
+        capas.forEach((m,i)=>{ const yy=o.y+o.h/2-o.h*.14-i*o.h*.22; ctx.save(); ctx.beginPath(); ctx.rect(o.x-o.w/2+3,yy-o.h*.11,o.w-6,o.h*.22); ctx.clip();
+          ctx.fillStyle={tela:'#5f6467',carbon:'#1f1c1a',arena:'#b49d74'}[m]||'#666'; ctx.fillRect(o.x-o.w/2,yy-o.h*.11,o.w,o.h*.22); ctx.restore(); });
+        if(probado){ const k=Math.min(1,(E.t-probado.t)/1.5); ctx.fillStyle=probado.color; ctx.globalAlpha=k; ctx.beginPath(); ctx.ellipse(o.x,o.y+o.h/2+o.h*.2,o.w*.35,o.h*.06,0,0,7); ctx.fill(); ctx.globalAlpha=1; }
+        slots=bandeja(['tela','carbon','arena']); if(E.arr) material(E.arr.m,E.arr.x,E.arr.y,W*.2); } };
+    const probar=()=>{ if(probado) return terminar(); if(capas.length<3) return msg('Faltan capas.');
+      const [abajo,medio,arriba]=capas;
+      if(abajo!=='tela'){ E.calidad=0; probado={t:E.t,color:'rgba(60,50,40,.9)'}; msg('El agua arrastra la arena y el carbón por el pico. Abajo de todo tenía que ir la tela.'); }
+      else if(medio==='carbon'&&arriba==='arena'){ E.calidad=1; probado={t:E.t,color:'rgba(170,200,215,.85)'}; msg('Gota a gota, sale clara. Clara no es lo mismo que limpia: igual hay que hervirla.'); }
+      else { E.calidad=.5; probado={t:E.t,color:'rgba(120,120,115,.85)'}; msg('Sale, pero gris: el carbón suelto arriba se va con el agua. Sirve a medias.'); }
+      botones([['Listo',terminar]]); };
+    botones([['Echar agua',probar],['Dejarlo',terminar]]);
+    msg('La botella está cortada y boca abajo, con el pico hacia abajo. Pon tres capas, de abajo hacia arriba.');
+    esc.sinBotones=true;
+  }
+  else if(r.juego==='nudo'){    // lazo: apretar el nudo en el momento justo, tres veces
+    let aciertos=0, fallos=0; const zona=()=>.22-frio*.12;
+    esc={...comun, abajo(){ const pos=(E.t*.9)%1, ok=Math.abs(pos-.5)<zona()/2;
+        if(ok){ aciertos++; msg(aciertos<3?`Vuelta ${aciertos}. El alambre muerde los dedos.`:'El nudo corre suave y la estaca queda firme.'); } else { fallos++; msg('Se te zafa la vuelta.'+(frio>.4?' Los dedos no te obedecen.':'')); }
+        E.calidad=aciertos>=3?1:0; if(aciertos>=3||fallos>=3) setTimeout(terminar,800); estado(); },
+      dibujar(){ fondo(); const x=W/2,y=H*.45,R=W*.28, pos=(E.t*.9)%1, z=zona();
+        ctx.lineWidth=10; ctx.strokeStyle='rgba(236,230,214,.2)'; ctx.beginPath(); ctx.arc(x,y,R,0,7); ctx.stroke();
+        ctx.strokeStyle='rgba(224,178,94,.8)'; ctx.beginPath(); ctx.arc(x,y,R,Math.PI*2*(.5-z/2)-Math.PI/2,Math.PI*2*(.5+z/2)-Math.PI/2); ctx.stroke();
+        const a=Math.PI*2*pos-Math.PI/2; ctx.fillStyle='#ece6d6'; ctx.beginPath(); ctx.arc(x+Math.cos(a)*R,y+Math.sin(a)*R,9,0,7); ctx.fill();
+        material(tengo('alambre')>0||E.usados.alambre?'alambre':'cuerda',x,y,R*1.1); } };
+    msg('Toca cuando la marca pase por la zona dorada para cerrar cada vuelta del nudo. Tres vueltas.');
+    usa(piezas.alambre?'alambre':'cuerda'); usa('palo');
+  }
+  else if(r.juego==='entablillar'){ // tablillas: palos a los lados, atar arriba y abajo, sin apretar de más
+    const pierna=()=>({x:W/2,y:H*.2,w:W*.16,h:H*.5}); let palos=0, atados=0, tension=0, apretando=false, entumecido=false;
+    esc={...comun,
+      abajo(p){ if(palos<2) return tomarDe(slots,p); const o=pierna(); const ty=[o.y+o.h*.22,o.y+o.h*.86][atados];
+        if(atados<2 && Math.abs(p.y-ty)<36){ apretando=true; tension=0; } },
+      arriba(p){ const a=E.arr; E.arr=null;
+        if(a){ const o=pierna(); if(Math.abs(p.x-o.x)<o.w*1.6 && p.y>o.y && p.y<o.y+o.h){ usa('palo'); palos++; msg(palos<2?'Un palo a un lado.':'Dos palos, de arriba de la rodilla hasta el pie. Ahora ata: mantén el dedo en cada equis para apretar.'); } return; }
+        if(apretando){ apretando=false; usa('tela',atados?0:1);
+          if(tension>.85){ entumecido=true; msg('Los dedos del pie se ponen blancos y hormiguean: está muy apretado. Afloja y vuelve a atar.'); }
+          else if(tension<.35) msg('Queda flojo: el palo se mueve. Vuelve a atar.');
+          else { atados++; msg(atados<2?'Atado arriba, firme. Ahora abajo.':'Firme, sin cortar la sangre. El tobillo ya no se dobla.'); if(atados>=2){ E.calidad=entumecido?.7:1; setTimeout(terminar,1000); } } estado(); } },
+      paso(dt){ E.t+=dt; if(apretando) tension=Math.min(1.1,tension+dt*.45*(1+frio)); },
+      dibujar(){ fondo(); const o=pierna();
+        ctx.fillStyle='#2e2b29'; roundRect(o.x-o.w/2,o.y,o.w,o.h*.82,o.w*.4); ctx.fill();               // pierna
+        ctx.fillStyle='#4a3b2c'; roundRect(o.x-o.w*.55,o.y+o.h*.8,o.w*1.4,o.h*.16,o.w*.3); ctx.fill();   // bota
+        ctx.fillStyle='rgba(184,80,60,.35)'; ctx.beginPath(); ctx.arc(o.x,o.y+o.h*.74,o.w*.38,0,7); ctx.fill(); // tobillo hinchado
+        for(let k=0;k<palos;k++) material('palo',o.x+(k?1:-1)*o.w*.62,o.y+o.h*.5,o.h*.95,{rot:Math.PI/2});
+        if(palos>=2) [o.y+o.h*.22,o.y+o.h*.86].forEach((ty,i)=>{ ctx.strokeStyle=i<atados?'#7a6a5a':'rgba(224,178,94,.9)'; ctx.lineWidth=i<atados?8:3;
+          if(i<atados){ ctx.beginPath(); ctx.moveTo(o.x-o.w*.8,ty); ctx.lineTo(o.x+o.w*.8,ty); ctx.stroke(); }
+          else if(i===atados){ ctx.beginPath(); ctx.moveTo(o.x-14,ty-14); ctx.lineTo(o.x+14,ty+14); ctx.moveTo(o.x+14,ty-14); ctx.lineTo(o.x-14,ty+14); ctx.stroke(); } });
+        if(apretando){ ctx.fillStyle='rgba(0,0,0,.5)'; roundRect(W*.2,H*.12,W*.6,10,5); ctx.fill(); ctx.fillStyle=tension>.85?'#c25a43':tension>.35?'#8fb070':'#e0b25e'; roundRect(W*.2,H*.12,W*.6*Math.min(1,tension),10,5); ctx.fill(); }
+        slots=palos<2?bandeja(['palo']):[]; if(E.arr) material('palo',E.arr.x,E.arr.y,W*.4); } };
+    msg('Pon un palo a cada lado de la pierna, desde arriba de la rodilla hasta el pie.');
+  }
+  function estado(){ $('.t-estado').textContent=r.nombre; }
+  if(!esc.sinBotones) botones([['Terminar',terminar]]);
+  alTerminar=listo; abrir(esc,r.nombre); estado();
+}
+
+return { fuego, moto, buscar, fabricar };
 })();

@@ -100,3 +100,15 @@ El juego no es de libre movimiento: la cámara elige el plano según lo que pasa
 3. Agua, cama y corta-viento, y leer la niebla.
 4. Rastrear, curar, pesca y trampas, señales.
 5. Estimación, Palacio y Hanói.
+
+## Fabricar y explorar (decisión del 3 de diciembre de 2026)
+
+Fabricar es otro verbo de supervivencia, no un menú de recetas. Reglas:
+
+1. **Las recetas se aprenden:** del cuaderno de Aurora, de don Abelardo y otras personas, de lo que dejaron otros viajeros, o experimentando (combinar materiales y ver qué pasa). Lo aprendido lo hereda la cadena.
+2. **Pocos objetos, reales y verificados** (`docs/FUENTES.md`). Cada uno resuelve un problema concreto. Primera tanda: cama aislante, corta-viento, filtro de agua, lazo y entablillado.
+3. **Se fabrica con las manos:** cada objeto es un pequeño minijuego; el frío vuelve torpes los dedos; puede salir mal.
+4. **Explorar es buscar:** en cada zona se toca el suelo para encontrar materiales distintos; cada búsqueda gasta un momento del día y puede traer un golpe o una mojada.
+5. **La mochila tiene límite:** elegir qué cargar es una decisión.
+6. **Hay costo ecológico:** arrancar hojarasca de frailejón, cortar turbera o cazar suben la huella.
+7. **Fabricar o buscar ocupa el momento:** la carta de ese momento se deja para otra vez y pasa el tiempo.

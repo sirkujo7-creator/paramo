@@ -102,6 +102,16 @@
     padding:10px 8px;font-size:13px;cursor:pointer}
   .t-btn.on{background:var(--papel);color:var(--tinta)}
   .t-btn.off{opacity:.4}
+  .tactil.transparente{background:linear-gradient(180deg,rgba(14,19,23,.92) 0%,rgba(14,19,23,.8) 14%,rgba(14,19,23,0) 24%,rgba(14,19,23,0) 82%,rgba(14,19,23,.9) 92%)}
+  .btn-mochila{margin-left:6px;background:transparent;border:1px solid #56666e;color:var(--niebla);border-radius:12px;padding:2px 9px;font-size:11px;cursor:pointer}
+  .inventario h3{font-family:system-ui,sans-serif;font-size:12px;color:#7a6f5c;margin:10px 0 4px;font-weight:600}
+  .inventario .fila{display:flex;flex-wrap:wrap;gap:6px}
+  .inventario .chip{font-family:system-ui,sans-serif;font-size:12px;padding:4px 9px;border-radius:14px;background:#ddd5c0;border:1px solid transparent;cursor:pointer}
+  .inventario .chip.sel{border-color:var(--tinta);background:#cfc39f}
+  .inventario .receta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #ddd5c0;font-size:14px}
+  .inventario .receta small{display:block;font-family:system-ui,sans-serif;font-size:11px;color:#7a6f5c}
+  .inventario button.mini{font-family:system-ui,sans-serif;font-size:12px;padding:6px 10px;border-radius:8px;border:0;background:var(--tinta);color:var(--papel);cursor:pointer}
+  .inventario button.mini:disabled{opacity:.35;cursor:default}
   .nota{text-align:center;font-family:system-ui,sans-serif;font-size:11px;color:#77847e;padding:8px 18px 18px;line-height:1.4}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -146,6 +156,7 @@
 <script src="js/datos/zonas.js"></script>
 <script src="js/datos/cartas.js"></script>
 <script src="js/datos/finales.js"></script>
+<script src="js/datos/recetas.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/juego.js"></script>
 <script src="js/escenas.js"></script>
@@ -182,7 +193,9 @@ function pintarDia(){
 }
 function pintarMochila(){
   const o=S().objetos.map(x=>OBJETOS[x]||x);
-  $('mochila').innerHTML=`<b>Mochila:</b> ${o.join(', ')}${S().fosforos?`, ${S().fosforos} fósforo${S().fosforos>1?'s':''}`:', sin fósforos'}`;
+  const mats=Object.entries(S().materiales||{}).map(([m,n])=>`${n} ${NOMBRE_MATERIAL(m)}`);
+  $('mochila').innerHTML=`<b>Mochila:</b> ${o.join(', ')}${S().fosforos?`, ${S().fosforos} fósforo${S().fosforos>1?'s':''}`:', sin fósforos'}${mats.length?` · ${mats.join(', ')}`:''} <button class="btn-mochila" id="abrirMochila">Abrir (${Juego.espacioUsado()}/${ESPACIO_MOCHILA})</button>`;
+  $('abrirMochila').onclick=abrirMochila;
 }
 
 /* ---------- escena (motor WebGL2) ---------- */
@@ -266,8 +279,68 @@ function mostrarConsecuencia(r){
   $('seguir').focus({preventScroll:true});
 }
 
+/* ---------- la mochila: buscar, cortar tela, fabricar, probar combinaciones ---------- */
+const NOMBRE_MATERIAL=m=>MATERIALES[m]?MATERIALES[m].nombre:m;
+let seleccion=new Set();
+function abrirMochila(){
+  if(S().fin||S().cerrado) return;
+  const hayCarta=!!Juego.carta();
+  const mats=Object.entries(S().materiales);
+  const recetas=RECETAS.filter(r=>Juego.conocida(r));
+  const html=`<div class="inventario"><p><strong>La mochila</strong> · ${Juego.espacioUsado()} de ${ESPACIO_MOCHILA} espacios</p>
+    <h3>Materiales (toca para combinar)</h3><div class="fila">${mats.length?mats.map(([m,n])=>`<span class="chip${seleccion.has(m)?' sel':''}" data-m="${m}">${n} ${NOMBRE_MATERIAL(m)}</span>`).join(''):'<span style="font-size:13px">Nada todavía.</span>'}</div>
+    <h3>Lo que sabes fabricar</h3>${recetas.map(r=>{ const ok=!!Juego.piezasDe(r);
+      return `<div class="receta"><div>${r.nombre}<small>${Object.entries(r.pide).map(([m,n])=>n+' '+NOMBRE_MATERIAL(m)).join(', ')}</small></div><button class="mini" data-r="${r.id}" ${ok?'':'disabled'}>Fabricar</button></div>`; }).join('')}
+    <h3>Acciones</h3><div class="fila">
+      <button class="mini" id="mBuscar">Buscar materiales aquí</button>
+      <button class="mini" id="mTela" ${(S().objetos.includes('navaja')||S().objetos.includes('lona'))?'':'disabled'}>Cortar una tira de tela</button>
+      <button class="mini" id="mProbar" ${seleccion.size>=2?'':'disabled'}>Probar a juntar lo elegido</button></div>
+    <p class="cadena" style="margin-top:8px">Buscar, fabricar o probar ocupa el momento: la carta de ahora queda para otra vez.</p>
+    <button class="btn" id="mVolver">${hayCarta?'Volver a la carta':'Cerrar'}</button></div>`;
+  panel(html);
+  cons.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ const m=c.dataset.m; seleccion.has(m)?seleccion.delete(m):seleccion.add(m); abrirMochila(); });
+  cons.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>fabricarReceta(b.dataset.r,false));
+  $('mBuscar').onclick=buscarAqui;
+  $('mTela').onclick=()=>{ const r=Juego.cortarTela(); pintarBarras(); if(r==='lleno') alert('No cabe más en la mochila.'); abrirMochila(); };
+  $('mProbar').onclick=probarCombinacion;
+  $('mVolver').onclick=()=>{ seleccion.clear(); hayCarta?pintarCarta(false):abrirMochila(); };
+}
+function buscarAqui(){
+  const antes={}; Juego.BARRAS.forEach(k=>antes[k]=S()[k]);
+  carta.style.display='none'; cons.classList.remove('ver'); $('elecciones').style.visibility='hidden';
+  Escenas.buscar(S(), res=>{
+    const guardados=[], sobran=[];
+    for(const [m,n] of Object.entries(res.hallados)){ const k=Juego.guardarMaterial(m,n); if(k) guardados.push(k+' '+NOMBRE_MATERIAL(m)); if(k<n) sobran.push(NOMBRE_MATERIAL(m)); }
+    const o={ fx:res.fx, flag:res.flags, huella:res.huella||0,
+      c: guardados.length?`Guardas en la mochila: ${guardados.join(', ')}.${sobran.length?' Lo demás no cabe: '+sobran.join(', ')+'.':''}`
+        : sobran.length?`Encuentras ${sobran.join(', ')}, pero en la mochila ya no cabe nada.`:'Vuelves con las manos vacías y frías.' };
+    const r=Juego.usarMomento(o); r.antes=antes; pintarEscena(true); mostrarConsecuencia(r);
+  });
+}
+function fabricarReceta(id,desdeCarta,rCarta){
+  const receta=RECETAS.find(x=>x.id===id), piezas=Juego.piezasDe(receta); if(!piezas) return;
+  const antes={}; Juego.BARRAS.forEach(k=>antes[k]=S()[k]);
+  Escenas.fabricar(S(), id, piezas, res=>{
+    Juego.gastar(res.usados);
+    const o=Juego.fabricado(receta,res.calidad);
+    o.c=(res.calidad>=1?`${receta.nombre}: listo. `:res.calidad>0?`${receta.nombre}: a medias, pero sirve. `:'')+o.c;
+    const r=desdeCarta?Juego.resultadoEscena(o):Juego.usarMomento(o);
+    r.antes=antes; if(desdeCarta&&rCarta) r.c=[rCarta.c,r.c].filter(Boolean).join(' ');
+    pintarEscena(true); mostrarConsecuencia(r);
+  });
+}
+// método científico: juntar materiales y ver si sale algo que sirva
+function probarCombinacion(){
+  const sel=[...seleccion]; seleccion.clear();
+  const r=RECETAS.find(x=>!Juego.conocida(x) && Object.keys(x.pide).every(m=>sel.includes(m)) && sel.every(m=>m in x.pide));
+  if(r && Juego.piezasDe(r)){ Juego.C.sabe['receta-'+r.id]=true; Juego.guardar(); fabricarReceta(r.id,false); return; }
+  const res=Juego.usarMomento({ fx:{mente:-3}, c:`Das vueltas a ${sel.map(NOMBRE_MATERIAL).join(', ')} en las manos. No se te ocurre cómo juntarlos para algo útil.` });
+  pintarEscena(true); mostrarConsecuencia(res);
+}
+
 /* ---------- escenas táctiles: el fuego y la moto ---------- */
 function abrirEscena(r){
+  if(r.escena.tipo==='fabricar') return fabricarReceta(r.escena.receta,true,r);
   const jugar = r.escena.tipo==='fuego' ? Escenas.fuego : Escenas.moto;
   pintarBarras(r.antes);
   jugar(S(), o=>{

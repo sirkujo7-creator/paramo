@@ -66,3 +66,12 @@ Cada dato de supervivencia, salud, botánica o mecánica que aparece en una cart
 | Bujía mojada (*wet fouling*): combustible u aceite la empapan; típico al ahogar el motor en frío | NGK, análisis de bujías; Polaris, *Wet Fouled Plug* |
 | Bujía con hollín seco (*carbon fouling*): mezcla muy rica, filtro de aire obstruido, uso a baja velocidad | NGK; Bosch, *Spark Plug Condition Identification* |
 | El agua en la gasolina se va al fondo; se drena por el tornillo de la cuba del carburador | Manuales Honda (drenaje de la cuba); guías de servicio |
+
+## Fabricar (primera tanda)
+
+| Dato | Fuente |
+| --- | --- |
+| Filtrar con tela, arena o carbón aclara el agua y quita sedimento, pero no quita virus ni todas las bacterias: después hay que hervir o desinfectar | CDC, *How to Make Water Safe in an Emergency*; CDC, *Water Treatment Options When Hiking, Camping or Traveling* |
+| Entablillar desde la articulación de arriba hasta la de abajo; atar firme sin apretar; entumecimiento, hormigueo, piel pálida o fría y más hinchazón debajo indican que está muy apretado | MedlinePlus, *Splints*; Alberta Health, *Arm splint and sling*; Cruz Roja Canadiense, resumen de entablillado |
+| El viento se lleva la capa de aire tibio junto a la piel y acelera la pérdida de calor; resguardarse del viento protege | Servicio Meteorológico de EE. UU. (NWS) y NOAA, *Wind Chill* |
+| Lazo simple: nudo corredizo sobre un sendero o la entrada de una madriguera, atado a una estaca firme; muchos animales escapan sin un mecanismo que lo tense | Fuentes secundarias (Bass Pro, *Simple Snares for Survival*); el manual del Ejército de EE. UU. FM 3-05.70 trata trampas y lazos. Pendiente: verificar contra el manual |

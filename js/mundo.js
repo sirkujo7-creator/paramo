@@ -49,6 +49,7 @@ function paso(S, zona){
   let frio = Math.max(0, 9 - w.temperatura) * .42 * (1 + w.viento*.6);
   if(S.flags.mojado) frio *= 1.6;
   frio *= 1 - ZONAS[zona].refugio*.6;
+  frio *= 1 - .35*((w.cortaviento||{})[zona]||0);           // corta-viento de esta zona
   if(fuegoAqui) frio -= 7*w.fuego;
   fx.calor -= Math.max(0, Math.round(frio));
   if(fuegoAqui && frio<0) fx.calor += Math.min(6, Math.round(-frio));
@@ -75,12 +76,17 @@ function noche(S, zona){
   let perdida = 22 + (w.clima==='despejado'?6:0) + (S.flags.mojado?12:0);
   perdida *= 1 - ZONAS[zona].refugio*.55;
   if(fuegoAqui) perdida -= 13*Math.min(1,w.fuego) + Math.min(2,w.leña)*3;
-  if(S.flags.aislado) perdida -= 6;                // cama de pajonal: menos frío desde el suelo
+  // cama aislante: menos frío desde el suelo (se aplasta y dura unas noches)
+  const cama = S.flags.aislado || (S.objetos.includes('cama') && (S.usos.cama||0)>0);
+  if(cama) perdida -= 6;
+  if(S.objetos.includes('cama') && !S.flags.aislado){ S.usos.cama=(S.usos.cama||1)-1; if(S.usos.cama<=0) S.objetos=S.objetos.filter(o=>o!=='cama'); }
+  // corta-viento hecho en esta zona
+  const cv=(w.cortaviento||{})[zona]||0; perdida -= 7*cv;
   if(S.flags.perro) perdida -= 5;
   if(S.objetos.includes('lona')) perdida -= 5;
   fx.calor = -Math.max(4, Math.round(perdida));
   // dormir aislado del suelo o bajo techo de roca repone algo; en el suelo pelado, se pierde
-  fx.cuerpo = (S.flags.aislado || ZONAS[zona].refugio>=.5) ? 6 : -4;
+  fx.cuerpo = (cama || ZONAS[zona].refugio>=.5) ? 6 : -4;
   if(fuegoAqui) fx.cuerpo += 3;
   fx.mente = fuegoAqui ? 4 : -6;
   // el fuego no dura la noche sin leña
@@ -142,7 +148,8 @@ const DEF = {
   ojos:      { espera:()=>2,            carta:'estado-ojos' },
   pies:      { espera:null,             carta:'estado-pies' },       // lo decide la noche
   infeccion: { espera:()=>entre(5,9),   carta:'estado-infeccion' },
-  congelamiento: { espera:null,         carta:'estado-congelamiento' }
+  congelamiento: { espera:null,         carta:'estado-congelamiento' },
+  torcedura: { espera:()=>0,           carta:'estado-torcedura' }
 };
 function iniciar(S,tipo){
   if(S.estados[tipo]) return;                       // ya cuenta: beber dos veces del charco no adelanta nada
@@ -173,6 +180,7 @@ function paso(S){
     if(tipo==='pies'){ S.cuerpo=Math.max(0,S.cuerpo-(e.grave?6:3)); }
     if(tipo==='infeccion'){ S.cuerpo=Math.max(0,S.cuerpo-(e.grave?7:2)); if(e.edad>=5 && !e.grave){ e.grave=true; forzar(S,'estado-infeccion-grave'); } }
     if(tipo==='congelamiento'){ S.cuerpo=Math.max(0,S.cuerpo-2); }
+    if(tipo==='torcedura'){ S.cuerpo=Math.max(0,S.cuerpo-(e.grave?4:2)); if(e.edad>=6 && !e.grave) e.grave=true; }
   }
   // hipotermia: la barra de Calor manda
   if(S.calor<=25 && !S.flags['aviso-hipotermia']){ S.flags['aviso-hipotermia']=true; forzar(S,'estado-hipotermia'); }

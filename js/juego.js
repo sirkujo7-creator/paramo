@@ -30,7 +30,7 @@ function nuevo(){
   C.n++;
   S = { viajero:C.n, cuerpo:65, agua:42, calor:56, mente:62, dia:1, m:0, zona:'turbera',
         flags:{}, huella:C.huella, usadas:{}, hoy:[], carta:null, forzadas:[], estados:{},
-        objetos:mochila(), fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(), registro:[] };
+        objetos:mochila(), materiales:{}, usos:{}, fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(), registro:[] };
   S.forzadas.push('turbera-agua-turbia');           // la primera mañana siempre empieza con la sed
   if(C.restos) S.flags['restos-'+C.restos.zona]=true;
   guardar();
@@ -71,6 +71,7 @@ function cumple(req){
       case 'fuego':     if((S.mundo.fuego>0 && S.mundo.fuegoZona===S.zona)!==v) return false; break;
       case 'leñaMin':   if(S.mundo.leña<v) return false; break;
       case 'fosforosMin': if(S.fosforos<v) return false; break;
+      case 'fabricable': { const r=RECETAS.find(x=>x.id===v); if(!r || !conocida(r) || !piezasDe(r)) return false; break; }
       case 'restos':    if(!C.restos || C.restos.encontrados || C.restos.zona!==S.zona) return false; break;
       default:
         if(k.endsWith('Max') && BARRAS.includes(k.slice(0,-3))){ if(S[k.slice(0,-3)]>v) return false; }
@@ -126,6 +127,40 @@ function siguiente(){
 }
 const carta = () => S && S.carta ? porId(S.carta) : null;
 
+/* ---------------- fabricar y explorar (js/datos/recetas.js) ---------------- */
+function espacioUsado(){ let n=0; for(const k in S.materiales) n+=S.materiales[k]*(MATERIALES[k]?MATERIALES[k].espacio:1); return n; }
+function cabe(mat,n){ return espacioUsado()+(MATERIALES[mat]?MATERIALES[mat].espacio:1)*(n||1) <= ESPACIO_MOCHILA; }
+function guardarMaterial(mat,n){ let k=0; while(k<(n||1) && cabe(mat)){ S.materiales[mat]=(S.materiales[mat]||0)+1; k++; } return k; }
+function conocida(r){ return r.deInicio || r.sabe.some(x=>C.sabe[x]) || !!C.sabe['receta-'+r.id]; }
+function piezasDe(r){
+  const ok=p=>Object.entries(p).every(([m,n])=>(S.materiales[m]||0)>=n || (m==='cuerda' && S.objetos.includes('cuerda')));
+  return ok(r.pide) ? r.pide : (r.alterna && ok(r.alterna) ? r.alterna : null);
+}
+// la tela sale de la camiseta (con navaja) o de la lona de la carpa
+function cortarTela(){
+  if(!S.objetos.includes('navaja') && !S.objetos.includes('lona')) return null;
+  if(!cabe('tela')) return 'lleno';
+  S.materiales.tela=(S.materiales.tela||0)+1;
+  if(S.objetos.includes('lona')) return 'lona';
+  S.calor=clamp(S.calor-3); return 'camiseta';
+}
+// fabricar, buscar o probar ocupan el momento: la carta se deja para otra vez y pasa el tiempo
+function usarMomento(o){
+  if(S.carta){ S.hoy=S.hoy.filter(id=>id!==S.carta); S.carta=null; }
+  return resultadoEscena(o);
+}
+function gastar(piezas){ for(const m in piezas){ if(m==='cuerda'){ S.objetos=S.objetos.filter(x=>x!=='cuerda'); continue; } S.materiales[m]-=piezas[m]; if(S.materiales[m]<=0) delete S.materiales[m]; } }
+function fabricado(r,calidad){
+  const o={ c:'', fx:{} };
+  if(calidad<=0){ o.c=`No sale. Se te van los materiales y el tiempo.`; o.fx={mente:-4}; return o; }
+  if(r.da){ if(!S.objetos.includes(r.da)) S.objetos.push(r.da); S.usos[r.da]=Math.max(1,Math.round((r.usos||1)*Math.min(1,calidad))); }
+  if(r.id==='cortaviento'){ S.mundo.cortaviento=S.mundo.cortaviento||{}; S.mundo.cortaviento[S.zona]=Math.min(1,calidad); }
+  if(r.id==='tablillas'){ o.cura='torcedura'; }
+  C.sabe['receta-'+r.id]=true;
+  o.salva=r.salva; o.fuente=r.fuente; o.fx={mente:4};
+  return o;
+}
+
 /* ---------------- textos con datos de la cadena ---------------- */
 function rellenar(t){
   if(!t) return t;
@@ -162,10 +197,11 @@ function aplicar(o, out){
   const w=S.mundo, mu=o.mundo||{};
   if(mu.leña) w.leña=Math.max(0,w.leña+mu.leña);
   if(mu.fuego!=null){ w.fuego=mu.fuego; w.fuegoZona=mu.fuego>0?S.zona:null; }
+  if(mu.fuego>0){ w.cenizas=w.cenizas||{}; w.cenizas[S.zona]=true; }   // donde hubo fuego queda carbón
   if(mu.frailejones) Mundo.dañar(S,'frailejones',-mu.frailejones);
   if(mu.turbera) Mundo.dañar(S,'turbera',-mu.turbera);
   if(mu.clima) w.clima=mu.clima;
-  if(o.estado && typeof Estados!=='undefined') Estados.iniciar(S,o.estado);
+  if(o.estado && typeof Estados!=='undefined') [].concat(o.estado).forEach(e=>Estados.iniciar(S,e));
   if(o.cura && typeof Estados!=='undefined') [].concat(o.cura).forEach(e=>Estados.curar(S,e));
   if(o.forzar) S.forzadas.push(...[].concat(o.forzar));
   if(o.ir && ZONAS[o.ir]) S.zona=o.ir;
@@ -290,6 +326,7 @@ function vista(){
 }
 
 return { nuevo, cargar, guardar, bloqueado, abrirDia, siguiente, carta, opcion, etiqueta, engañado, elegir,
+  espacioUsado, cabe, guardarMaterial, conocida, piezasDe, cortarTela, usarMomento, gastar, fabricado,
   resultadoEscena, vista, cumple, rellenar, aprender, morir, terminar,
   get S(){ return S; }, get C(){ return C; }, BARRAS };
 })();

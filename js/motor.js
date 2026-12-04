@@ -63,7 +63,7 @@ const FOGATA = [262,394];                 // se mueve según el suelo (SUELOS)
 // lo que cada suelo pintado trae: dónde está su fogata y qué partes son agua (ahí no nace pajonal)
 const SUELOS = {
   suelo:            { fogata:[262,394], agua:[{x:272,y:433,rx:132,ry:44}] },
-  'suelo-laguna':   { fogata:[262,394], agua:[{x:200,y:338,rx:240,ry:22}] },
+  'suelo-laguna':   { fogata:[262,394], agua:[{x:200,y:338,rx:240,ry:22}], posturas:{ agachado:[204,364] } },
   'suelo-refugio':  { fogata:[221,421], agua:[] },
   // ilustraciones: su fuego pintado ilumina a las figuras que se ponen encima
   'campamento-noche': { fogata:[214,272], agua:[] },
@@ -258,7 +258,8 @@ function generarPajonal(factor){
   const r=rng(23), out=[];
   const agua=(SUELOS[W.cfg.suelo||'suelo']||{}).agua||[];
   const libre=(x,y)=>{ if(agua.some(e=>((x-e.x)/e.rx)**2+((y-e.y)/e.ry)**2<1.05)) return false;
-    return !Object.values(POSTURAS).some(p=>Math.hypot(x-p.x,(y-p.y)*1.6)<22) && Math.hypot(x-FOGATA[0],(y-FOGATA[1])*1.6)>20; };
+    const aj=Object.values((SUELOS[W.cfg.suelo||'suelo']||{}).posturas||{}).map(([x,y])=>({x,y}));
+    return ![...Object.values(POSTURAS),...aj].some(p=>Math.hypot(x-p.x,(y-p.y)*1.6)<22) && Math.hypot(x-FOGATA[0],(y-FOGATA[1])*1.6)>20; };
   let i=0; const n=Math.round(46*factor);
   while(out.length<n && i++<900){
     const y=336+164*Math.pow(r(),.8), x=r()*430-15;
@@ -297,10 +298,16 @@ function construirMundo(){
   (c.cosas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,(p.upx||.1)*.5,{flip:p.flip,viento:0})); });
   W.mundo=lista;
 }
+// la postura con el lugar que le da el suelo de la zona (p. ej. agacharse a beber en la orilla)
+function posturaAqui(nombre){
+  const ps=POSTURAS[nombre]||POSTURAS.pie, aj=((SUELOS[W.cfg&&W.cfg.suelo||'suelo']||{}).posturas||{})[nombre];
+  return aj?Object.assign({},ps,{x:aj[0],y:aj[1]}):ps;
+}
 function personaje(t,s,wind){
+  if(W.paseo) return caminaCuadros(POSTURAS.camina,t,s,W.paseo.x);
   // en una ilustración pintada el viajero no se dibuja (la pintura es el plano general)
   if(W.cfg.ilustracion&&opcional(W.cfg.ilustracion)) return { sps:[], cabeza:[-500,-500], frio:0 };
-  const ps=POSTURAS[W.cfg.postura]||POSTURAS.pie;
+  const ps=posturaAqui(W.cfg.postura);
   if(ps.malla) return figuraMalla(ps,t,s,wind);
   if(ps.cuadros) return caminaCuadros(ps,t,s);
   const frio=Math.max(0,Math.min(1,(36-s.calor)/16)), abat=Math.max(0,Math.min(1,(34-s.mente)/18));
@@ -389,10 +396,12 @@ function dibujarMalla(m,comun,L){
 
 // caminata por cuadros: avanza a la velocidad del paso para que los pies no patinen
 // avance = cuánto se desplaza por ciclo, en alturas de la figura
-function caminaCuadros(ps,t,s){
+// velocidad de la caminata por cuadros: avanza lo que dan los pies en cada ciclo
+const velCamina=ps=>ps.avance*714*UPX.persona*escala(ps.y)/(ps.n/ps.fps);
+function caminaCuadros(ps,t,s,xFija){
   const i=Math.floor(t*ps.fps)%ps.n, nombre=ps.cuadros+(i+1);
-  const h=714*UPX.persona*escala(ps.y), ciclo=ps.n/ps.fps, vel=ps.avance*h/ciclo;
-  const tramo=150, x=(W.cfg.enSitio||!vel) ? ps.x : ps.x-tramo/2+((t*vel)%tramo);
+  const vel=velCamina(ps);
+  const tramo=150, x=xFija!=null ? xFija : (W.cfg.enSitio||!vel) ? ps.x : ps.x-tramo/2+((t*vel)%tramo);
   const frio=Math.max(0,Math.min(1,(36-s.calor)/16));
   const sp=sprite(nombre,x+(frio>0?(Math.random()-.5)*frio*.6:0),ps.y,UPX.persona,{viento:0});
   return { sps:[sp], cabeza:[x+sp.d[2]*.12, ps.y-sp.d[3]*.9], frio };
@@ -493,8 +502,18 @@ function aplicar(cfg,m){
 // m: momento del día (0 madrugada … 4 noche)
 function escena(cfg,m,inmediato){
   if(!W.luz) return;
+  W.paseo=null;
   if(inmediato){ aplicar(cfg,m); W.luzDe=W.luzA=LUZ[m]; W.luzK=1; return; }
   W.luzDe=W.luz; W.luzA=LUZ[m]; W.luzK=0; W.flashDir=1; W.pendiente=[cfg,m];
+}
+// cambio de zona: el viajero sale caminando hacia la derecha mientras sube la niebla
+// y, ya en la zona nueva, entra caminando desde la izquierda hasta su lugar
+function viajar(cfg,m){
+  if(!W.luz||!W.cfg) return escena(cfg,m,true);
+  const ps=POSTURAS[W.cfg.postura]||POSTURAS.pie, fin=POSTURAS[cfg.postura]||POSTURAS.pie;
+  escena(cfg,m,false);
+  W.flashVel=1.5;
+  W.paseo={ fase:0, x:ps.x, hasta:fin.x };
 }
 // cambia el fuego sin transición (lo usa la escena táctil del fuego)
 function fuego(v){ if(W.cfg){ W.fuegoObj=v; if(v>0&&!W.cfg.fogata){ W.cfg.fogata=true; construirMundo(); } } }
@@ -525,7 +544,11 @@ function actualizar(dt){
   if(W.luzK<1) W.luzK=Math.min(1,W.luzK+dt/4.2);
   const e=W.luzK<.5?2*W.luzK*W.luzK:1-Math.pow(-2*W.luzK+2,2)/2;
   W.luz=mezclarLuz(W.luzDe,W.luzA,e);
-  if(W.flashDir>0){ W.flash=Math.min(1,W.flash+dt/.9); if(W.flash>=1){ if(W.pendiente){ aplicar(...W.pendiente); W.pendiente=null; } W.flashDir=-1; } }
+  if(W.flashDir>0){ W.flash=Math.min(1,W.flash+dt/(W.flashVel||.9)); if(W.flash>=1){ if(W.pendiente){ aplicar(...W.pendiente); W.pendiente=null; }
+    W.flashDir=-1; W.flashVel=0; if(W.paseo){ W.paseo.fase=1; W.paseo.hasta=posturaAqui(W.cfg.postura).x; W.paseo.x=W.paseo.hasta-130; } } }
+  if(W.paseo){ const v=velCamina(POSTURAS.camina);
+    if(W.paseo.fase===0) W.paseo.x+=v*dt;
+    else { W.paseo.x+=v*dt; if(W.paseo.x>=W.paseo.hasta) W.paseo=null; } }
   else W.flash=Math.max(0,W.flash-dt/(W.intro?3:1.7));
   if(W.flash<=0) W.intro=0;
   if(W.openT>=0 && W.flashDir<0 && W.flash<.4){ W.openT+=dt; W.open=Math.min(1,1-Math.pow(1-Math.min(1,W.openT/7),3)); }
@@ -585,7 +608,8 @@ function dibujar(dt){
     gl.bindVertexArray(prog.vcapa); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,1); }
   // mundo ordenado por profundidad
   const pj=personaje(T,s,wind);
-  const todos=[...W.mundo, ...pj.sps].sort((a,b)=>a.y-b.y);
+  // al viajar, el viajero cruza la niebla: se dibuja encima de ella, velado (abajo)
+  const todos=[...W.mundo, ...(W.paseo?[]:pj.sps)].sort((a,b)=>a.y-b.y);
   if(pj.malla){ // la figura con esqueleto se dibuja aparte, en su lugar de profundidad
     const corte=todos.findIndex(o=>o.y>pj.malla.y), n=corte<0?todos.length:corte;
     const antes=[], despues=[]; todos.forEach((o,i)=>(i<n?antes:despues).push(...o.d));
@@ -598,6 +622,7 @@ function dibujar(dt){
     set(pn,'uY',0); set(pn,'uAncho',1); set(pn,'uDens',0); set(pn,'uPar',1); set(pn,'uThick',espesor); set(pn,'uOpen',W.cfg.abrir?W.open:0);
     set(pn,'uFogCol',L.fog); set(pn,'uGlowCol',L.glowCol); set(pn,'uGlow',L.glow); set(pn,'uSun',L.sun);
     gl.bindVertexArray(prog.vq.niebla); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  if(W.paseo){ const d=pj.sps[0].d.slice(); d[10]=.25+.55*W.flash; capa(tex.atlas,d); }
   // partículas
   const nP=particulas(dt,wind,pj.cabeza,pj.frio,L);
   if(nP){ const pp=prog.part; gl.useProgram(pp); comun(pp); gl.bindVertexArray(prog.vpart);
@@ -613,5 +638,5 @@ function dibujar(dt){
   gl.bindVertexArray(prog.vq.post); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 function start(){ if(running) return; running=true; last=performance.now(); requestAnimationFrame(cuadro); }
-return { init, start, escena, fuego, enfocar, postura, fijarTiempo, reaccion, refrescar };
+return { init, start, escena, viajar, fuego, enfocar, postura, fijarTiempo, reaccion, refrescar };
 })();

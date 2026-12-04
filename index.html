@@ -203,9 +203,13 @@ let motorOk=false;
 Motor.init($('escena'), ()=>S(), k=>{ $('lugar').textContent='Cargando el páramo… '+Math.round(k*100)+' %'; })
   .then(()=>{ motorOk=true; Motor.start(); pintarEscena(false); })
   .catch(e=>{ console.error(e); $('escena').insertAdjacentHTML('beforeend','<p class="sinmotor">'+(e.message||'No se pudo iniciar el motor.')+'</p>'); });
+let zonaVista=null;
 function pintarEscena(transicion){
   const v=Juego.vista();
-  if(motorOk){ Motor.escena(v.cfg,v.m,!transicion); $('lugar').textContent=v.lugar; }
+  if(motorOk){
+    // al cambiar de zona, el viajero camina de una a otra a través de la niebla
+    if(transicion && zonaVista && zonaVista!==S().zona && !S().fin) Motor.viajar(v.cfg,v.m); else Motor.escena(v.cfg,v.m,!transicion);
+    zonaVista=S().zona; $('lugar').textContent=v.lugar; }
   Sonido.ambiente(v.cfg.fuego>0?'fuego':v.cfg.niebla>.5?'niebla':'normal');
 }
 $('sonido').onclick=()=>{ const on=Sonido.alternar(); $('sonido').setAttribute('aria-pressed',on); $('sonido').textContent=on?'Silenciar':'Activar sonido'; };

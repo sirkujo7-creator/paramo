@@ -261,6 +261,14 @@ function generarPajonal(factor){
 }
 // orden en que se desnudan los frailejones según la huella (los más visibles primero)
 const ORDEN_DESNUDOS=[9,11,8,10,1,3,4,15,0,6,12];
+// las hojas de otras personas vienen a otra resolución: alto en el atlas de su figura de pie,
+// para que una persona de pie mida lo mismo que el viajero (pie: 712 px). Prefijo más largo gana.
+const ALTO_DE_PIE = { 'calla-':314, 'calla-camina':362, 'habla-camina':344 };
+function upxPersona(n){
+  let ref=0, largo=-1;
+  for(const k in ALTO_DE_PIE) if(n.startsWith(k)&&k.length>largo){ largo=k.length; ref=ALTO_DE_PIE[k]; }
+  return ref?UPX.persona*712/ref*1.03:UPX.persona;
+}
 function construirMundo(){
   const c=W.cfg, lista=[], nivel=DENSIDAD[c.frailejones]??1;
   const desnudos=new Set(ORDEN_DESNUDOS.slice(0,Math.max(0,c.desnudos|0)));
@@ -271,12 +279,15 @@ function construirMundo(){
   });
   if(!pintada) PAJONAL.forEach(([x,y,n,flip,fase,m])=>lista.push(sprite(n,x,y,UPX.pajonal,{viento:2.2,fase,flip,mult:m})));
   if(c.moto&&!pintada) lista.push(sprite('moto',318,370,UPX.moto,{flip:true}));
-  if(c.fogata||c.fuego>0){ lista.push(sprite('fogata',FOGATA[0],FOGATA[1]+4,UPX.fogata)); lista.push(sprite('jarro',FOGATA[0]+22,FOGATA[1]+7,UPX.jarro)); }
+  if(!pintada&&(c.fogata||c.fuego>0)){ lista.push(sprite('fogata',FOGATA[0],FOGATA[1]+4,UPX.fogata)); lista.push(sprite('jarro',FOGATA[0]+22,FOGATA[1]+7,UPX.jarro)); }
   // otras personas (mineros, hombres del patrón…): solo si su recorte ya está en el atlas
-  (c.personas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,p.upx||UPX.persona,{flip:p.flip,viento:0})); });
+  (c.personas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,p.upx||upxPersona(p.n),{flip:p.flip,viento:0})); });
+  (c.cosas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,(p.upx||.1)*.5,{flip:p.flip,viento:0})); });
   W.mundo=lista;
 }
 function personaje(t,s,wind){
+  // en una ilustración pintada el viajero no se dibuja (la pintura es el plano general)
+  if(W.cfg.ilustracion&&opcional(W.cfg.ilustracion)) return { sps:[], cabeza:[-500,-500], frio:0 };
   const ps=POSTURAS[W.cfg.postura]||POSTURAS.pie;
   if(ps.malla) return figuraMalla(ps,t,s,wind);
   if(ps.cuadros) return caminaCuadros(ps,t,s);
@@ -385,7 +396,7 @@ function particulas(dt,wind,cab,frio,luz){
   tVaho+=dt; if(tVaho>3.8) tVaho=0;
   if(frioAmb>.2 && tVaho<.5 && Math.random()<.5)
     emitir({x:cab[0]+2,y:cab[1]+2,vx:4+wind*14,vy:-3-Math.random()*2,life:2+Math.random(),s0:1.6,s1:8,rgb:[.95,.95,.93],a:.3*Math.min(1,frioAmb),soft:.15,add:0});
-  if(W.fuego>.05){
+  if(W.fuego>.05&&!(W.cfg.ilustracion&&opcional(W.cfg.ilustracion))){
     const fx=FOGATA[0], fy=FOGATA[1]-2;
     for(let k=0;k<4;k++) emitir({x:fx+(Math.random()-.5)*7,y:fy,vx:(Math.random()-.5)*6+wind*12,vy:-20-Math.random()*18,life:.4+Math.random()*.4,s0:6.5,s1:.8,rgb:[1,.7,.3],a:.8*W.fuego,soft:.1,add:1,fire:1});
     tChispa+=dt; if(tChispa>.12){ tChispa=0; if(Math.random()<.6) emitir({x:fx+(Math.random()-.5)*4,y:fy-4,vx:(Math.random()-.5)*10+wind*28,vy:-22-Math.random()*18,life:1+Math.random()*1.3,s0:1,s1:.4,rgb:[1,.75,.35],a:.95,soft:0,add:1,spark:1}); }

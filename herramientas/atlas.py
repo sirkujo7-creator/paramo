@@ -20,10 +20,15 @@ RAIZ = os.path.join(os.path.dirname(__file__), '..')
 MARGEN = 6           # píxeles transparentes alrededor de cada pieza
 ESCALA_FIGURAS = .6
 # hojas de animación: el centro horizontal de cada cuadro es el del torso, no el de las piernas abiertas
-CENTRAR_TORSO = {'personaje-camina', 'personaje-camina-espalda'}
+CENTRAR_TORSO = {'personaje-camina', 'personaje-camina-espalda', 'patron-camina'}
 # hojas que ChatGPT entregó con un resplandor semitransparente alrededor de cada objeto
 CON_RESPLANDOR = {'fuego-materiales'}  # las figuras animadas vienen a unos 1.500 px de alto
 ANCHO = 4096         # ancho del atlas
+# hojas en cuadrícula regular (columnas, filas): cada celda es una pieza y se queda solo su figura mayor.
+# Sirve cuando las figuras quedan muy juntas y la detección las une o las parte.
+# piezas cuyo recorte arrastra un trozo de la vecina: se queda solo la figura mayor
+SOLO_MAYOR = {'pala'}
+REJILLA = {'patron-calla': (3, 2), 'patron-camina': (6, 2)}
 
 # hoja: (nombres en orden de lectura, escala, umbral de alfa, celda de detección, unión)
 HOJAS = {
@@ -45,6 +50,13 @@ HOJAS = {
     'fuego-estados':    (['fogataTipi','fogataMedia','fogataBrasas','fogataCeniza'], .6, 80, 2, 1),
     # manos en primer plano para las escenas táctiles
     'manos': (['manoFosforo', 'manosAgua', 'manoPalma', 'manoCongelada', 'manoNavaja'], .7, 80, 2, 1),
+    # el hilo de los mineros: el campamento y los hombres del patrón
+    'motos-patron': (['moto-patron-1', 'moto-patron-2'], .5, 40, 4, 3),
+    'campamento-objetos': (['motobomba', 'canaleta', 'batea', 'carpa', 'olla', 'radio', 'botella',
+                            'cuchara-amalgama', 'bolsitas', 'costales', 'pala'], .5, 40, 4, 1),
+    'patron-calla': (['calla-brazos', 'calla-moto', 'calla-navaja', 'calla-bloquea', 'calla-costal', 'calla-espalda'], .6, 40, 4, 3),
+    'patron-camina': (['habla-camina1','habla-camina2','habla-camina3','habla-camina4','habla-camina5','habla-camina6',
+                       'calla-camina1','calla-camina2','calla-camina3','calla-camina4','calla-camina5','calla-camina6'], 1, 40, 4, 3),
 }
 
 def limpiar(pieza):
@@ -150,13 +162,18 @@ def recortar_hojas():
     for hoja, (nombres, escala, umbral, celda, unir) in HOJAS.items():
         ruta = os.path.join(RAIZ, 'arte', 'sprites', hoja + '.png')
         im = Image.open(ruta).convert('RGBA')
-        cajas = orden_lectura(componentes(mascara(im, umbral), escala=celda, unir=unir))
+        if hoja in REJILLA:
+            nc, nf = REJILLA[hoja]; cw, cf = im.width / nc, im.height / nf
+            cajas = [(round(c * cw), round(f * cf), round(cw), round(cf)) for f in range(nf) for c in range(nc)]
+        else:
+            cajas = orden_lectura(componentes(mascara(im, umbral), escala=celda, unir=unir))
         if len(cajas) != len(nombres):
             sys.exit(f'{hoja}.png: se esperaban {len(nombres)} piezas y hay {len(cajas)}. Revisa HOJAS en herramientas/atlas.py.')
         for nombre, (x, y, w, h) in zip(nombres, cajas):
             p = sin_motas(im.crop((x, y, x + w, y + h)), umbral)
             p = p.crop(p.getchannel('A').point(lambda v: 255 if v > umbral else 0).getbbox())   # recortar de nuevo sin las motas
             if hoja in CON_RESPLANDOR: p = solo_mayor(sin_resplandor(p), umbral)
+            elif hoja in REJILLA or nombre in SOLO_MAYOR: p = solo_mayor(p, umbral)
             if hoja in CENTRAR_TORSO: p = centrar_torso(p, umbral)
             if escala != 1: p = p.resize((max(1, round(p.width * escala)), max(1, round(p.height * escala))), Image.LANCZOS)
             piezas.append((nombre, limpiar(p)))
@@ -182,7 +199,7 @@ def main():
     piezas = recortar_hojas()
     atlas, lugares = empaquetar(piezas)
     atlas.save(os.path.join(RAIZ, 'arte', 'atlas.png'), optimize=True)
-    lineas = ',\n'.join(f'  {n}:[{x},{y},{w},{h}]' for n, (x, y, w, h) in lugares.items())
+    lineas = ',\n'.join(f"  '{n}':[{x},{y},{w},{h}]" for n, (x, y, w, h) in lugares.items())
     with open(os.path.join(RAIZ, 'js', 'atlas.js'), 'w') as f:
         f.write('/* Generado por herramientas/atlas.py a partir de arte/sprites/*.png: [x, y, ancho, alto] en píxeles de arte/atlas.png */\n')
         f.write(f'const ATLAS_TAM = [{atlas.width},{atlas.height}];\nconst ATLAS = {{\n{lineas}\n}};\n')

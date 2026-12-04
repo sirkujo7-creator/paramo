@@ -14,12 +14,12 @@ Con GitHub Pages activado, se juega desde el enlace del repositorio. En local ha
 | --- | --- |
 | `index.html` | Escena jugable actual: cartas, barras, sonido sintetizado |
 | `js/motor.js` | Motor gráfico WebGL2: compone las capas pintadas con parallax, niebla, viento, luz por hora, noche, fuego y partículas |
-| `js/atlas.js` | Recortes de cada sprite dentro de `arte/atlas.png` |
+| `js/atlas.js` | Recortes de cada sprite y su página del atlas |
 | `docs/DISENO.md` | Diseño del juego y decisiones tomadas |
 | `docs/ARTE.md` | Reglas de arte y prompts para generar las imágenes con ChatGPT |
 | `arte/referencia/` | Imagen maestra de estilo |
 | `arte/capas/` | Cielo de día y de noche, tres cordilleras y suelo |
-| `arte/sprites/`, `arte/atlas.png` | Hojas de sprites originales y su atlas empaquetado |
+| `arte/sprites/`, `arte/atlas*.webp` | Hojas de sprites originales y su atlas empaquetado |
 | `prototipos/` | Pilotos visuales anteriores, solo de referencia |
 
 ## Próximo paso

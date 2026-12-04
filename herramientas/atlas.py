@@ -1,4 +1,4 @@
-"""Genera arte/atlas.png y js/atlas.js a partir de las hojas de arte/sprites/.
+"""Genera las páginas arte/atlas*.webp y js/atlas.js a partir de las hojas de arte/sprites/.
 
 Uso:  python3 herramientas/atlas.py
 Necesita Pillow y numpy. Cada hoja se separa en piezas (en orden de lectura:
@@ -184,8 +184,23 @@ def centrar_torso(p, umbral):
     c = Image.new('RGBA', (ancho, p.height), (0, 0, 0, 0)); c.paste(p, (int(ancho / 2 - cx), 0))
     return c
 
+# páginas del atlas: cada una es una imagen aparte que el motor carga cuando una escena la pide.
+# La base (viajero, paisaje, fuego, manos, mallas) se carga al inicio; las demás, solo si hacen falta.
+PAGINAS = ['base', 'mineros', 'aurora']
+PAGINA_DE = {
+    'mineros': ['motos-patron', 'campamento-objetos', 'patron-calla', 'patron-habla', 'patron-camina',
+                'ruben', 'wilson', 'yesenia', 'ruben-camina', 'wilson-camina', 'yesenia-camina'],
+    'aurora':  ['matilde', 'abelardo', 'abelardo-camina', 'mulas', 'mula-camina', 'perro', 'perro-camina',
+                'aurora-objetos', 'recuerdos-aurora'],
+}
+def pagina(hoja):
+    for pg, hojas in PAGINA_DE.items():
+        if hoja in hojas: return PAGINAS.index(pg)
+    return 0
+CALIDAD_WEBP = 90
+
 def recortar_hojas():
-    piezas = capas_generadas()
+    piezas = [(n, im, 0) for n, im in capas_generadas()]
     for hoja, (nombres, escala, umbral, celda, unir) in HOJAS.items():
         ruta = os.path.join(RAIZ, 'arte', 'sprites', hoja + '.png')
         im = Image.open(ruta).convert('RGBA')
@@ -205,7 +220,7 @@ def recortar_hojas():
             elif hoja in REJILLA or nombre in SOLO_MAYOR: p = solo_mayor(p, umbral)
             if hoja in CENTRAR_TORSO: p = centrar_torso(p, umbral)
             if escala != 1: p = p.resize((max(1, round(p.width * escala)), max(1, round(p.height * escala))), Image.LANCZOS)
-            piezas.append((nombre, limpiar(p)))
+            piezas.append((nombre, limpiar(p), pagina(hoja)))
     return piezas
 
 def empaquetar(piezas):
@@ -224,15 +239,30 @@ def empaquetar(piezas):
         atlas.paste(im, (x + MARGEN, y + MARGEN))
     return atlas, lugares
 
+def archivo(i):
+    return 'atlas.webp' if i == 0 else f'atlas-{PAGINAS[i]}.webp'
+
 def main():
     piezas = recortar_hojas()
-    atlas, lugares = empaquetar(piezas)
-    atlas.save(os.path.join(RAIZ, 'arte', 'atlas.png'), optimize=True)
-    lineas = ',\n'.join(f"  '{n}':[{x},{y},{w},{h}]" for n, (x, y, w, h) in lugares.items())
+    tams, lineas = [], []
+    viejo = os.path.join(RAIZ, 'arte', 'atlas.png')
+    if os.path.exists(viejo): os.remove(viejo)               # el atlas de una sola página quedó atrás
+    for i in range(len(PAGINAS)):
+        suyas = [(n, im) for n, im, pg in piezas if pg == i]
+        atlas, lugares = empaquetar(suyas)
+        # WebP con pérdida leve: una sexta parte del PNG; el alfa casi sin pérdida para no ensuciar los bordes
+        atlas.save(os.path.join(RAIZ, 'arte', archivo(i)), 'WEBP', quality=CALIDAD_WEBP, alpha_quality=95, method=6)
+        tams.append(f'[{atlas.width},{atlas.height}]')
+        lineas += [f"  '{n}':[{x},{y},{w},{h},{i}]" for n, (x, y, w, h) in lugares.items()]
+        kb = os.path.getsize(os.path.join(RAIZ, 'arte', archivo(i))) // 1024
+        print(f'{archivo(i)}: {atlas.width}×{atlas.height}, {len(lugares)} piezas, {kb} KB')
     with open(os.path.join(RAIZ, 'js', 'atlas.js'), 'w') as f:
-        f.write('/* Generado por herramientas/atlas.py a partir de arte/sprites/*.png: [x, y, ancho, alto] en píxeles de arte/atlas.png */\n')
-        f.write(f'const ATLAS_TAM = [{atlas.width},{atlas.height}];\nconst ATLAS = {{\n{lineas}\n}};\n')
-    print(f'atlas {atlas.width}×{atlas.height}, {len(lugares)} piezas')
+        f.write('/* Generado por herramientas/atlas.py a partir de arte/sprites/*.png.\n'
+                '   Cada pieza: [x, y, ancho, alto, página] en píxeles de su página (ATLAS_PAGINAS). */\n')
+        f.write('const ATLAS_PAGINAS = [' + ', '.join(f"'{archivo(i)}'" for i in range(len(PAGINAS))) + '];\n')
+        f.write('const ATLAS_TAMS = [' + ', '.join(tams) + '];\n')
+        f.write('const ATLAS_TAM = ATLAS_TAMS[0];   // la página base (mallas y escenas táctiles)\n')
+        f.write('const ATLAS = {\n' + ',\n'.join(lineas) + '\n};\n')
 
 if __name__ == '__main__':
     main()

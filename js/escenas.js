@@ -48,7 +48,7 @@ function cerrar(resultado){
 /* ---------------- arte pintado: atlas, fondos y piezas quemadas ---------------- */
 const IMG={};
 function imagen(ruta){ if(!IMG[ruta]){ const im=new Image(); im.src=ruta; IMG[ruta]=im; } return IMG[ruta]; }
-const atlas=()=>imagen('arte/atlas.png');
+const atlas=()=>imagen('arte/'+ATLAS_PAGINAS[0]);
 const cargada=im=>im.complete&&im.naturalWidth>0;
 // dibuja un recorte del atlas en (x, y) con el ancho dado; ancla [u, v] dentro de la pieza
 function pieza(n,x,y,ancho,o={}){
@@ -373,7 +373,7 @@ function moto(S, listo){
   const M=S.moto, tiene=o=>S.objetos.includes(o);
   const E={ acciones:0, cambios:[], patadas:0, sel:null, log:[], arranco:false, aprendio:false, terminado:false, t:0 };
   const MAX=8;
-  if(!imgAtlas){ imgAtlas=new Image(); imgAtlas.src='arte/atlas.png'; }
+  if(!imgAtlas){ imgAtlas=new Image(); imgAtlas.src='arte/'+ATLAS_PAGINAS[0]; }
   function gastar(){ E.acciones++; if(E.acciones>=MAX){ anotar('Se te fue la luz trabajando en la moto.'); setTimeout(terminar,900); } }
   function anotar(t){ E.log.unshift(t); msg(E.log.slice(0,2).join('<br><span class="t-viejo">')+(E.log.length>1?'</span>':'')); }
   function cambio(id){ E.cambios.push(id); }

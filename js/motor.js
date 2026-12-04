@@ -1,6 +1,6 @@
 /* =====================================================================
    MOTOR PÁRAMO v2 — WebGL2, sin dependencias.
-   Compone el arte pintado (arte/capas, arte/atlas.png) por capas:
+   Compone el arte pintado (arte/capas, las páginas de arte/atlas*.webp) por capas:
    cielo día/noche → cordilleras con parallax y niebla entre ellas →
    suelo → frailejones, pajonal, personaje y objetos ordenados por
    profundidad → niebla cercana → partículas → posproceso.
@@ -246,12 +246,20 @@ function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; r
 /* ---------------- INSTANCIAS ---------------- */
 // por instancia: aR (x, y base, ancho, alto) · aU (uv) · aP (viento, parallax, bruma, fase) · aF (recibe fuego, -, -, -)
 const STRIDE=16;
-function uvAtlas(n){ const [x,y,w,h]=ATLAS[n]; return [x/ATLAS_TAM[0],y/ATLAS_TAM[1],(x+w)/ATLAS_TAM[0],(y+h)/ATLAS_TAM[1]]; }
+function uvAtlas(n){ const [x,y,w,h,pg]=ATLAS[n], [W0,H0]=ATLAS_TAMS[pg||0]; return [x/W0,y/H0,(x+w)/W0,(y+h)/H0]; }
+// páginas del atlas: la base se carga al inicio; las demás, la primera vez que una escena las usa
+const PAGINAS_TEX=[];
+function paginaTex(i){
+  if(!i) return tex.atlas;
+  if(!(i in PAGINAS_TEX)){ PAGINAS_TEX[i]=null;
+    cargarImagen(RUTA+ATLAS_PAGINAS[i]).then(im=>{ PAGINAS_TEX[i]=textura(im); }, ()=>{}); }
+  return PAGINAS_TEX[i];
+}
 function sprite(n,x,y,upx,opt={}){
   const [, , w,h]=ATLAS[n]; const s=(opt.s||escala(y))*(opt.mult||1);
   const sx=(opt.flip?-1:1);
   const uv=uvAtlas(n); const u=sx<0?[uv[2],uv[1],uv[0],uv[3]]:uv;
-  return { y, d:[x, y, w*upx*s*(opt.esX||1), h*upx*s*(opt.esY||1), ...u, opt.viento||0, opt.par||.85, opt.bruma!=null?opt.bruma:Math.pow(1-Math.min(1,prof(y)),3)*.8, opt.fase||0, opt.fuego!=null?opt.fuego:1, 0,.5,1] };
+  return { y, pg:ATLAS[n][4]||0, d:[x, y, w*upx*s*(opt.esX||1), h*upx*s*(opt.esY||1), ...u, opt.viento||0, opt.par||.85, opt.bruma!=null?opt.bruma:Math.pow(1-Math.min(1,prof(y)),3)*.8, opt.fase||0, opt.fuego!=null?opt.fuego:1, 0,.5,1] };
 }
 let PAJONAL=[];
 function generarPajonal(factor){
@@ -305,6 +313,7 @@ function construirMundo(){
     const upx=p.alto ? p.alto*712*UPX.persona/ATLAS[p.n][3] : (p.upx||.1)*.5;
     lista.push(sprite(p.n,p.x,p.y,upx,{flip:p.flip,viento:0})); });
   W.mundo=lista;
+  lista.forEach(o=>paginaTex(o.pg)); W.andan.forEach(({p})=>paginaTex(ATLAS[p.n][4]||0));   // pide ya las páginas que la escena usa
 }
 // personas que entran caminando: anda:{ desde, cuadros, avance, fps, espera }
 // van de «desde» hasta su x con los cuadros de su hoja de caminata y ahí quedan en su postura (n).
@@ -486,7 +495,7 @@ async function init(contenedor, fnEstado, alCargar){
   prog.vcapa=vao(()=>{ const p=prog.capa; attr(p,'aC',buf.esq,2,2,0,0); attr(p,'aR',buf.inst,4,STRIDE,0,1); attr(p,'aU',buf.inst,4,STRIDE,4,1); attr(p,'aP',buf.inst,4,STRIDE,8,1); attr(p,'aF',buf.inst,4,STRIDE,12,1); });
   prog.vpart=vao(()=>{ const p=prog.part; attr(p,'aC',buf.esq,2,2,0,0); attr(p,'aP',buf.part,4,12,0,1); attr(p,'aQ',buf.part,4,12,4,1); attr(p,'aK',buf.part,4,12,8,1); });
   const rutas={ dia:'capas/cielo-dia.png', noche:'capas/cielo-noche.png', lejana:'capas/cordillera-lejana.png', media:'capas/cordillera-media.png',
-    cercana:'capas/cordillera-cercana.png', suelo:'capas/suelo.png', atlas:'atlas.png' };
+    cercana:'capas/cordillera-cercana.png', suelo:'capas/suelo.png', atlas:ATLAS_PAGINAS[0] };
   const claves=Object.keys(rutas); let listas=0;
   const imgs=await Promise.all(claves.map(k=>cargarImagen(RUTA+rutas[k]).then(im=>{ listas++; alCargar&&alCargar(listas/claves.length); return im; })));
   claves.forEach((k,i)=>tex[k]=textura(imgs[i]));
@@ -617,6 +626,10 @@ function dibujar(dt){
     set(pn,'uFogCol',L.fog); set(pn,'uGlowCol',L.glowCol); set(pn,'uGlow',L.glow); set(pn,'uSun',L.sun);
     gl.bindVertexArray(prog.vq.niebla); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); };
   const cord=(t,top,par,bruma)=>{ const w=560, h=w*t.h/t.w; return [200, top+h, w, h, 0,0,1,1, 0,par,bruma,0, 0,0,.5,1]; };
+  // sprites en orden de profundidad, en tandas seguidas de la misma página (una página aún sin cargar se salta)
+  const sprites=lista=>{ let i=0; while(i<lista.length){ const pg=lista[i].pg||0, datos=[];
+      while(i<lista.length&&(lista[i].pg||0)===pg){ datos.push(...lista[i].d); i++; }
+      const t=paginaTex(pg); if(t) capa(t,datos); } };
   capa(tex.lejana, cord(tex.lejana,135,.3,.75)); banda(262,13,.5,.35);
   capa(tex.media,  cord(tex.media,170,.45,.45)); banda(304,15,.45,.5);
   capa(tex.cercana,cord(tex.cercana,206,.6,.22)); banda(338,16,.85,.65);
@@ -634,17 +647,16 @@ function dibujar(dt){
   const todos=[...W.mundo, ...andantes(), ...(W.paseo?[]:pj.sps)].sort((a,b)=>a.y-b.y);
   if(pj.malla){ // la figura con esqueleto se dibuja aparte, en su lugar de profundidad
     const corte=todos.findIndex(o=>o.y>pj.malla.y), n=corte<0?todos.length:corte;
-    const antes=[], despues=[]; todos.forEach((o,i)=>(i<n?antes:despues).push(...o.d));
-    if(antes.length) capa(tex.atlas, antes);
+    sprites(todos.slice(0,n));
     dibujarMalla(pj.malla, comun, L);
-    if(despues.length) capa(tex.atlas, despues);
-  } else { const datos=[]; todos.forEach(o=>datos.push(...o.d)); capa(tex.atlas, datos); }
+    sprites(todos.slice(n));
+  } else sprites(todos);
   // niebla cercana
   { const pn=prog.niebla; gl.useProgram(pn); comun(pn);
     set(pn,'uY',0); set(pn,'uAncho',1); set(pn,'uDens',0); set(pn,'uPar',1); set(pn,'uThick',espesor); set(pn,'uOpen',W.cfg.abrir?W.open:0);
     set(pn,'uFogCol',L.fog); set(pn,'uGlowCol',L.glowCol); set(pn,'uGlow',L.glow); set(pn,'uSun',L.sun);
     gl.bindVertexArray(prog.vq.niebla); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
-  if(W.paseo){ const d=pj.sps[0].d.slice(); d[10]=.25+.55*W.flash; capa(tex.atlas,d); }
+  if(W.paseo){ const d=pj.sps[0].d.slice(); d[10]=.25+.55*W.flash; capa(paginaTex(pj.sps[0].pg),d); }
   // partículas
   const nP=particulas(dt,wind,pj.cabeza,pj.frio,L);
   if(nP){ const pp=prog.part; gl.useProgram(pp); comun(pp); gl.bindVertexArray(prog.vpart);

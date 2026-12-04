@@ -29,7 +29,7 @@ ANCHO = 4096         # ancho del atlas
 # piezas cuyo recorte arrastra un trozo de la vecina: se queda solo la figura mayor
 SOLO_MAYOR = {'pala'}
 REJILLA = {'patron-calla': (3, 2), 'patron-camina': (6, 2), 'patron-habla': (3, 2),
-           'ruben': (3, 2), 'wilson': (3, 2), 'yesenia': (3, 2),
+           'ruben': (3, 2), 'matilde': (3, 2), 'wilson': (3, 2), 'yesenia': (3, 2),
            'ruben-camina': (6, 1), 'wilson-camina': (6, 1), 'yesenia-camina': (6, 1)}
 
 # hoja: (nombres en orden de lectura, escala, umbral de alfa, celda de detección, unión)
@@ -58,6 +58,8 @@ HOJAS = {
                             'cuchara-amalgama', 'bolsitas', 'costales', 'pala'], .5, 40, 4, 1),
     'patron-calla': (['calla-brazos', 'calla-moto', 'calla-navaja', 'calla-bloquea', 'calla-costal', 'calla-espalda'], .6, 40, 4, 3),
     'patron-habla': (['habla-pie', 'habla-batea', 'habla-senala', 'habla-cigarrillo', 'habla-celular', 'habla-susurra'], .7, 40, 4, 3),
+    # Matilde, la hermana de Aurora
+    'matilde': (['matilde-flores', 'matilde-cartas', 'matilde-hoja', 'matilde-termo', 'matilde-rodillas', 'matilde-camina'], .7, 40, 4, 3),
     # los mineros (en el estilo del viajero)
     'ruben':   (['ruben-pala', 'ruben-batea', 'ruben-motobomba', 'ruben-fuego', 'ruben-cabeza', 'ruben-rodillas'], .7, 40, 4, 3),
     'wilson':  (['wilson-costal', 'wilson-cigarrillo', 'wilson-manos', 'wilson-paso', 'wilson-tendido', 'wilson-morral'], .7, 40, 4, 3),

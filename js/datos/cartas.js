@@ -993,7 +993,7 @@ const CARTAS = [
    que hereda la cadena. Matilde recuerda a los viajeros anteriores.
    Pasos: 0 llega · 1 las cartas · 2 el informe · 3 lo que falta · 4 decidir qué contarle · 5 la cruz */
 { id:'matilde-llega', hilo:'aurora', zonas:['frailejonal'], momentos:[1,2,3], requiere:{hilo:{aurora:0}, flag:'cuaderno', diaMin:2, sinSecreto:'matilde-conocida'}, peso:4, unaVez:true, tema:'historia',
-  escena:{ postura:'pie', niebla:.25 },
+  escena:{ postura:'pie', niebla:.25 , personas:[{n:'matilde-flores',x:300,y:384,flip:true}] },
   texto:'Junto a lo que queda de la carpa vieja hay una mujer de unos cincuenta años, con un ramo de flores de frailejón amarradas con cabuya. Te ve el cuaderno en la mano y se pone pálida. «Eso es de mi hermana.»',
   izq:{ t:'Entregarle el cuaderno', fx:{mente:6}, avanza:'aurora', confianza:{matilde:2}, secreto:'matilde-conocida',
         c:'Lo hojea despacio, reconociendo la letra. Te lo devuelve. «Quédeselo usted. Ella lo escribió para el que estuviera aquí arriba. Yo me llamo Matilde.»' },
@@ -1001,7 +1001,7 @@ const CARTAS = [
         c:'Matilde asiente, dura. «Tiene razón. Ella habría dicho lo mismo.» Deja las flores sobre la lona podrida y se queda mirándote un rato largo.' } },
 
 { id:'matilde-vuelve', hilo:'aurora', zonas:['frailejonal'], momentos:[1,2,3], requiere:{hilo:{aurora:0}, flag:'cuaderno', diaMin:2, secreto:'matilde-conocida'}, peso:4, unaVez:true, tema:'historia',
-  escena:{ postura:'pie', niebla:.25 },
+  escena:{ postura:'pie', niebla:.25 , personas:[{n:'matilde-termo',x:300,y:384,flip:true}] },
   texto:'Matilde está otra vez junto a la carpa, con las flores de cada año. Te mira de arriba abajo. «Otro más», dice, sin crueldad. «El último que tuvo ese cuaderno se llamaba viajero {anterior}. Se lo llevó {causaAnterior}.»',
   izq:{ t:'Preguntarle qué sabe de los anteriores', avanza:'aurora', confianza:{matilde:1},
         fx:{mente:4, agua:8, calor:6}, c:'«Que todos llegan por la misma trocha y que todos leen lo mismo.» Saca un termo de aguapanela caliente. «Tome. Usted no tiene que terminar igual.»' },
@@ -1009,7 +1009,7 @@ const CARTAS = [
         c:'«Eso dijeron todos», contesta. Luego, más bajo: «Ojalá».' } },
 
 { id:'matilde-cartas', hilo:'aurora', zonas:['frailejonal','refugio','turbera'], requiere:{hilo:{aurora:1}}, peso:4, unaVez:true, tema:'historia',
-  escena:{ postura:'sentado', fogata:true, fuego:.6 },
+  escena:{ postura:'sentado', fogata:true, fuego:.6 , personas:[{n:'matilde-cartas',x:318,y:398,flip:true}] },
   texto:'Matilde saca un fajo de cartas amarradas con una cinta. «Me escribía cada vez que bajaba al pueblo.» Te lee una en voz alta: «Hay un muchacho en el campamento que tiembla. Tiene diecinueve años y le tiemblan las manos como a un viejo».',
   izq:{ t:'Contarle que viste el campamento', requiere:{flag:'mineros-visto'}, fx:{mente:3}, avanza:'aurora', secreto:'matilde-cartas', confianza:{matilde:1},
         rumor:{ persona:'ruben', confianza:-1, en:2, texto:'En el campamento se rumora que una mujer de abajo pregunta por la doctora. Rubén no sale de la carpa.' },
@@ -1019,7 +1019,7 @@ const CARTAS = [
         c:'Lee tres cartas más. En todas aparece el agua, el frío y, al final, «no le cuentes a mamá». Cuando termina, guarda las cartas como si fueran a romperse.' } },
 
 { id:'matilde-informe', hilo:'aurora', zonas:['frailejonal','refugio','turbera'], requiere:{hilo:{aurora:2}, diaMin:3}, peso:4, unaVez:true, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'sentado' , personas:[{n:'matilde-hoja',x:306,y:390,flip:true}] },
   texto:'Matilde te muestra una fotocopia arrugada: el informe del guardaparques. «Accidente por exposición al frío. Sin presencia de terceros en la zona.» Lo subraya con la uña. «Sin presencia de terceros. Yo nunca le creí.»',
   izq:{ t:'Decirle que había un campamento a una hora', requiere:{secreto:'matilde-cartas'}, fx:{mente:-2}, avanza:'aurora', secreto:'informe-falso', confianza:{matilde:1},
         rumor:{ persona:'yesenia', confianza:-1, en:2, texto:'Yesenia te evita. Alguien le contó que la hermana de la doctora anda haciendo preguntas.' },
@@ -1062,7 +1062,7 @@ const CARTAS = [
         c:'Lo guardas en el bolsillo del pecho. Pesa más de lo que debería.' } },
 
 { id:'matilde-decidir', hilo:'aurora', zonas:['frailejonal','refugio','turbera'], requiere:{hilo:{aurora:3}, secretosMin:3}, peso:5, unaVez:true, tema:'historia',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'sentado' , personas:[{n:'matilde-cartas',x:318,y:398,flip:true}] },
   texto:'Matilde te espera junto a la carpa vieja. Ya no pregunta: solo te mira. Sabes demasiado para seguir callado y demasiado poco para que la verdad no le duela a alguien.',
   izq:{ t:'Contarle todo, a todos', fx:{mente:-6}, avanza:'aurora', flag:'matilde-sabe', confianza:{matilde:2},
         rumor:{ persona:'yesenia', confianza:-2, en:2, texto:'Dicen en el campamento que la hermana de la doctora sabe lo de las hojas. Yesenia ya no cocina para nadie.' },
@@ -1071,7 +1071,7 @@ const CARTAS = [
         c:'«Entonces fue el guardaparques», dice Matilde, y algo en su cara se endurece de una forma que no tiene vuelta. Te das cuenta de que le diste un culpable, no la verdad.' } },
 
 { id:'cruz-matilde', hilo:'aurora', zonas:['risco'], requiere:{hilo:{aurora:4}, flag:'matilde-sabe', paginasMin:4}, peso:7, unaVez:true, tema:'historia',
-  escena:{ postura:'agachado', niebla:.3 },
+  escena:{ postura:'agachado', niebla:.3 , personas:[{n:'matilde-rodillas',x:290,y:404,flip:true}] },
   texto:'Matilde sube contigo por las piedras paradas. En un pliegue entre rocas, protegido del viento, hay una cruz de palo y una lata oxidada. Adentro, una hoja doblada: «Al que llegue: el censo está a medias». Matilde se arrodilla. Tarda mucho en hablar.',
   izq:{ t:'Quedarte a terminar el censo', final:'quedarse', avanza:'aurora',
         c:'«Yo subo cada año», dice Matilde. «Ahora voy a tener a quién traerle flores vivo.»' },

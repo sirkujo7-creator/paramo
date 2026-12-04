@@ -63,7 +63,7 @@ const FOGATA = [262,394];                 // se mueve según el suelo (SUELOS)
 // lo que cada suelo pintado trae: dónde está su fogata y qué partes son agua (ahí no nace pajonal)
 const SUELOS = {
   suelo:            { fogata:[262,394], agua:[{x:272,y:433,rx:132,ry:44}] },
-  'suelo-laguna':   { fogata:[262,394], agua:[{x:206,y:392,rx:186,ry:66}] },
+  'suelo-laguna':   { fogata:[262,394], agua:[{x:200,y:338,rx:240,ry:22}] },
   'suelo-refugio':  { fogata:[221,421], agua:[] },
   // ilustraciones: su fuego pintado ilumina a las figuras que se ponen encima
   'campamento-noche': { fogata:[214,272], agua:[] },
@@ -274,7 +274,8 @@ const ORDEN_DESNUDOS=[9,11,8,10,1,3,4,15,0,6,12];
 // alto en el atlas de la figura de pie de cada hoja, dividido por la estatura relativa de la persona
 // (viajero = 1): así una persona de pie mide lo que debe junto al viajero (pie: 712 px). Prefijo más largo gana.
 const ALTO_DE_PIE = { 'calla-':314/1.04, 'calla-camina':362/1.04, 'habla-':353/1.02, 'habla-camina':344/1.02,
-  'ruben-':365/.98, 'ruben-camina':386/.98, 'wilson-':363/1.02, 'wilson-camina':401/1.02, 'yesenia-':346/.94, 'yesenia-camina':396/.94 };
+  'ruben-':365/.98, 'ruben-camina':386/.98, 'wilson-':363/1.02, 'wilson-camina':401/1.02, 'yesenia-':346/.94, 'yesenia-camina':396/.94,
+  'matilde-':354/.95 };
 function upxPersona(n){
   let ref=0, largo=-1;
   for(const k in ALTO_DE_PIE) if(n.startsWith(k)&&k.length>largo){ largo=k.length; ref=ALTO_DE_PIE[k]; }

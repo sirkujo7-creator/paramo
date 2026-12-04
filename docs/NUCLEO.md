@@ -143,3 +143,6 @@ Implementa lo decidido en `docs/HISTORIA.md` y `docs/RELACIONES.md`. Todo es dec
 - **Epílogo por hilo:** `EPILOGO_HILOS` en `js/datos/finales.js` cuenta qué fue de cada persona según lo que pasó.
 
 Primer hilo completo: **los mineros** (19 cartas, 10 pasos), ver `docs/RELACIONES.md`.
+
+Segundo hilo: **Aurora y Matilde** (6 pasos y 4 cartas sueltas). Matilde llega al frailejonal, lee las cartas de Aurora y muestra el informe del guardaparques; las piezas de la verdad son secretos de la cadena (`requiere:{secretosMin:n}` cuenta cuántas sabe, lista en `VERDAD` de `js/juego.js`). Don Abelardo cuenta que llegó tarde, Wilson cuenta que la vio subir, y aparecen recuerdos en los lugares donde estuvo Aurora (la carpa de la laguna, las piedras paradas del risco). Al final se decide qué contarle a Matilde: todo, o solo un culpable. Con la verdad entera, ella sube contigo a la cruz. Matilde recuerda a los viajeros anteriores (`matilde-vuelve`).
+

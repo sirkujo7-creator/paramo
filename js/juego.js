@@ -10,7 +10,9 @@ const clamp = v => Math.max(0, Math.min(100, v));
 const azar = a => a[Math.floor(Math.random()*a.length)];
 const hoyISO = () => new Date().toISOString().slice(0,10);
 const CLAVE_PARTIDA='paramo.partida', CLAVE_CADENA='paramo.cadena';
-const RECUERDAN=['matilde','perro'];          // las únicas que recuerdan a los viajeros anteriores
+const RECUERDAN=['matilde','perro'];
+// las piezas de la verdad sobre Aurora (docs/RELACIONES.md); secretosMin cuenta cuántas sabe la cadena
+const VERDAD=['ruben-puerta','yesenia-paginas','abelardo-tarde','wilson-la-vio','informe-falso','matilde-cartas'];          // las únicas que recuerdan a los viajeros anteriores
 let S = null, C = null;   // S: la partida; C: la cadena de viajeros (lo que se hereda)
 
 /* ---------------- guardado (si falla, el juego sigue) ---------------- */
@@ -82,6 +84,7 @@ function cumple(req){
       case 'confianzaMax': for(const p in v) if((S.confianza[p]||0)>v[p]) return false; break;
       case 'secreto':   if(!lista.every(x=>C.secretos[x])) return false; break;
       case 'sinSecreto':if(lista.some(x=>C.secretos[x])) return false; break;
+      case 'secretosMin':if(VERDAD.filter(x=>C.secretos[x]).length<v) return false; break;
       case 'noche':     if(!lista.includes(S.noche||0)) return false; break;
       case 'fabricable': { const r=RECETAS.find(x=>x.id===v); if(!r || !conocida(r) || !piezasDe(r)) return false; break; }
       case 'restos':    if(!C.restos || C.restos.encontrados || C.restos.zona!==S.zona) return false; break;

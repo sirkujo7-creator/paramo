@@ -73,5 +73,9 @@ const EPILOGO_HILOS = [
   { si:['callar'], vivo:true, texto:'No dijiste nada. El campamento siguió ahí otros dos inviernos, hasta que el oro se acabó.' },
   { si:['ruben-perdon'], texto:'Rubén volvió a subir con Abelardo, como su papá. Arreando, no cavando.' },
   { si:['ruben-culpa'], texto:'Rubén sigue en la laguna. Dicen que habla solo de noche.' },
+  { si:['matilde-sabe'], texto:'Matilde bajó con la verdad entera. No denunció a nadie con nombre propio: escribió una carta al periódico del pueblo que empezaba «Nadie mató a mi hermana».' },
+  { si:['matilde-media'], texto:'Matilde denunció al guardaparques. A él lo trasladaron. Del campamento nadie habló, y la laguna siguió café.' },
+  { si:['cruz-vista'], texto:'Ahora la cruz tiene dos nombres de visitantes en la lata: el de Matilde y el tuyo.' },
+  { secreto:'abelardo-tarde', texto:'Don Abelardo sigue pasando cada quince días. Nunca más se queda en una finca si sabe que hay alguien arriba.' },
   { secreto:'yesenia-paginas', texto:'Las hojas que guardaba Yesenia, con las cifras de mercurio de Aurora, quedaron en el cuaderno para el que venga.' }
 ];

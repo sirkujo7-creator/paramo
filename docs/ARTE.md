@@ -198,3 +198,94 @@ Sin rojo en la ropa de nadie: el rojo es solo de la bufanda del viajero. Rostros
 | --- | --- |
 | `sprites/materiales.png` | Mismo estilo de la imagen de referencia y misma perspectiva que el fondo de la fogata (vistos desde arriba en ángulo de unos 45 grados), con la misma luz difusa de día nublado, sin brillos ni sombra propia (regla 10). Hoja de sprites sobre fondo transparente limpio, sin resplandor, con los elementos separados sin tocarse: un palo recto y seco de arbusto de páramo; una tira de tela gris oscura arrancada de una camiseta; un puñado de carbón de fogata; un montoncito de arena gris de laguna; una botella plástica transparente vacía y aplastada, sin etiqueta ni letras; un rollo de alambre oxidado; un rollo de cuerda de fibra. Misma escala relativa entre todos. Sin rojo, sin texto. |
 | `sprites/fabricados.png` | Mismo estilo, misma perspectiva y misma luz. Hoja de sprites sobre fondo transparente limpio: una cama de pajonal seco en capas gruesas sobre el suelo; un muro bajo y curvo de piedras apiladas; una botella plástica cortada, boca abajo, con capas de tela, carbón y arena adentro; un lazo de alambre con nudo corredizo atado a una estaca clavada; dos palos atados con tiras de tela gris, como para entablillar. Sin texto. |
+
+## Cuarta tanda: todo en detalle (4 de diciembre de 2026)
+
+**Principio del dueño: no escatimar en arte, más es mejor, todo en detalle.** Cada persona tiene varias posturas, un retrato con expresiones y su forma de caminar; cada momento grande tiene su ilustración; cada zona tiene sus propios planos y objetos. Reglas para toda esta tanda: las 10 del bloque de reglas (sobre todo la 10, luz igual al fondo), fondo transparente limpio sin resplandor, y **todos los cuadros de una animación en una sola imagen, con los pies sobre la misma línea**.
+
+Orden sugerido: I → J → K → L → M → N. Cada bloque se prueba en el juego antes de pedir el siguiente.
+
+### I. El hilo de los mineros, completo
+
+| Archivo | Prompt |
+| --- | --- |
+| `sprites/ruben.png` | Mismo estilo de la imagen de referencia. Hoja de personaje sobre fondo transparente: don Rubén, minero de unos 55 años, curtido, bigote canoso, chaqueta café gastada, botas de caucho embarradas, sin rojo en la ropa. 6 posturas separadas, misma escala: de pie apoyado en una pala; agachado lavando tierra en una batea de madera; de pie apagando una motobomba con un golpe de la mano; sentado junto al fuego con una botella de aguardiente; sentado con la cabeza entre las manos; arrodillado en el barro con los brazos vacíos. Rostro simple, humano, digno, sin caricatura. |
+| `sprites/wilson.png` | Mismo estilo. Hoja de personaje: Wilson, muchacho de 19 años, flaco, buzo azul desteñido, botas de caucho, sin rojo. 6 posturas separadas, misma escala: cargando un costal al hombro; intentando encender un cigarrillo con las manos temblorosas; mirándose las manos abiertas; caminando; tendido cubierto de lodo, tosiendo; de pie con un morral, listo para irse. |
+| `sprites/yesenia.png` | Mismo estilo. Hoja de personaje: Yesenia, mujer de unos 40 años, delantal sobre saco de lana gris, pañoleta azul en el pelo, botas, sin rojo. 6 posturas separadas, misma escala: revolviendo una olla grande; sirviendo un plato hondo; guardando un paquete envuelto en plástico bajo el delantal; rezando un rosario sentada; gritando con las manos alrededor de la boca; de pie en la entrada de una carpa, mirando a lo lejos. |
+| `sprites/mineros-caminan.png` | Mismo estilo. Tres filas de animación de caminata de perfil hacia la derecha, 6 cuadros cada una, misma escala y pies sobre la misma línea: Rubén, Wilson y Yesenia, con la misma ropa de sus hojas. |
+| `sprites/hombres-patron.png` | Mismo estilo. Dos hombres de unos 30 años, chaquetas oscuras, gorras, botas, sin armas visibles, sin insignias ni letras, en 4 posturas separadas: de pie vigilando con los brazos cruzados; caminando de perfil; uno agachado revisando una batea; uno señalando con la barbilla. Que inquieten por la postura, no por exageración. |
+| `sprites/motos-patron.png` | Mismo estilo y misma luz. Dos motos de trabajo embarradas, de perfil, sin placas ni letras, separadas sobre fondo transparente. |
+| `sprites/campamento-objetos.png` | Mismo estilo, perspectiva frontal ligeramente desde arriba, misma luz. Hoja de sprites separados: una motobomba con su manguera; un tramo de canaleta de madera; una batea de madera con lodo; una carpa de plástico azul abierta; una olla grande humeando sobre tres piedras; una radio vieja; una botella de aguardiente; una cuchara con una bola gris de amalgama; tres bolsitas pequeñas de tela; costales apilados; una pala clavada en el barro. Sin texto ni marcas. |
+| `capas/campamento-noche.png` | Mismo estilo. El campamento minero de noche, visto en plano medio: carpas azules iluminadas desde adentro, una fogata encendida en el centro, la laguna negra detrás, sin personas. Excepción a la regla 4: noche y luz de fuego permitidas. Formato vertical 4:5. |
+
+### J. Retratos para las cartas
+
+Cuando una persona habla, la carta muestra su retrato. Cada hoja: busto de frente o de tres cuartos, **tres expresiones** de la misma persona (neutral, dolor o miedo, ternura o alivio), fondo transparente, misma escala.
+
+| Archivo | Persona |
+| --- | --- |
+| `sprites/retrato-ruben.png` | Don Rubén |
+| `sprites/retrato-wilson.png` | Wilson |
+| `sprites/retrato-yesenia.png` | Yesenia |
+| `sprites/retrato-abelardo.png` | Don Abelardo, con sombrero y ruana |
+| `sprites/retrato-matilde.png` | Matilde, la hermana de Aurora |
+| `sprites/retrato-hernan.png` | Hernán, el guardaparques |
+| `sprites/retrato-leonel.png` | Leonel, el cazador |
+| `sprites/retrato-lucia.png` | Lucía, la otra viajera |
+| `sprites/retrato-daniela.png` | Daniela Guzmán |
+| `sprites/retrato-guzman.png` | Efraín y Rosalba Guzmán (dos personas, tres expresiones cada una) |
+
+Prompt base (cambiar la persona): `Mismo estilo de la imagen de referencia. Hoja de retratos sobre fondo transparente limpio: el busto de [PERSONA, con su ropa de su hoja de personaje], visto de tres cuartos, en tres expresiones separadas y a la misma escala: tranquila, con dolor o miedo, con ternura o alivio. Rostro simple, humano y digno, sin caricatura, sin rojo en la ropa. Sin texto.`
+
+### K. Los momentos grandes, ilustrados
+
+Una ilustración completa, en formato vertical 4:5, que llena la escena cuando ocurre el momento. Pueden incluir personas, con la ropa de sus hojas. Excepción a la regla 4 cuando el momento es de noche o con fuego.
+
+| Archivo | Momento |
+| --- | --- |
+| `capas/momento-patron.png` | Dos motos llegan por la trocha embarrada al campamento; Rubén de pie, tieso; la motobomba apagada; niebla baja. |
+| `capas/momento-sabado.png` | Noche de sábado en el campamento: fogata, radio, Rubén con la botella, Wilson callado, Yesenia de espaldas junto a la olla. |
+| `capas/momento-canaleta.png` | La canaleta de madera derrumbada bajo un alud de lodo y lluvia; una bota asomando del barro; Rubén y Yesenia cavando con las manos. |
+| `capas/momento-tormenta.png` | Tormenta eléctrica sobre el páramo abierto: un rayo sobre el risco, el pajonal aplastado por el viento, una figura pequeña agachada. |
+| `capas/momento-helada.png` | La helada negra antes del alba: todo blanco de escarcha, una fogata casi apagada, una figura encogida. |
+| `capas/momento-incendio.png` | El frailejonal ardiendo al borde de un cultivo de papa, humo negro, frailejones como antorchas. |
+| `capas/momento-rescate.png` | Un helicóptero de rescate entre la niebla sobre el risco, sin letras ni insignias; una columna de humo blanco abajo. |
+| `capas/momento-cruz.png` | La cruz de palo de Aurora en un pliegue entre rocas; Matilde arrodillada, don Abelardo de pie con el sombrero en la mano, el perro echado. |
+| `capas/momento-descenso.png` | Bajando por el lomo del risco entre piedras paradas; muy abajo, la carretera y el valle. |
+| `capas/momento-ceniza.png` | Lluvia de ceniza gris sobre el páramo; el volcán humeando al fondo, lejos; el agua de la laguna gris. |
+
+### L. Animaciones por cuadros
+
+Cada hoja: 6 cuadros en una fila, mismo tamaño, pies sobre la misma línea, misma ropa que la hoja base.
+
+| Archivo | Animación |
+| --- | --- |
+| `sprites/personaje-cojea.png` | El viajero caminando de perfil cojeando de una pierna |
+| `sprites/personaje-tirita-camina.png` | El viajero caminando de perfil encorvado, abrazándose, tiritando |
+| `sprites/personaje-corre.png` | El viajero corriendo de perfil |
+| `sprites/perro-camina.png` | El perro criollo caminando de perfil (y una segunda fila trotando) |
+| `sprites/mula-camina.png` | Una mula de carga caminando de perfil con su enjalma |
+| `sprites/abelardo-camina.png` | Don Abelardo caminando de perfil llevando una mula del cabestro |
+| `sprites/oso-camina.png` | El oso andino caminando de perfil |
+| `sprites/condor-vuela.png` | El cóndor planeando y aleteando, 6 cuadros |
+
+### M. Las zonas, en detalle
+
+Además del suelo de cada zona (segunda tanda), cada zona lleva un **primer plano** (marco de pajonal, rocas o agua que tapa los bordes de abajo y da profundidad) y una **variante de escarcha** para las madrugadas heladas.
+
+| Archivo | Prompt |
+| --- | --- |
+| `capas/primer-plano-turbera.png` | Mismo estilo. Solo el primer plano de una turbera: musgo, charcos y macollas de pajonal en los bordes de abajo y los lados, el centro y todo lo de arriba transparente. Formato vertical 4:5. |
+| `capas/primer-plano-laguna.png` | Igual, con juncos, piedras mojadas y el borde del agua. |
+| `capas/primer-plano-frailejonal.png` | Igual, con hojas de frailejón cercanas y hojarasca. |
+| `capas/primer-plano-risco.png` | Igual, con bordes de roca gris carbón y líquenes. |
+| `capas/suelo-turbera-escarcha.png` | El mismo suelo de `capas/suelo.png`, pero cubierto de escarcha blanca al amanecer. Mismo encuadre exacto. |
+
+### N. Interfaz pintada
+
+| Archivo | Prompt |
+| --- | --- |
+| `capas/carta-papel.png` | Una hoja de papel de cuaderno de campo, gruesa, con bordes gastados y manchas leves de agua y barro, vista de frente, sin texto, formato horizontal 3:2. Para el fondo de las cartas. |
+| `sprites/iconos-barras.png` | Cuatro íconos pintados, mismo estilo, separados sobre fondo transparente: un cuerpo humano sencillo; una gota de agua con una papa al lado; una llama; un ojo abierto. Planos, legibles a tamaño pequeño, sin texto. |
+| `capas/titulo.png` | Pantalla de título: el páramo al amanecer en plano general, enorme, con una figura pequeña y una moto varada; espacio libre arriba para el título. Formato vertical 4:5, sin texto. |
+| `capas/cuaderno-mapa.png` | Una doble página del cuaderno de Aurora con un mapa dibujado a lápiz del páramo: la laguna, el risco, la turbera, el frailejonal y el alero; anotaciones ilegibles como garabatos, sin letras legibles. |

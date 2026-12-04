@@ -2,6 +2,7 @@
 
 - **Idioma:** todo en español (código comentado, textos del juego, documentos). El dueño del proyecto es docente en Ibagué, Colombia.
 - **Antes de trabajar,** leer `docs/DISENO.md` (qué es el juego), `docs/HISTORIA.md` (historia, personajes, finales y tono: fuente de verdad para escribir cartas), `docs/RELACIONES.md` (la red de personas, sus secretos y la verdad sobre Aurora), `docs/SUCESOS.md` (la vida cotidiana, social, cultural y geográfica que interrumpe), `docs/NUCLEO.md` (plan de la versión 1), `docs/MINIJUEGOS.md` (minijuegos y planos de cámara) y `docs/ARTE.md` (reglas de arte y prompts).
+- **No escatimar en arte (decisión del dueño, 4 de diciembre de 2026):** más arte es mejor, todo en detalle. Cada personaje, zona, momento grande y objeto merece arte propio; nada se queda en formas simples si puede pedirse una imagen.
 - **Lo visual es central.** El juego vive de su impacto visual. El arte generado por código se descartó como estilo final; el arte viene de ChatGPT según `docs/ARTE.md`, y el motor lo anima por capas.
 - **Veracidad:** los datos de supervivencia, salud y botánica deben verificarse con fuentes antes de escribirlos en una carta, y cada carta de aprendizaje cita su fuente.
 - **Sin dependencias externas** salvo justificación fuerte: el motor es WebGL2 propio. Debe funcionar desde GitHub Pages o un servidor local (`python3 -m http.server`); abrir `index.html` directo desde el disco no carga las texturas.

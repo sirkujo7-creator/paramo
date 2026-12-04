@@ -75,3 +75,12 @@ Cada dato de supervivencia, salud, botánica o mecánica que aparece en una cart
 | Entablillar desde la articulación de arriba hasta la de abajo; atar firme sin apretar; entumecimiento, hormigueo, piel pálida o fría y más hinchazón debajo indican que está muy apretado | MedlinePlus, *Splints*; Alberta Health, *Arm splint and sling*; Cruz Roja Canadiense, resumen de entablillado |
 | El viento se lleva la capa de aire tibio junto a la piel y acelera la pérdida de calor; resguardarse del viento protege | Servicio Meteorológico de EE. UU. (NWS) y NOAA, *Wind Chill* |
 | Lazo simple: nudo corredizo sobre un sendero o la entrada de una madriguera, atado a una estaca firme; muchos animales escapan sin un mecanismo que lo tense | Fuentes secundarias (Bass Pro, *Simple Snares for Survival*); el manual del Ejército de EE. UU. FM 3-05.70 trata trampas y lazos. Pendiente: verificar contra el manual |
+
+## Hilo de los mineros y la noche
+
+| Dato | Fuente |
+| --- | --- |
+| El vapor de mercurio daña el sistema nervioso: temblores, insomnio, pérdida de memoria, dolor de cabeza, problemas motores; en mineros de oro artesanales, temblor y ataxia son síntomas típicos de intoxicación crónica | OMS, *El mercurio y la salud*; Gibb y O'Leary / revisión sistemática *Mercury Exposure and Its Health Effects in Workers in the ASGM Sector* (IJERPH, 2022) |
+| En los páramos delimitados de Colombia está prohibida la exploración y explotación de recursos no renovables (minería) | Ley 1753 de 2015, art. 173, según concepto del Ministerio de Ambiente sobre proyectos mineros en páramos |
+| La Ley 1930 de 2018 declara los páramos ecosistemas estratégicos y ordena un programa de sustitución de la minería que quede dentro del páramo delimitado | Ley 1930 de 2018; Ministerio de Ambiente (concepto); Resolución 1468 de 2021 |
+| En noches despejadas y quietas, la temperatura más baja llega cerca del amanecer, porque el suelo sigue perdiendo calor toda la noche | Servicio Meteorológico de EE. UU. (NWS); Universidad de Wisconsin (SSEC) |

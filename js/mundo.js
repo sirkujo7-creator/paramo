@@ -70,7 +70,8 @@ function paso(S, zona){
 }
 
 /* La noche: el golpe más fuerte del día. */
-function noche(S, zona){
+// f: parte de la noche que pasa (la noche tiene tres partes: anochecer, medianoche, antes del alba)
+function noche(S, zona, f=1, ultima=true){
   const w=S.mundo, fx={cuerpo:0,agua:-6,calor:0,mente:0};
   const fuegoAqui = w.fuego>0 && w.fuegoZona===zona;
   let perdida = 22 + (w.clima==='despejado'?6:0) + (S.flags.mojado?12:0);
@@ -79,7 +80,7 @@ function noche(S, zona){
   // cama aislante: menos frío desde el suelo (se aplasta y dura unas noches)
   const cama = S.flags.aislado || (S.objetos.includes('cama') && (S.usos.cama||0)>0);
   if(cama) perdida -= 6;
-  if(S.objetos.includes('cama') && !S.flags.aislado){ S.usos.cama=(S.usos.cama||1)-1; if(S.usos.cama<=0) S.objetos=S.objetos.filter(o=>o!=='cama'); }
+  if(ultima && S.objetos.includes('cama') && !S.flags.aislado){ S.usos.cama=(S.usos.cama||1)-1; if(S.usos.cama<=0) S.objetos=S.objetos.filter(o=>o!=='cama'); }
   // corta-viento hecho en esta zona
   const cv=(w.cortaviento||{})[zona]||0; perdida -= 7*cv;
   if(S.flags.perro) perdida -= 5;
@@ -89,8 +90,12 @@ function noche(S, zona){
   fx.cuerpo = (cama || ZONAS[zona].refugio>=.5) ? 6 : -4;
   if(fuegoAqui) fx.cuerpo += 3;
   fx.mente = fuegoAqui ? 4 : -6;
+  // la hora más fría llega cerca del alba (NWS): la última parte pesa más
+  const peso = f>=1 ? 1 : (ultima ? .42 : .29);
+  for(const k in fx) fx[k]=Math.round(fx[k]*peso);
   // el fuego no dura la noche sin leña
-  w.fuego = Math.max(0, w.fuego - (w.leña>=2 ? .3 : .8)); w.leña = Math.max(0, w.leña-2);
+  const gasto = f>=1 ? 2 : (ultima ? 1 : (S.noche===1 ? 1 : 0));
+  w.fuego = Math.max(0, w.fuego - (w.leña>=1 ? .12 : .3)*(f>=1?2.5:1)); w.leña = Math.max(0, w.leña-gasto);
   if(w.fuego<=0) w.fuegoZona=null;
   w.humo = 0;
   return fx;

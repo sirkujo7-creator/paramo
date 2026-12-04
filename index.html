@@ -189,7 +189,7 @@ function pintarBarras(prev){
 function pintarDia(){
   const m=S().cerrado?4:Math.min(S().m,4);
   $('dia').innerHTML=`<span style="margin-right:6px">Viajero ${S().viajero} · Día ${S().dia}</span>`+MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"></i>`).join('')+
-    `<span style="margin-left:6px">${MOMENTOS[m]}</span>`;
+    `<span style="margin-left:6px">${S().cerrado?'Noche':Juego.momentoNombre()}</span>`;
 }
 function pintarMochila(){
   const o=S().objetos.map(x=>OBJETOS[x]||x);
@@ -243,7 +243,7 @@ function pintarCarta(transicion){
   if(!c) return finPartida();
   carta.style.display='flex'; cons.classList.remove('ver'); $('mesa').classList.remove('abierta');
   carta.classList.remove('suelta'); carta.style.transform=''; carta.style.opacity=1;
-  $('quien').textContent=`Día ${S().dia} · ${MOMENTOS[Math.min(S().m,4)]}`; $('texto').textContent=Juego.rellenar(c.texto);
+  $('quien').textContent=`Día ${S().dia} · ${Juego.momentoNombre()}`; $('texto').textContent=Juego.rellenar(c.texto);
   const ti=Juego.etiqueta(c,'izq'), td=Juego.etiqueta(c,'der');
   $('optIzq').textContent=ti; $('optDer').textContent=td;
   $('bIzq').textContent='← '+ti; $('bDer').textContent=td+' →';
@@ -272,10 +272,11 @@ function mostrarConsecuencia(r){
   panel(`<p>${r.c||''}</p><div class="efectos">${chips(r.fx)}</div>
     ${paso?`<p class="paso">${r.noche?'La noche':'Pasa el tiempo'}: ${paso}</p>`:''}
     ${r.notas&&r.notas.length?`<p class="notas">${r.notas.join(' ')}</p>`:''}
+    ${r.secretos&&r.secretos.length?`<p class="notas">Esto queda escrito en el cuaderno para los que vengan.</p>`:''}
     ${r.salva?`<div class="salva"><strong>Lo que salva</strong>${r.salva}<small>Fuente: ${r.fuente}</small></div>`:''}
-    <button class="btn" id="seguir">${r.fin?'…':r.finDia?'Cerrar el día':'Seguir'}</button>`);
+    <button class="btn" id="seguir">${r.fin?'…':r.finDia?'Cerrar el día':r.sigue?'Continuar':'Seguir'}</button>`);
   if(motorOk){ Motor.reaccion(); Motor.refrescar(); }
-  $('seguir').onclick=()=> r.fin ? finPartida() : r.finDia ? (pintarEscena(true), cerrado()) : pintarCarta(true);
+  $('seguir').onclick=()=> r.fin ? finPartida() : r.finDia ? (pintarEscena(true), cerrado()) : pintarCarta(!r.sigue);
   $('seguir').focus({preventScroll:true});
 }
 
@@ -377,6 +378,9 @@ function finPartida(){
     const F=FINALES[f.tipo];
     html=`<div class="fin"><h2>${F.titulo}</h2><p>${F.texto}</p>`;
   }
+  const vivo=f.tipo!=='muerte', fl=S().flags;
+  const hilos=EPILOGO_HILOS.filter(e=>(!e.si||e.si.every(x=>fl[x])) && (!e.no||!e.no.some(x=>fl[x])) && (!e.vivo||vivo) && (!e.secreto||C.secretos&&C.secretos[e.secreto])).map(e=>`<p class="epilogo">${e.texto}</p>`).join('');
+  html+=hilos;
   html+=`<p class="epilogo">${ep}</p><div class="salva"><strong>El agua de los páramos</strong>${EPILOGO.dato}<small>Fuente: ${EPILOGO.fuente}</small></div>
     <p class="cadena">La cadena sabe ${Object.keys(C.sabe).length} cosas. Páginas de Aurora leídas: ${C.paginas.length}.</p>
     <button class="btn" id="otra">Siguiente viajero</button></div>`;

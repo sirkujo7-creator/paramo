@@ -62,3 +62,16 @@ const EPILOGO = {
   media:'Años después, el río baja al valle más delgado en verano. En la turbera quedan cicatrices que todavía no se cierran.',
   alta:'Años después, el cauce que baja del páramo llega turbio en invierno y casi seco en verano. Donde estaban los frailejones crece pasto de potrero.'
 };
+
+// epílogo por hilo: qué fue de cada persona. Se muestran las líneas cuyas condiciones se cumplen.
+// si: flags que deben estar · no: flags que no deben estar · vivo: solo si el viajero salió con vida
+const EPILOGO_HILOS = [
+  { si:['wilson-muerto'], texto:'Wilson quedó bajo la canaleta. Su mamá recibió el celular que nunca alcanzó a usar.' },
+  { si:['wilson-viene'], vivo:true, texto:'Wilson bajó contigo por el camino de las mulas. En el pueblo, un médico le dijo la palabra mercurio. El temblor no se le quitó del todo.' },
+  { si:['wilson-salvado'], no:['wilson-viene'], texto:'Wilson siguió en la mina. Cada año le tiemblan más las manos.' },
+  { si:['denunciar'], vivo:true, texto:'Contaste lo de la mina. Meses después, una brigada desmontó el campamento. La laguna tardó años en dejar de ser café. Rubén no volvió a conseguir trabajo en la vereda.' },
+  { si:['callar'], vivo:true, texto:'No dijiste nada. El campamento siguió ahí otros dos inviernos, hasta que el oro se acabó.' },
+  { si:['ruben-perdon'], texto:'Rubén volvió a subir con Abelardo, como su papá. Arreando, no cavando.' },
+  { si:['ruben-culpa'], texto:'Rubén sigue en la laguna. Dicen que habla solo de noche.' },
+  { secreto:'yesenia-paginas', texto:'Las hojas que guardaba Yesenia, con las cifras de mercurio de Aurora, quedaron en el cuaderno para el que venga.' }
+];

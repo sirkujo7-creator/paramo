@@ -128,3 +128,18 @@ Las escenas usan un acercamiento de la cámara del motor sobre la fogata o la mo
 ## Arte pendiente para la versión 1
 
 Ver los prompts nuevos en `docs/ARTE.md` (sección "Zonas y caminata"). Hasta que lleguen, el juego debe funcionar con el arte actual.
+
+## Motor de la historia (4 de diciembre de 2026)
+
+Implementa lo decidido en `docs/HISTORIA.md` y `docs/RELACIONES.md`. Todo es declarativo en las cartas:
+
+- **Hilos con pasos:** `hilo:'mineros'` marca una carta como paso de un hilo (pesa más para que el hilo avance); `requiere:{hilo:{mineros:3}}` pide estar en ese paso exacto y `hiloMin` desde ese paso; la opción `avanza:'mineros'` lo hace avanzar.
+- **Secuencias:** la opción `sigue:'id'` encadena otra carta en el mismo momento, sin que pase el tiempo. Las cartas de una secuencia llevan `forzada:true`.
+- **Confianza** por persona (−3 a +3), oculta: `confianza:{ruben:1}` en la opción; `confianzaMin`/`confianzaMax` en `requiere`. Matilde y el perro la heredan entre viajeros; los demás no.
+- **Secretos:** `secreto:'id'` los guarda en la cadena (los hereda el siguiente viajero); `requiere:{secreto:'id'}` o `sinSecreto`.
+- **Rumores:** `rumor:{persona, confianza, en (días), texto}` cambia la confianza de alguien días después; el texto se lee al amanecer.
+- **Deudas:** `deuda:{cobra:'id', en (días)}` fuerza una carta de cobro días después.
+- **La noche en tres partes:** anochecer, medianoche y antes del alba. Las cartas nocturnas llevan `momentos:[4]` y pueden pedir una parte con `noche:[0,1,2]`; sin `momentos`, una carta es solo de día. El frío de la noche se reparte y pesa más antes del alba.
+- **Epílogo por hilo:** `EPILOGO_HILOS` en `js/datos/finales.js` cuenta qué fue de cada persona según lo que pasó.
+
+Primer hilo completo: **los mineros** (19 cartas, 10 pasos), ver `docs/RELACIONES.md`.

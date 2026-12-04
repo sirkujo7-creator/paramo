@@ -10,13 +10,14 @@ const clamp = v => Math.max(0, Math.min(100, v));
 const azar = a => a[Math.floor(Math.random()*a.length)];
 const hoyISO = () => new Date().toISOString().slice(0,10);
 const CLAVE_PARTIDA='paramo.partida', CLAVE_CADENA='paramo.cadena';
+const RECUERDAN=['matilde','perro'];          // las únicas que recuerdan a los viajeros anteriores
 let S = null, C = null;   // S: la partida; C: la cadena de viajeros (lo que se hereda)
 
 /* ---------------- guardado (si falla, el juego sigue) ---------------- */
 function leer(k){ try{ const t=localStorage.getItem(k); return t?JSON.parse(t):null; }catch(e){ return null; } }
 function escribir(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 function guardar(){ escribir(CLAVE_PARTIDA,S); escribir(CLAVE_CADENA,C); }
-function cadenaNueva(){ return { n:0, sabe:{}, paginas:[], huella:0, restos:null, historia:[] }; }
+function cadenaNueva(){ return { n:0, sabe:{}, paginas:[], huella:0, restos:null, historia:[], secretos:{}, confianza:{} }; }
 
 /* ---------------- partida nueva: un viajero más en la cadena ---------------- */
 function mochila(){
@@ -27,11 +28,13 @@ function mochila(){
 }
 function nuevo(){
   C = leer(CLAVE_CADENA) || cadenaNueva();
+  C.secretos=C.secretos||{}; C.confianza=C.confianza||{};
   C.n++;
   S = { viajero:C.n, cuerpo:65, agua:42, calor:56, mente:62, dia:1, m:0, zona:'turbera',
         flags:{}, huella:C.huella, usadas:{}, hoy:[], carta:null, forzadas:[], estados:{},
-        objetos:mochila(), materiales:{}, usos:{}, fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(), registro:[] };
-  S.forzadas.push('turbera-agua-turbia');           // la primera mañana siempre empieza con la sed
+        objetos:mochila(), materiales:{}, usos:{}, hilos:{}, confianza:{}, rumores:[], deudas:[], noche:0, fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(), registro:[] };
+  S.forzadas.push('turbera-agua-turbia');
+  for(const p of RECUERDAN) if(C.confianza[p]) S.confianza[p]=C.confianza[p];           // la primera mañana siempre empieza con la sed
   if(C.restos) S.flags['restos-'+C.restos.zona]=true;
   guardar();
   return S;
@@ -40,6 +43,8 @@ function cargar(){
   C = leer(CLAVE_CADENA) || cadenaNueva();
   S = leer(CLAVE_PARTIDA);
   if(!S || S.fin) return nuevo();
+  Object.assign(S, Object.assign({ hilos:{}, confianza:{}, rumores:[], deudas:[], noche:0, materiales:{}, usos:{} }, S));
+  C.secretos=C.secretos||{}; C.confianza=C.confianza||{};
   return S;
 }
 // el día terminó y aún es el mismo día del calendario: el páramo espera hasta mañana
@@ -71,6 +76,13 @@ function cumple(req){
       case 'fuego':     if((S.mundo.fuego>0 && S.mundo.fuegoZona===S.zona)!==v) return false; break;
       case 'leñaMin':   if(S.mundo.leña<v) return false; break;
       case 'fosforosMin': if(S.fosforos<v) return false; break;
+      case 'hilo':      for(const h in v) if((S.hilos[h]||0)!==v[h]) return false; break;
+      case 'hiloMin':   for(const h in v) if((S.hilos[h]||0)<v[h]) return false; break;
+      case 'confianzaMin': for(const p in v) if((S.confianza[p]||0)<v[p]) return false; break;
+      case 'confianzaMax': for(const p in v) if((S.confianza[p]||0)>v[p]) return false; break;
+      case 'secreto':   if(!lista.every(x=>C.secretos[x])) return false; break;
+      case 'sinSecreto':if(lista.some(x=>C.secretos[x])) return false; break;
+      case 'noche':     if(!lista.includes(S.noche||0)) return false; break;
       case 'fabricable': { const r=RECETAS.find(x=>x.id===v); if(!r || !conocida(r) || !piezasDe(r)) return false; break; }
       case 'restos':    if(!C.restos || C.restos.encontrados || C.restos.zona!==S.zona) return false; break;
       default:
@@ -84,6 +96,8 @@ function disponible(c){
   if(c.forzada) return false;                       // solo salen cuando algo las llama
   if(!(c.zonas.includes('*')||c.zonas.includes(S.zona))) return false;
   if(c.momentos && !c.momentos.includes(S.m)) return false;
+  if(!c.momentos && S.m>=4) return false;            // de noche solo salen las cartas que lo dicen
+  if(c.noche && S.m>=4 && !c.noche.includes(S.noche||0)) return false;
   if(c.unaVez && S.usadas[c.id]) return false;
   if(c.pagina && C.paginas.includes(c.pagina)) return false;
   if(S.hoy.includes(c.id)) return false;
@@ -98,6 +112,7 @@ function pesoMundo(c){
   if(t==='agua' && S.agua<30) p*=2;
   if(t==='fuego' && S.calor<35) p*=2;
   if(t==='historia') p*=1.3;
+  if(c.hilo) p*=2.2;                                   // un paso pendiente de un hilo pide salir
   if(t==='abelardo' && S.huella>3) p*=.3;
   if(t==='acompanante') p*=1+Math.max(0,30-S.mente)/10;
   return p;
@@ -204,6 +219,15 @@ function aplicar(o, out){
   if(o.estado && typeof Estados!=='undefined') [].concat(o.estado).forEach(e=>Estados.iniciar(S,e));
   if(o.cura && typeof Estados!=='undefined') [].concat(o.cura).forEach(e=>Estados.curar(S,e));
   if(o.forzar) S.forzadas.push(...[].concat(o.forzar));
+  // hilos, relaciones, secretos, rumores y deudas
+  if(o.avanza) [].concat(o.avanza).forEach(h=>S.hilos[h]=(S.hilos[h]||0)+1);
+  if(o.hiloA) for(const h in o.hiloA) S.hilos[h]=o.hiloA[h];
+  if(o.confianza) for(const p in o.confianza){ S.confianza[p]=Math.max(-3,Math.min(3,(S.confianza[p]||0)+o.confianza[p])); if(RECUERDAN.includes(p)) C.confianza[p]=S.confianza[p]; }
+  if(o.secreto) [].concat(o.secreto).forEach(x=>{ if(!C.secretos[x]){ C.secretos[x]=true; out.secretos=(out.secretos||[]).concat(x); } });
+  if(o.rumor) [].concat(o.rumor).forEach(r=>S.rumores.push({ dia:S.dia+(r.en??1), persona:r.persona, confianza:r.confianza||0, texto:r.texto||'' }));
+  if(o.deuda) S.deudas.push({ dia:S.dia+(o.deuda.en??2), carta:o.deuda.cobra });
+  if(o.sigue) out.sigue=o.sigue;
+  if(o.pagina && !C.paginas.includes(o.pagina)) C.paginas.push(o.pagina);
   if(o.ir && ZONAS[o.ir]) S.zona=o.ir;
   if(o.aprende) aprender(o.aprende);
   if(o.c) out.c.push(rellenar(o.c));
@@ -247,10 +271,11 @@ function elegir(lado){
   if(c.aprende && c.salva) aprender(c.aprende);
   S.usadas[c.id]=true; S.hoy.push(c.id); S.carta=null;
   S.registro.push({dia:S.dia, m:S.m, id:c.id, lado});
-  const res={ c:out.c.join(' '), fx:out.fx, salva:c.salva, fuente:c.fuente, antes, notas:out.notas, escena:out.escena||null };
+  const res={ c:out.c.join(' '), fx:out.fx, salva:c.salva, fuente:c.fuente, antes, notas:out.notas, escena:out.escena||null, secretos:out.secretos||[] };
   if(out.final){ terminar(out.final); res.fin=S.fin; return res; }
   if(out.muerte){ morir(out.muerte); res.fin=S.fin; return res; }
   if(out.escena){ guardar(); return res; }           // la escena táctil decide antes de que pase el tiempo
+  if(out.sigue){ S.forzadas.unshift(out.sigue); res.sigue=true; guardar(); return res; }   // secuencia: la siguiente carta, en el mismo momento
   cerrarMomento(res);
   return res;
 }
@@ -258,15 +283,19 @@ function elegir(lado){
 function cerrarMomento(res){
   if(S.fin) return res;
   if(S.m>=4){
-    const fx=Mundo.noche(S,S.zona);
+    // la noche tiene tres partes: anochecer, medianoche y antes del alba
+    S.noche=(S.noche||0)+1;
+    const ultima=S.noche>=3, fx=Mundo.noche(S,S.zona,1/3,ultima);
     for(const k in fx) S[k]=clamp(S[k]+fx[k]);
     res.paso=fx; res.noche=true;
-    if(typeof Estados!=='undefined') Estados.noche(S);
-    if(!revisarMuerte()){
-      S.dia++; S.m=0; S.hoy=[]; S.cerrado=hoyISO();
-      res.notas.push(...Mundo.amanecer(S));
-      res.finDia=true;
-    }
+    if(ultima){
+      if(typeof Estados!=='undefined') Estados.noche(S);
+      if(!revisarMuerte()){
+        S.dia++; S.m=0; S.noche=0; S.hoy=[]; S.cerrado=hoyISO();
+        res.notas.push(...Mundo.amanecer(S), ...amanecerRed());
+        res.finDia=true;
+      }
+    } else revisarMuerte();
   } else {
     res.paso=pasoDelTiempo(res.notas);
     revisarMuerte();
@@ -286,6 +315,21 @@ function resultadoEscena(o){
   for(let k=1; k<(o.tiempo||1) && S.m<3 && !S.fin; k++){ pasoDelTiempo(res.notas); revisarMuerte(); }
   return cerrarMomento(res);
 }
+
+/* ---------------- la red: rumores y deudas que llegan con los días ---------------- */
+function amanecerRed(){
+  const notas=[];
+  S.rumores=S.rumores.filter(r=>{
+    if(r.dia>S.dia) return true;
+    S.confianza[r.persona]=Math.max(-3,Math.min(3,(S.confianza[r.persona]||0)+r.confianza));
+    if(r.texto) notas.push(r.texto);
+    return false;
+  });
+  S.deudas=S.deudas.filter(d=>{ if(d.dia>S.dia) return true; S.forzadas.push(d.carta); return false; });
+  return notas;
+}
+const NOMBRES_NOCHE=['Anochecer','Medianoche','Antes del alba'];
+function momentoNombre(){ return S.m>=4 ? NOMBRES_NOCHE[Math.min(2,S.noche||0)] : MOMENTOS[S.m]; }
 
 /* ---------------- muerte y finales ---------------- */
 function revisarMuerte(){
@@ -326,7 +370,7 @@ function vista(){
 }
 
 return { nuevo, cargar, guardar, bloqueado, abrirDia, siguiente, carta, opcion, etiqueta, engañado, elegir,
-  espacioUsado, cabe, guardarMaterial, conocida, piezasDe, cortarTela, usarMomento, gastar, fabricado,
+  momentoNombre, espacioUsado, cabe, guardarMaterial, conocida, piezasDe, cortarTela, usarMomento, gastar, fabricado,
   resultadoEscena, vista, cumple, rellenar, aprender, morir, terminar,
   get S(){ return S; }, get C(){ return C; }, BARRAS };
 })();

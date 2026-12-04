@@ -20,7 +20,7 @@ RAIZ = os.path.join(os.path.dirname(__file__), '..')
 MARGEN = 6           # píxeles transparentes alrededor de cada pieza
 ESCALA_FIGURAS = .6
 # hojas de animación: el centro horizontal de cada cuadro es el del torso, no el de las piernas abiertas
-CENTRAR_TORSO = {'personaje-camina', 'personaje-camina-espalda', 'patron-camina'}
+CENTRAR_TORSO = {'personaje-camina', 'personaje-camina-espalda', 'patron-camina', 'ruben-camina', 'wilson-camina', 'yesenia-camina'}
 # hojas que ChatGPT entregó con un resplandor semitransparente alrededor de cada objeto
 CON_RESPLANDOR = {'fuego-materiales'}  # las figuras animadas vienen a unos 1.500 px de alto
 ANCHO = 4096         # ancho del atlas
@@ -28,7 +28,9 @@ ANCHO = 4096         # ancho del atlas
 # Sirve cuando las figuras quedan muy juntas y la detección las une o las parte.
 # piezas cuyo recorte arrastra un trozo de la vecina: se queda solo la figura mayor
 SOLO_MAYOR = {'pala'}
-REJILLA = {'patron-calla': (3, 2), 'patron-camina': (6, 2)}
+REJILLA = {'patron-calla': (3, 2), 'patron-camina': (6, 2), 'patron-habla': (3, 2),
+           'ruben': (3, 2), 'wilson': (3, 2), 'yesenia': (3, 2),
+           'ruben-camina': (6, 1), 'wilson-camina': (6, 1), 'yesenia-camina': (6, 1)}
 
 # hoja: (nombres en orden de lectura, escala, umbral de alfa, celda de detección, unión)
 HOJAS = {
@@ -55,6 +57,14 @@ HOJAS = {
     'campamento-objetos': (['motobomba', 'canaleta', 'batea', 'carpa', 'olla', 'radio', 'botella',
                             'cuchara-amalgama', 'bolsitas', 'costales', 'pala'], .5, 40, 4, 1),
     'patron-calla': (['calla-brazos', 'calla-moto', 'calla-navaja', 'calla-bloquea', 'calla-costal', 'calla-espalda'], .6, 40, 4, 3),
+    'patron-habla': (['habla-pie', 'habla-batea', 'habla-senala', 'habla-cigarrillo', 'habla-celular', 'habla-susurra'], .7, 40, 4, 3),
+    # los mineros (en el estilo del viajero)
+    'ruben':   (['ruben-pala', 'ruben-batea', 'ruben-motobomba', 'ruben-fuego', 'ruben-cabeza', 'ruben-rodillas'], .7, 40, 4, 3),
+    'wilson':  (['wilson-costal', 'wilson-cigarrillo', 'wilson-manos', 'wilson-paso', 'wilson-tendido', 'wilson-morral'], .7, 40, 4, 3),
+    'yesenia': (['yesenia-olla', 'yesenia-sirve', 'yesenia-paquete', 'yesenia-rosario', 'yesenia-grita', 'yesenia-carpa'], .7, 40, 4, 3),
+    'ruben-camina':   (['ruben-camina1','ruben-camina2','ruben-camina3','ruben-camina4','ruben-camina5','ruben-camina6'], .6, 40, 4, 3),
+    'wilson-camina':  (['wilson-camina1','wilson-camina2','wilson-camina3','wilson-camina4','wilson-camina5','wilson-camina6'], .6, 40, 4, 3),
+    'yesenia-camina': (['yesenia-camina1','yesenia-camina2','yesenia-camina3','yesenia-camina4','yesenia-camina5','yesenia-camina6'], .6, 40, 4, 3),
     'patron-camina': (['habla-camina1','habla-camina2','habla-camina3','habla-camina4','habla-camina5','habla-camina6',
                        'calla-camina1','calla-camina2','calla-camina3','calla-camina4','calla-camina5','calla-camina6'], 1, 40, 4, 3),
 }

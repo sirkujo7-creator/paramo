@@ -39,7 +39,7 @@ const ZONAS = {
     lugar: 'El alero de roca, 3.900 m',
     conecta: ['frailejonal', 'laguna', 'risco'],
     refugio: .7,
-    vista: { suelo: 'suelo-refugio', moto: false, frailejones: 'pocos', pajonal: .8, viento: .12, rafagas: .08, niebla: .05, fogata: true }
+    vista: { suelo: 'suelo-refugio', moto: false, frailejones: 'ninguno', pajonal: .8, viento: .12, rafagas: .08, niebla: .05, fogata: true }
   }
 };
 const MOMENTOS = ['Madrugada', 'Mañana', 'Mediodía', 'Tarde', 'Noche'];

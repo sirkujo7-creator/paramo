@@ -37,7 +37,6 @@ const prof = y => Math.max(0, Math.min(1.2, (y - 318) / 182));
 const escala = y => .28 + 1.45 * Math.pow(prof(y), 1.1);
 // unidades de escena por píxel del atlas, a escala 1
 const UPX = { frailejon:.17, pajonal:.066, persona:.119, moto:.075, fogata:.07, jarro:.05 };
-const ESTANQUE = { x:272, y:433, rx:132, ry:44 };       // charco grande pintado en el suelo
 // dónde se pone el personaje según su postura (el juego elige la postura)
 const POSTURAS = {
   pie:      { pose:'pie',      x:196, y:378 },
@@ -60,7 +59,15 @@ const POSTURAS = {
   caminaMalla: { malla:'neutroP', anim:'caminar', x:196, y:382 },
   perfil:   { malla:'neutroP', anim:'quieto',  x:196, y:382 }
 };
-const FOGATA = [262,394];
+const FOGATA = [262,394];                 // se mueve según el suelo (SUELOS)
+// lo que cada suelo pintado trae: dónde está su fogata y qué partes son agua (ahí no nace pajonal)
+const SUELOS = {
+  suelo:            { fogata:[262,394], agua:[{x:272,y:433,rx:132,ry:44}] },
+  'suelo-laguna':   { fogata:[262,394], agua:[{x:206,y:392,rx:186,ry:66}] },
+  'suelo-refugio':  { fogata:[221,421], agua:[] },
+  // ilustraciones: su fuego pintado ilumina a las figuras que se ponen encima
+  'campamento-noche': { fogata:[214,272], agua:[] },
+};
 // frailejones: [x, y, sprite, grupo]; el grupo decide en qué densidades aparece
 // grupo 0 = siempre, 1 = normal y denso, 2 = solo denso
 const FRAILES = [
@@ -249,7 +256,8 @@ function sprite(n,x,y,upx,opt={}){
 let PAJONAL=[];
 function generarPajonal(factor){
   const r=rng(23), out=[];
-  const libre=(x,y)=>{ if(!W.cfg.suelo && ((x-ESTANQUE.x)/ESTANQUE.rx)**2+((y-ESTANQUE.y)/ESTANQUE.ry)**2<1.05) return false;
+  const agua=(SUELOS[W.cfg.suelo||'suelo']||{}).agua||[];
+  const libre=(x,y)=>{ if(agua.some(e=>((x-e.x)/e.rx)**2+((y-e.y)/e.ry)**2<1.05)) return false;
     return !Object.values(POSTURAS).some(p=>Math.hypot(x-p.x,(y-p.y)*1.6)<22) && Math.hypot(x-FOGATA[0],(y-FOGATA[1])*1.6)>20; };
   let i=0; const n=Math.round(46*factor);
   while(out.length<n && i++<900){
@@ -263,11 +271,14 @@ function generarPajonal(factor){
 const ORDEN_DESNUDOS=[9,11,8,10,1,3,4,15,0,6,12];
 // las hojas de otras personas vienen a otra resolución: alto en el atlas de su figura de pie,
 // para que una persona de pie mida lo mismo que el viajero (pie: 712 px). Prefijo más largo gana.
-const ALTO_DE_PIE = { 'calla-':314, 'calla-camina':362, 'habla-camina':344 };
+// alto en el atlas de la figura de pie de cada hoja, dividido por la estatura relativa de la persona
+// (viajero = 1): así una persona de pie mide lo que debe junto al viajero (pie: 712 px). Prefijo más largo gana.
+const ALTO_DE_PIE = { 'calla-':314/1.04, 'calla-camina':362/1.04, 'habla-':353/1.02, 'habla-camina':344/1.02,
+  'ruben-':365/.98, 'ruben-camina':386/.98, 'wilson-':363/1.02, 'wilson-camina':401/1.02, 'yesenia-':346/.94, 'yesenia-camina':396/.94 };
 function upxPersona(n){
   let ref=0, largo=-1;
   for(const k in ALTO_DE_PIE) if(n.startsWith(k)&&k.length>largo){ largo=k.length; ref=ALTO_DE_PIE[k]; }
-  return ref?UPX.persona*712/ref*1.03:UPX.persona;
+  return ref?UPX.persona*712/ref:UPX.persona;
 }
 function construirMundo(){
   const c=W.cfg, lista=[], nivel=DENSIDAD[c.frailejones]??1;
@@ -281,7 +292,7 @@ function construirMundo(){
   if(c.moto&&!pintada) lista.push(sprite('moto',318,370,UPX.moto,{flip:true}));
   if(!pintada&&(c.fogata||c.fuego>0)){ lista.push(sprite('fogata',FOGATA[0],FOGATA[1]+4,UPX.fogata)); lista.push(sprite('jarro',FOGATA[0]+22,FOGATA[1]+7,UPX.jarro)); }
   // otras personas (mineros, hombres del patrón…): solo si su recorte ya está en el atlas
-  (c.personas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,p.upx||upxPersona(p.n),{flip:p.flip,viento:0})); });
+  (c.personas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,p.upx||upxPersona(p.n),{flip:p.flip,viento:0,s:p.s})); });
   (c.cosas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,(p.upx||.1)*.5,{flip:p.flip,viento:0})); });
   W.mundo=lista;
 }
@@ -472,6 +483,7 @@ function aplicar(cfg,m){
   W.cfg=Object.assign({},CFG_BASE,cfg); W.m=m; const c=W.cfg;
   W.windBase=c.viento; W.gustAmp=c.rafagas; W.thickBase=c.niebla;
   W.fuegoObj=c.fuego; W.fuego=c.fuego;
+  const fg=((SUELOS[c.ilustracion]||SUELOS[c.suelo||'suelo']||{}).fogata)||SUELOS.suelo.fogata; FOGATA[0]=fg[0]; FOGATA[1]=fg[1];
   W.open=0; W.openT=c.abrir?0:-1;
   if(!antes||antes.pajonal!==c.pajonal||antes.suelo!==c.suelo) generarPajonal(c.pajonal*(quality<1?.6:1));
   construirMundo();

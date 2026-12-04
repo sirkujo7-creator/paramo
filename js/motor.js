@@ -215,6 +215,15 @@ function vao(f){ const v=gl.createVertexArray(); gl.bindVertexArray(v); f(); gl.
 function attr(p,nombre,b,tam,paso,desp,div){ const l=gl.getAttribLocation(p,nombre); if(l<0) return;
   gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,tam,gl.FLOAT,false,paso*4,desp*4); gl.vertexAttribDivisor(l,div||0); }
 function cargarImagen(ruta){ return new Promise((ok,mal)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>mal(new Error('No se pudo cargar '+ruta)); im.src=ruta; }); }
+// capas que pueden no existir todavía (suelos por zona, ilustraciones): se piden la primera vez
+// que una escena las nombra; mientras no carguen, o si faltan, se usa el respaldo.
+const OPCIONALES={};
+function opcional(nombre){
+  if(!nombre) return null;
+  if(!(nombre in OPCIONALES)){ OPCIONALES[nombre]=undefined;
+    cargarImagen(RUTA+'capas/'+nombre+'.png').then(im=>{ OPCIONALES[nombre]=textura(im); if(W.cfg) construirMundo(); }, ()=>OPCIONALES[nombre]=null); }
+  return OPCIONALES[nombre]||null;
+}
 function textura(img){
   const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
@@ -240,7 +249,7 @@ function sprite(n,x,y,upx,opt={}){
 let PAJONAL=[];
 function generarPajonal(factor){
   const r=rng(23), out=[];
-  const libre=(x,y)=>{ if(((x-ESTANQUE.x)/ESTANQUE.rx)**2+((y-ESTANQUE.y)/ESTANQUE.ry)**2<1.05) return false;
+  const libre=(x,y)=>{ if(!W.cfg.suelo && ((x-ESTANQUE.x)/ESTANQUE.rx)**2+((y-ESTANQUE.y)/ESTANQUE.ry)**2<1.05) return false;
     return !Object.values(POSTURAS).some(p=>Math.hypot(x-p.x,(y-p.y)*1.6)<22) && Math.hypot(x-FOGATA[0],(y-FOGATA[1])*1.6)>20; };
   let i=0; const n=Math.round(46*factor);
   while(out.length<n && i++<900){
@@ -255,13 +264,16 @@ const ORDEN_DESNUDOS=[9,11,8,10,1,3,4,15,0,6,12];
 function construirMundo(){
   const c=W.cfg, lista=[], nivel=DENSIDAD[c.frailejones]??1;
   const desnudos=new Set(ORDEN_DESNUDOS.slice(0,Math.max(0,c.desnudos|0)));
-  FRAILES.forEach(([x,y,n,g],i)=>{
+  const pintada=c.ilustracion&&opcional(c.ilustracion); // la ilustración ya trae su paisaje
+  if(!pintada) FRAILES.forEach(([x,y,n,g],i)=>{
     if(g>nivel) return;
     lista.push(sprite(desnudos.has(i)?'frailejonDesnudo':n,x,y,UPX.frailejon,{viento:.55,fase:i*1.7,flip:i%2===1}));
   });
-  PAJONAL.forEach(([x,y,n,flip,fase,m])=>lista.push(sprite(n,x,y,UPX.pajonal,{viento:2.2,fase,flip,mult:m})));
-  if(c.moto) lista.push(sprite('moto',318,370,UPX.moto,{flip:true}));
+  if(!pintada) PAJONAL.forEach(([x,y,n,flip,fase,m])=>lista.push(sprite(n,x,y,UPX.pajonal,{viento:2.2,fase,flip,mult:m})));
+  if(c.moto&&!pintada) lista.push(sprite('moto',318,370,UPX.moto,{flip:true}));
   if(c.fogata||c.fuego>0){ lista.push(sprite('fogata',FOGATA[0],FOGATA[1]+4,UPX.fogata)); lista.push(sprite('jarro',FOGATA[0]+22,FOGATA[1]+7,UPX.jarro)); }
+  // otras personas (mineros, hombres del patrón…): solo si su recorte ya está en el atlas
+  (c.personas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,p.upx||UPX.persona,{flip:p.flip,viento:0})); });
   W.mundo=lista;
 }
 function personaje(t,s,wind){
@@ -450,7 +462,7 @@ function aplicar(cfg,m){
   W.windBase=c.viento; W.gustAmp=c.rafagas; W.thickBase=c.niebla;
   W.fuegoObj=c.fuego; W.fuego=c.fuego;
   W.open=0; W.openT=c.abrir?0:-1;
-  if(!antes||antes.pajonal!==c.pajonal) generarPajonal(c.pajonal*(quality<1?.6:1));
+  if(!antes||antes.pajonal!==c.pajonal||antes.suelo!==c.suelo) generarPajonal(c.pajonal*(quality<1?.6:1));
   construirMundo();
 }
 // cfg: { postura, fuego (0-1), fogata, moto, frailejones, pajonal, desnudos, viento, rafagas, niebla, abrir, lluvia, rachas }
@@ -539,7 +551,14 @@ function dibujar(dt){
   capa(tex.lejana, cord(tex.lejana,135,.3,.75)); banda(262,13,.5,.35);
   capa(tex.media,  cord(tex.media,170,.45,.45)); banda(304,15,.45,.5);
   capa(tex.cercana,cord(tex.cercana,206,.6,.22)); banda(338,16,.85,.65);
-  capa(tex.suelo, [200,500,400,500, 0,0,1,1, 0,.85,0,0, 1,0,.5,1]);
+  capa(opcional(W.cfg.suelo)||tex.suelo, [200,500,400,500, 0,0,1,1, 0,.85,0,0, 1,0,.5,1]);
+  // ilustración pintada de fondo (trae su propia luz y tapa cielo, cordilleras y suelo); las figuras van encima
+  const ilu=opcional(W.cfg.ilustracion);
+  if(ilu){ const pc=prog.capa; gl.useProgram(pc); comun(pc);
+    set(pc,'uAmb',[1,1,1]); set(pc,'uHazeAmt',0); set(pc,'uGlow',0); set(pc,'uRim',0);
+    const h=400*ilu.h/ilu.w; gl.bindTexture(gl.TEXTURE_2D,ilu); gl.uniform1i(pc.loc('uTex'),0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf.inst); gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([200,250+h/2,400,h, 0,0,1,1, 0,1,0,0, 0,0,.5,1]));
+    gl.bindVertexArray(prog.vcapa); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,1); }
   // mundo ordenado por profundidad
   const pj=personaje(T,s,wind);
   const todos=[...W.mundo, ...pj.sps].sort((a,b)=>a.y-b.y);

@@ -758,7 +758,7 @@ const CARTAS = [
    · 5 la visita del patrón · 6 las hojas de Yesenia · 7 la canaleta · 8 Rubén confiesa · 9 Wilson pide irse
    Personas sin buenos ni malos: están ahí por necesidad, deuda o miedo, y su trabajo mata el agua. */
 { id:'laguna-motobombas', hilo:'mineros', zonas:['laguna'], requiere:{hilo:{mineros:0}}, peso:4, unaVez:true, tema:'mineros',
-  escena:{ postura:'visera', niebla:.3 },
+  escena:{ postura:'visera', niebla:.3, personas:[{n:'ruben-batea',x:300,y:352,upx:.09},{n:'wilson-costal',x:120,y:350,upx:.09}] },
   texto:'Un ruido de motor rueda sobre el agua. Al otro lado de la laguna, la orilla está pelada: lodo, plástico azul, mangueras. El agua que sale de ahí es color café.',
   izq:{ t:'Acercarte', fx:{cuerpo:-5, mente:4}, flag:'mineros-visto', avanza:'mineros',
         c:'Tres personas levantan la cabeza: un hombre mayor con una pala, un muchacho flaco con un costal y una mujer junto a una olla. El mayor apaga la motobomba. El silencio es peor que el ruido.' },
@@ -768,7 +768,7 @@ const CARTAS = [
   fuente:'Ley 1753 de 2015, art. 173 (concepto del Ministerio de Ambiente); Instituto Humboldt, Biodiversidad 2015' },
 
 { id:'mineros-ruben', hilo:'mineros', zonas:['laguna'], requiere:{hilo:{mineros:1}}, peso:4, unaVez:true, tema:'mineros',
-  escena:{ postura:'pie' },
+  escena:{ postura:'pie', personas:[{n:'ruben-pala',x:286,y:382}] },
   texto:'El mayor se acerca secándose las manos en el pantalón. «Rubén», dice, sin darte la mano. «Aquí no se recibe a nadie. Órdenes de arriba.» Mira tus manos moradas. «Pero hay sancocho, y aquí nadie come sin trabajar.»',
   izq:{ t:'Cargar costales por comida', fx:{cuerpo:-12}, huella:1, flag:'deuda', confianza:{ruben:1}, sigue:'mineros-yesenia-olla',
         rumor:{ persona:'abelardo', confianza:-1, en:1, texto:'Alguien vio desde lejos que cargabas costales para la mina.' },
@@ -777,7 +777,7 @@ const CARTAS = [
         c:'«El que paga», dice, y se da la vuelta. Desde la carpa, la mujer te mira como si quisiera decir algo.' } },
 
 { id:'mineros-yesenia-olla', forzada:true, zonas:['laguna'], tema:'mineros',
-  escena:{ postura:'sentado', fogata:true, fuego:.9 },
+  escena:{ postura:'sentado', fogata:true, fuego:.9, personas:[{n:'yesenia-sirve',x:300,y:386}] },
   texto:'La mujer te sirve un plato hondo. «Yesenia», dice bajito. El sancocho está hirviendo: papa, yuca, un hueso. Rubén come de pie, mirando la laguna.',
   izq:{ t:'Comer en silencio', fx:{agua:25, calor:18, mente:6}, fosforos:3, avanza:'mineros', confianza:{yesenia:1},
         c:'Es lo mejor que has comido en tu vida. Al irte, Yesenia te mete en el bolsillo un encendedor medio vacío. «Para que no se muera», dice.' },
@@ -785,7 +785,7 @@ const CARTAS = [
         c:'Yesenia mira a Rubén antes de contestar. «Desde que se acabó la plata de abajo», dice. Rubén deja el plato a medias.' } },
 
 { id:'mineros-wilson', hilo:'mineros', zonas:['laguna'], requiere:{hilo:{mineros:2}}, peso:4, unaVez:true, tema:'mineros',
-  escena:{ postura:'agachado' },
+  escena:{ postura:'agachado', personas:[{n:'wilson-costal',x:120,y:404}] },
   texto:'El muchacho del costal intenta encender un cigarrillo. No puede: la mano le tiembla tanto que el fósforo se apaga contra los dedos. Lo intenta tres veces.',
   izq:{ t:'Encendérselo tú', fx:{mente:4}, confianza:{wilson:1}, sigue:'mineros-wilson-habla',
         c:'Le pones la llama delante. «Wilson», dice, avergonzado, escondiendo la mano en el bolsillo.' },
@@ -793,7 +793,7 @@ const CARTAS = [
         c:'Miras hacia otro lado. Él guarda los fósforos y se va a la canaleta.' } },
 
 { id:'mineros-wilson-habla', forzada:true, zonas:['laguna'], tema:'mineros',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'sentado', personas:[{n:'wilson-cigarrillo',x:140,y:390,flip:true}] },
   texto:'Wilson fuma rápido. «Desde hace un año. Primero de noche, ahora todo el día. Don Rubén dice que es el frío.» Tiene diecinueve años y le manda la plata a su mamá.',
   izq:{ t:'Decirle que es el mercurio', fx:{mente:-3}, avanza:'mineros', confianza:{wilson:1}, secreto:'wilson-tiembla', aprende:'mercurio-temblor',
         c:'Te mira las manos a ti, como comparando. «¿Y se quita?», pregunta. No sabes qué decirle.' },
@@ -803,7 +803,7 @@ const CARTAS = [
   fuente:'OMS, El mercurio y la salud; revisión sistemática sobre mercurio en mineros artesanales de oro (IJERPH, 2022)' },
 
 { id:'mineros-mercurio', hilo:'mineros', zonas:['laguna'], momentos:[3,4], requiere:{hilo:{mineros:3}}, peso:4, unaVez:true, tema:'mineros',
-  escena:{ postura:'sentado', fogata:true, fuego:1 },
+  escena:{ postura:'sentado', fogata:true, fuego:1, personas:[{n:'ruben-fuego',x:312,y:396}] },
   texto:'Al caer la tarde, Rubén pone una bola gris sobre una cuchara y la calienta en el fuego. Sale un humo blanco, casi invisible. Wilson se acerca a mirar. Te ofrecen sitio junto a las brasas.',
   izq:{ t:'Acercarte al calor', tEngaño:'Acercarte: hace mucho frío', fx:{calor:16, cuerpo:-10, mente:-4}, avanza:'mineros',
         c:'El calor te vuelve a la cara. Te arde la garganta y te duele la cabeza toda la noche.' },
@@ -813,7 +813,7 @@ const CARTAS = [
   fuente:'Organización Mundial de la Salud, nota descriptiva «El mercurio y la salud»', aprende:'mercurio' },
 
 { id:'mineros-sabado', hilo:'mineros', zonas:['laguna'], momentos:[4], noche:[0,1], requiere:{hilo:{mineros:4}}, peso:5, unaVez:true, tema:'mineros',
-  escena:{ postura:'sentado', fogata:true, fuego:1 },
+  escena:{ ilustracion:'campamento-noche', postura:'sentado', fogata:true, fuego:1, personas:[{n:'ruben-fuego',x:312,y:396},{n:'yesenia-olla',x:110,y:384,flip:true}] },
   texto:'Es sábado: hay aguardiente y una radio con carranga. Rubén bebe más de la cuenta. «Mi papá subía aquí con Abelardo, arreando. Cuidaban esto como una iglesia», dice, y se ríe sin ganas. «Y míreme.»',
   izq:{ t:'Escucharlo sin juzgar', fx:{mente:5, calor:8}, confianza:{ruben:2}, secreto:'ruben-abelardo', avanza:'mineros',
         c:'Habla hasta tarde: de la tierra que perdió, de la deuda, del patrón que nunca sube. Al final se queda dormido sentado.' },
@@ -821,13 +821,13 @@ const CARTAS = [
         c:'Rubén te mira largo. «¿Y usted qué come allá abajo?», dice. Nadie habla más. Yesenia te sirve otro tinto sin que se lo pidas.' } },
 
 { id:'mineros-patron', hilo:'mineros', zonas:['laguna'], momentos:[1,2,3], requiere:{hilo:{mineros:5}, diaMin:3}, peso:6, unaVez:true, tema:'mineros',
-  escena:{ postura:'agachado', niebla:.4 },
+  escena:{ postura:'agachado', niebla:.4, personas:[{n:'patron-batea',x:310,y:356,upx:.09},{n:'patron-vigila',x:250,y:350,upx:.09},{n:'moto-patron-1',x:90,y:352,upx:.058}] },
   texto:'Se oyen motos en la trocha. Rubén apaga la motobomba de un golpe. «Los del patrón», dice, pálido. «A usted no lo pueden ver aquí.» Yesenia levanta la lona de la carpa de la comida.',
   izq:{ t:'Esconderte en la carpa de Yesenia', sigue:'mineros-patron-carpa', c:'Te metes entre costales de papa. Huele a humo y a plástico.' },
   der:{ t:'Quedarte a la vista', sigue:'mineros-patron-frente', c:'No te mueves. Rubén cierra los ojos un segundo.' } },
 
 { id:'mineros-patron-carpa', forzada:true, zonas:['laguna'], tema:'mineros',
-  escena:{ postura:'agachado', niebla:.4 },
+  escena:{ postura:'agachado', niebla:.4, personas:[{n:'patron-senala',x:300,y:380}] },
   texto:'Desde la carpa oyes las voces. Uno de los hombres pregunta por qué hay dos platos más en la olla. Rubén tarda en contestar.',
   izq:{ t:'Quedarte quieto', fx:{mente:-8}, avanza:'mineros', confianza:{ruben:1, yesenia:2},
         c:'«Son para mañana», dice Yesenia, firme. Los hombres revisan la batea, se llevan dos bolsitas y se van. Yesenia se sienta temblando junto a ti.' },
@@ -835,7 +835,7 @@ const CARTAS = [
         c:'Sales con las manos en alto: «Estoy varado». Te miran, te quitan el celular y se ríen. «Que no lo vuelvan a ver por aquí», le dicen a Rubén. A él no le hacen nada.' } },
 
 { id:'mineros-patron-frente', forzada:true, zonas:['laguna'], tema:'mineros',
-  escena:{ postura:'pie', niebla:.4 },
+  escena:{ postura:'pie', niebla:.4, personas:[{n:'patron-vigila',x:290,y:378},{n:'patron-senala',x:110,y:376,flip:true}] },
   texto:'Son dos, jóvenes, con chaquetas oscuras. Te miran de arriba abajo. «¿Y este quién es?», le preguntan a Rubén.',
   izq:{ t:'Decir que eres su sobrino', fx:{mente:-4}, avanza:'mineros', confianza:{ruben:2},
         prueba:{ p:.55, bien:{ c:'Rubén asiente sin pestañear. Los hombres pierden el interés, cuentan la batea y se van.' },
@@ -844,7 +844,7 @@ const CARTAS = [
         c:'Te quitan el celular. «Aquí todo se paga», dice uno, y le apunta a Rubén con la barbilla: «Usted responde por él».' } },
 
 { id:'mineros-yesenia-hojas', hilo:'mineros', zonas:['laguna'], requiere:{hiloMin:{mineros:6}, flag:'cuaderno', confianzaMin:{yesenia:1}}, peso:6, unaVez:true, tema:'mineros',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'sentado', personas:[{n:'yesenia-paquete',x:300,y:388}] },
   texto:'Yesenia ve el cuaderno de Aurora asomado en tu mochila y se queda quieta. Saca de debajo del delantal un paquete envuelto en plástico: hojas arrancadas y tres frasquitos de agua café con etiquetas.',
   izq:{ t:'Pedirle que te cuente', sigue:'mineros-yesenia-noche', pagina:'muestras', secreto:'yesenia-paginas',
         c:'«La doctora me las dejó la última noche», dice. «Por si acaso. Nunca supe qué hacer con ellas.»' },
@@ -852,7 +852,7 @@ const CARTAS = [
         c:'Yesenia vuelve a guardar el paquete. Parece aliviada y decepcionada a la vez.' } },
 
 { id:'mineros-yesenia-noche', forzada:true, zonas:['laguna'], tema:'mineros',
-  escena:{ postura:'sentado' },
+  escena:{ ilustracion:'campamento-noche', postura:'sentado', personas:[{n:'yesenia-rosario',x:306,y:392}] },
   texto:'«Esa noche había tormenta. Ella vino a pedir posada. Don Rubén le dijo que no, que eran órdenes. Yo le di las hojas por la rendija de la carpa.» Yesenia se calla. «Al otro día no volvió.»',
   izq:{ t:'Guardar las hojas en el cuaderno', fx:{mente:-6}, avanza:'mineros', secreto:'ruben-puerta', confianza:{yesenia:1},
         c:'Las metes entre las páginas de Aurora. Son cifras de mercurio en el agua, con fechas. La última fila no está terminada.' },
@@ -860,7 +860,7 @@ const CARTAS = [
         c:'«Que las vea la hermana, si algún día sube», dice Yesenia, y las vuelve a esconder.' } },
 
 { id:'mineros-canaleta', hilo:'mineros', zonas:['laguna'], momentos:[1,2,3], requiere:{hiloMin:{mineros:6}, diaMin:4}, peso:6, unaVez:true, tema:'mineros',
-  escena:{ postura:'pie', lluvia:1, niebla:.35 },
+  escena:{ postura:'pie', lluvia:1, niebla:.35, personas:[{n:'ruben-rodillas',x:296,y:396},{n:'wilson-tendido',x:250,y:420}] },
   texto:'Lleva lloviendo desde la madrugada. Un estruendo de madera y lodo: la canaleta se vino abajo con la ladera. Yesenia grita el nombre de Wilson.',
   izq:{ t:'Bajar a sacarlo', fx:{cuerpo:-16, calor:-12}, flag:'mojado', avanza:'mineros',
         prueba:{ req:{cuerpoMin:25}, p:.7,
@@ -870,7 +870,7 @@ const CARTAS = [
         c:'Te quedas quieto mientras Rubén y Yesenia cavan. Otra parte de la ladera baja despacio, como si respirara. Lo sacan cuando ya es tarde.' } },
 
 { id:'mineros-ruben-confiesa', hilo:'mineros', zonas:['laguna'], momentos:[3,4], requiere:{hiloMin:{mineros:7}, secreto:'ruben-puerta', flag:'cuaderno'}, peso:6, unaVez:true, tema:'mineros',
-  escena:{ postura:'sentado', fogata:true, fuego:.6 },
+  escena:{ postura:'sentado', fogata:true, fuego:.6, personas:[{n:'ruben-cabeza',x:312,y:396}] },
   texto:'Rubén ve el cuaderno de Aurora en tus manos. «Usted ya sabe», dice. No es una pregunta. «Le cerré la puerta. Tenía miedo de que el patrón supiera que la doctora andaba midiendo el agua.»',
   izq:{ t:'Decirle que el frío la mató, no él', fx:{mente:4}, flag:'ruben-perdon', avanza:'mineros', confianza:{ruben:2},
         c:'Rubén llora sin ruido, con la cara entre las manos. Después de un rato pone otro leño en el fuego para ti.' },
@@ -878,7 +878,7 @@ const CARTAS = [
         c:'«Ya lo sé», dice. «Lo sé todas las noches.» Se va a dormir sin terminar el tinto.' } },
 
 { id:'mineros-wilson-irse', hilo:'mineros', zonas:['laguna'], requiere:{hiloMin:{mineros:7}, flag:'wilson-salvado', confianzaMin:{wilson:2}}, peso:6, unaVez:true, tema:'mineros',
-  escena:{ postura:'pie' },
+  escena:{ postura:'pie', personas:[{n:'wilson-morral',x:290,y:380}] },
   texto:'Wilson te alcanza en la orilla. «Cuando usted baje, lléveme. Yo sé el camino de las mulas hasta la vía. No quiero que mi mamá me vea temblando como don Rubén.»',
   izq:{ t:'Prometérselo', fx:{mente:8}, flag:'wilson-viene', avanza:'mineros',
         c:'Te da la mano. La suya tiembla dentro de la tuya.' },
@@ -912,7 +912,7 @@ const CARTAS = [
         sino:{ t:'Irte sin la pieza', fx:{mente:-6}, c:'No tienes nada que les sirva.' } } },
 
 { id:'mineros-unirse', zonas:['laguna'], requiere:{flag:'deuda', diaMin:3, hiloMin:{mineros:5}}, peso:3, unaVez:true, tema:'mineros',
-  escena:{ postura:'sentado', fogata:true, fuego:.9 },
+  escena:{ postura:'sentado', fogata:true, fuego:.9, personas:[{n:'ruben-fuego',x:312,y:396},{n:'yesenia-sirve',x:120,y:388,flip:true}] },
   texto:'«Bajamos en un mes, con lo que saquemos», dice Rubén. «Si se queda a trabajar, baja con nosotros. Comida no le falta.» Yesenia no levanta la vista de la olla.',
   izq:{ t:'Quedarte con ellos', final:'mineros',
         c:'Le das la mano. Está caliente y áspera.' },

@@ -1,9 +1,8 @@
 /* =====================================================================
    ZONAS DEL PÁRAMO DE LA NIEBLA — solo datos.
    conecta: a qué zonas se llega desde aquí (las encrucijadas lo usan).
-   vista:   lo que el motor dibuja. Mientras no exista el suelo propio de
-            cada zona (docs/ARTE.md, "Zonas y caminata"), todas reutilizan
-            arte/capas/suelo.png y cambian objetos, plantas, viento y niebla.
+   vista:   lo que el motor dibuja. suelo nombra arte/capas/<suelo>.png; si
+            esa imagen todavía no existe, el motor usa arte/capas/suelo.png.
    refugio: protege del viento y de la noche (baja menos el Calor).
    ===================================================================== */
 const ZONAS = {
@@ -19,28 +18,28 @@ const ZONAS = {
     lugar: 'El frailejonal, 3.850 m',
     conecta: ['turbera', 'refugio', 'laguna'],
     refugio: .3,
-    vista: { moto: false, frailejones: 'denso', pajonal: .7, viento: .16, rafagas: .1, niebla: .12 }
+    vista: { suelo: 'suelo-frailejonal', moto: false, frailejones: 'denso', pajonal: .7, viento: .16, rafagas: .1, niebla: .12 }
   },
   laguna: {
     nombre: 'La laguna', altura: 3750,
     lugar: 'La laguna, 3.750 m',
     conecta: ['turbera', 'frailejonal', 'refugio'],
     refugio: 0,
-    vista: { moto: false, frailejones: 'pocos', pajonal: 1.2, viento: .6, rafagas: .5, niebla: .1, rachas: true }
+    vista: { suelo: 'suelo-laguna', moto: false, frailejones: 'pocos', pajonal: 1.2, viento: .6, rafagas: .5, niebla: .1, rachas: true }
   },
   risco: {
     nombre: 'El risco', altura: 4100,
     lugar: 'El risco, 4.100 m',
     conecta: ['turbera', 'refugio'],
     refugio: 0,
-    vista: { moto: false, frailejones: 'ninguno', pajonal: .45, viento: .7, rafagas: .55, niebla: .03, rachas: true }
+    vista: { suelo: 'suelo-risco', moto: false, frailejones: 'ninguno', pajonal: .45, viento: .7, rafagas: .55, niebla: .03, rachas: true }
   },
   refugio: {
     nombre: 'El alero de roca', altura: 3900,
     lugar: 'El alero de roca, 3.900 m',
     conecta: ['frailejonal', 'laguna', 'risco'],
     refugio: .7,
-    vista: { moto: false, frailejones: 'pocos', pajonal: .8, viento: .12, rafagas: .08, niebla: .05, fogata: true }
+    vista: { suelo: 'suelo-refugio', moto: false, frailejones: 'pocos', pajonal: .8, viento: .12, rafagas: .08, niebla: .05, fogata: true }
   }
 };
 const MOMENTOS = ['Madrugada', 'Mañana', 'Mediodía', 'Tarde', 'Noche'];

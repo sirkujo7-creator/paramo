@@ -46,7 +46,7 @@ function paso(S, zona){
   w.viento = {despejado:.35, niebla:.15, llovizna:.4, granizo:.6}[w.clima] + (ZONAS[zona].vista.viento||0)*.5;
   const fuegoAqui = w.fuego>0 && w.fuegoZona===zona;
   // frío: más con viento, mojado o sin abrigo; menos con refugio o fuego
-  let frio = Math.max(0, 9 - w.temperatura) * .42 * (1 + w.viento*.6);
+  let frio = Math.max(0, 9 - w.temperatura) * .38 * (1 + w.viento*.6);
   if(S.flags.mojado) frio *= 1.6;
   frio *= 1 - ZONAS[zona].refugio*.6;
   frio *= 1 - .35*((w.cortaviento||{})[zona]||0);           // corta-viento de esta zona
@@ -74,9 +74,9 @@ function paso(S, zona){
 function noche(S, zona, f=1, ultima=true){
   const w=S.mundo, fx={cuerpo:0,agua:-6,calor:0,mente:0};
   const fuegoAqui = w.fuego>0 && w.fuegoZona===zona;
-  let perdida = 22 + (w.clima==='despejado'?6:0) + (S.flags.mojado?12:0);
+  let perdida = 19 + (w.clima==='despejado'?6:0) + (S.flags.mojado?12:0);
   perdida *= 1 - ZONAS[zona].refugio*.55;
-  if(fuegoAqui) perdida -= 13*Math.min(1,w.fuego) + Math.min(2,w.leña)*3;
+  if(fuegoAqui) perdida -= 16*Math.min(1,w.fuego) + Math.min(2,w.leña)*3;
   // cama aislante: menos frío desde el suelo (se aplasta y dura unas noches)
   const cama = S.flags.aislado || (S.objetos.includes('cama') && (S.usos.cama||0)>0);
   if(cama) perdida -= 6;
@@ -87,7 +87,7 @@ function noche(S, zona, f=1, ultima=true){
   if(S.objetos.includes('lona')) perdida -= 5;
   fx.calor = -Math.max(4, Math.round(perdida));
   // dormir aislado del suelo o bajo techo de roca repone algo; en el suelo pelado, se pierde
-  fx.cuerpo = (cama || ZONAS[zona].refugio>=.5) ? 6 : -4;
+  fx.cuerpo = (cama || ZONAS[zona].refugio>=.5) ? 6 : -2;
   if(fuegoAqui) fx.cuerpo += 3;
   fx.mente = fuegoAqui ? 4 : -6;
   // la hora más fría llega cerca del alba (NWS): la última parte pesa más

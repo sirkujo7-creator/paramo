@@ -112,7 +112,7 @@ function pesoMundo(c){
   let p=c.peso||1;
   const t=c.tema;
   if(t==='orientacion' && S.mundo.clima==='niebla') p*=2.5;
-  if(t==='agua' && S.agua<30) p*=2;
+  if(t==='agua' && S.agua<40) p*= S.agua<20 ? 5 : 2.5;   // con sed, se busca agua: en el páramo casi siempre hay
   if(t==='fuego' && S.calor<35) p*=2;
   if(t==='historia') p*=1.3;
   if(c.hilo) p*=2.2;                                   // un paso pendiente de un hilo pide salir

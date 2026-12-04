@@ -11,6 +11,7 @@ Cada dato de supervivencia, salud, botánica o mecánica que aparece en una cart
 | *Giardia*: síntomas de 1 a 2 semanas después; duran de 2 a 6 semanas | CDC, *About Giardia Infection* |
 | Los páramos de Colombia dan agua a cerca de 16,8–17 millones de personas (alrededor del 35 %) | Instituto Humboldt, *Biodiversidad 2015*, ficha 407. **No usar el 70 %**: esa cifra la dan PNUD, Parques Nacionales y WWF, no el Humboldt |
 | El musgo *Sphagnum* retiene unas 20–21 veces su peso en agua | Evaluación de la retención de agua en musgos, páramos de Mojanda (AGRIS-FAO); tesis de la Universidad de Concepción sobre *Sphagnum* |
+| Tratar el agua: recomendación fuerte donde hay agricultura, ganado o actividad humana aguas arriba; en zonas sin animales domésticos y con poca actividad, la recomendación es débil (el riesgo existe pero es menor). Beber sin tratar es un riesgo, no una enfermedad segura | Wilderness Medical Society, *Clinical Practice Guidelines on Water Treatment* (actualización 2024, *Wilderness & Environmental Medicine* 35(1S)) |
 
 ## Frío
 
@@ -74,13 +75,15 @@ Cada dato de supervivencia, salud, botánica o mecánica que aparece en una cart
 | Filtrar con tela, arena o carbón aclara el agua y quita sedimento, pero no quita virus ni todas las bacterias: después hay que hervir o desinfectar | CDC, *How to Make Water Safe in an Emergency*; CDC, *Water Treatment Options When Hiking, Camping or Traveling* |
 | Entablillar desde la articulación de arriba hasta la de abajo; atar firme sin apretar; entumecimiento, hormigueo, piel pálida o fría y más hinchazón debajo indican que está muy apretado | MedlinePlus, *Splints*; Alberta Health, *Arm splint and sling*; Cruz Roja Canadiense, resumen de entablillado |
 | El viento se lleva la capa de aire tibio junto a la piel y acelera la pérdida de calor; resguardarse del viento protege | Servicio Meteorológico de EE. UU. (NWS) y NOAA, *Wind Chill* |
-| Lazo simple: nudo corredizo sobre un sendero o la entrada de una madriguera, atado a una estaca firme; muchos animales escapan sin un mecanismo que lo tense | Fuentes secundarias (Bass Pro, *Simple Snares for Survival*); el manual del Ejército de EE. UU. FM 3-05.70 trata trampas y lazos. Pendiente: verificar contra el manual |
+| Lazo simple: nudo corredizo sobre un sendero o la entrada de una madriguera, atado a una estaca firme; muchos animales escapan sin un mecanismo que lo tense | Fuentes secundarias (Bass Pro, *Simple Snares for Survival*); el manual del Ejército de EE. UU. FM 3-05.70 trata trampas y lazos. Pendiente: verificar contra el manual. Intento del 4 de diciembre de 2026: el PDF del manual no se pudo abrir desde la sesión (red bloqueada); la definición coincide palabra por palabra en varias fuentes secundarias que lo citan. La carta no afirma nada más allá de eso |
 
 ## Hilo de los mineros y la noche
 
 | Dato | Fuente |
 | --- | --- |
 | El vapor de mercurio daña el sistema nervioso: temblores, insomnio, pérdida de memoria, dolor de cabeza, problemas motores; en mineros de oro artesanales, temblor y ataxia son síntomas típicos de intoxicación crónica | OMS, *El mercurio y la salud*; Gibb y O'Leary / revisión sistemática *Mercury Exposure and Its Health Effects in Workers in the ASGM Sector* (IJERPH, 2022) |
+| Al retirarse pronto de la exposición a vapor de mercurio, el temblor suele mejorar en meses (casos: sin síntomas a los 3,5 meses; recuperación en seis meses); una revisión sistemática de 2018 dice que no está claro si la neurotoxicidad persiste ni cuánto tiempo. Por eso la carta dice «no se sabe», no «es permanente» | *Archives of Environmental Health* (1973), casos de exposición a vapor de mercurio; reporte de intoxicación crónica por mercurio elemental en trabajadores (PMC1009173); revisión sistemática sobre persistencia de la neurotoxicidad del Hg0 (2018, PMC5962347). Verificado por extractos de búsqueda: el texto completo no se pudo abrir desde la sesión |
 | En los páramos delimitados de Colombia está prohibida la exploración y explotación de recursos no renovables (minería) | Ley 1753 de 2015, art. 173, según concepto del Ministerio de Ambiente sobre proyectos mineros en páramos |
 | La Ley 1930 de 2018 declara los páramos ecosistemas estratégicos y ordena un programa de sustitución de la minería que quede dentro del páramo delimitado | Ley 1930 de 2018; Ministerio de Ambiente (concepto); Resolución 1468 de 2021 |
 | En noches despejadas y quietas, la temperatura más baja llega cerca del amanecer, porque el suelo sigue perdiendo calor toda la noche | Servicio Meteorológico de EE. UU. (NWS); Universidad de Wisconsin (SSEC) |
+

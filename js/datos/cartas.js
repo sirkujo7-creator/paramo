@@ -382,7 +382,7 @@ const CARTAS = [
         c:'Al día siguiente no se levanta. Lo cubres con pajonal. Te cuesta más que el frío.' } },
 
 /* =========================== DON ABELARDO =========================== */
-{ id:'abelardo-huellas', zonas:['turbera','frailejonal','laguna'], requiere:{diaMin:2, huellaMax:4}, peso:2.5, unaVez:true, tema:'abelardo',
+{ id:'abelardo-huellas', zonas:['turbera','frailejonal','laguna','refugio'], momentos:[1,2,3], requiere:{diaMin:1, huellaMax:4}, peso:4, unaVez:true, tema:'abelardo',
   escena:{ postura:'agachado' },
   texto:'En el barro hay huellas de herradura, frescas, y bostas de mula. Más allá, un fuego apagado con las piedras todavía tibias.',
   izq:{ t:'Seguir el rastro', fx:{cuerpo:-6, mente:8}, flag:'abelardo-rastro',

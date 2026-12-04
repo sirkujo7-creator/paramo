@@ -115,7 +115,7 @@ function pesoMundo(c){
   if(t==='agua' && S.agua<40) p*= S.agua<20 ? 5 : 2.5;   // con sed, se busca agua: en el páramo casi siempre hay
   if(t==='fuego' && S.calor<35) p*=2;
   if(t==='historia') p*=1.3;
-  if(c.hilo) p*=2.2;                                   // un paso pendiente de un hilo pide salir
+  if(c.hilo) p*= (S.hilos[c.hilo]||0)>0 ? 4 : 2.2;      // un paso pendiente pide salir; un hilo empezado empuja más
   if(t==='abelardo' && S.huella>3) p*=.3;
   if(t==='acompanante') p*=1+Math.max(0,30-S.mente)/10;
   return p;
@@ -352,7 +352,7 @@ function terminar(tipo){
   heredar(tipo);
 }
 function heredar(tipo,causa){
-  C.huella=Math.round(S.huella*.75);               // el páramo se recupera, pero muy despacio
+  C.huella=Math.floor(S.huella*.5);                // el páramo se recupera despacio: una vida cuidadosa lo deja respirar
   C.historia.push({ viajero:S.viajero, dias:S.dia, final:tipo, causa:causa||null, huella:S.huella });
   guardar(); escribir(CLAVE_PARTIDA,null);
 }

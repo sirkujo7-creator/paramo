@@ -83,6 +83,8 @@
   .fin .mato{border-left:3px solid #9b4a37;padding:6px 0 6px 10px;margin:10px 0;font-size:14.5px;line-height:1.45}
   .fin .mato strong{display:block;font-family:system-ui,sans-serif;font-size:12px;color:#7b2c1e;margin-bottom:2px}
   .fin .epilogo{font-size:14.5px;line-height:1.45;margin:10px 0;color:#3a352b}
+  .fin .epilogo .figura{float:left;margin:0 10px 4px 0}
+  .fin .epilogo::after{content:"";display:block;clear:both}
   .cadena{font-family:system-ui,sans-serif;font-size:11.5px;color:#7a6f5c;margin:6px 0 10px;line-height:1.5}
   /* escenas táctiles: sobre el mundo, que sigue vivo detrás */
   .tactil{position:fixed;inset:0;z-index:20;display:none;touch-action:none;
@@ -383,7 +385,8 @@ function finPartida(){
     html=`<div class="fin"><h2>${F.titulo}</h2><p>${F.texto}</p>`;
   }
   const vivo=f.tipo!=='muerte', fl=S().flags;
-  const hilos=EPILOGO_HILOS.filter(e=>(!e.si||e.si.every(x=>fl[x])) && (!e.no||!e.no.some(x=>fl[x])) && (!e.vivo||vivo) && (!e.secreto||C.secretos&&C.secretos[e.secreto])).map(e=>`<p class="epilogo">${e.texto}</p>`).join('');
+  const hilos=EPILOGO_HILOS.filter(e=>(!e.si||e.si.every(x=>fl[x])) && (!e.no||!e.no.some(x=>fl[x])) && (!e.vivo||vivo) && (!e.muerto||!vivo) && (!e.secreto||C.secretos&&C.secretos[e.secreto]))
+    .map(e=>`<p class="epilogo">${e.figura?figura(e.figura,74):''}${e.texto}</p>`).join('');
   html+=hilos;
   html+=`<p class="epilogo">${ep}</p><div class="salva"><strong>El agua de los páramos</strong>${EPILOGO.dato}<small>Fuente: ${EPILOGO.fuente}</small></div>
     <p class="cadena">La cadena sabe ${Object.keys(C.sabe).length} cosas. Páginas de Aurora leídas: ${C.paginas.length}.</p>
@@ -392,6 +395,12 @@ function finPartida(){
   $('otra').onclick=()=>{ Juego.nuevo(); pintarBarras(); pintarDia(); inicio(); pintarEscena(true); };
 }
 
+// una pieza del atlas como imagen HTML (fondo CSS recortado), de alto dado en px
+function figura(n,alto){
+  const r=ATLAS[n]; if(!r) return '';
+  const [x,y,w,h,pg]=r, [AW,AH]=ATLAS_TAMS[pg||0], k=alto/h;
+  return `<span class="figura" style="width:${Math.round(w*k)}px;height:${alto}px;background:url(arte/${ATLAS_PAGINAS[pg||0]}) ${-x*k}px ${-y*k}px/${AW*k}px ${AH*k}px no-repeat"></span>`;
+}
 /* ---------- arrastre ---------- */
 let x0=null, dx=0;
 carta.addEventListener('pointerdown',e=>{ x0=e.clientX; dx=0; carta.setPointerCapture(e.pointerId); carta.classList.remove('suelta'); });

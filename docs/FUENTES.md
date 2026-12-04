@@ -52,6 +52,7 @@ Cada dato de supervivencia, salud, botánica o mecánica que aparece en una cart
 | Chocolate tóxico para perros (teobromina); síntomas a las 6–12 h: vómito, diarrea, sed, inquietud | Manual Merck de Veterinaria, *Chocolate Toxicosis in Animals* |
 | El mercurio se evapora con facilidad; tóxico para el sistema nervioso; especialmente peligroso en la minería artesanal de oro | OMS, nota descriptiva *El mercurio y la salud* |
 | Presencia sentida en ambientes extremos (montañistas, navegantes, náufragos) | Suedfeld, P. (1987), *Environment and Behavior*, 19, 33–52; Geiger, J. (2009), *The Third Man Factor* |
+| El oso andino es tímido, evita a la gente y casi nunca ataca a personas; los ataques registrados son defensivos (sorprendido de cerca, acorralado, con crías). El conflicto real con la gente es por ganado y cultivos. Ante un encuentro: hacerse notar hablando, no correr, dejarle espacio | WWF, perfil del oso andino (*Spectacled bear: ecology and habitat*); Goldstein y otros, *Andean bear management needs and interactions with humans in Colombia* (Ursus 16(1), 2005). Consejo de encuentro: guías generales de seguridad con osos; no hay protocolo específico del oso andino de una autoridad |
 
 ## Heridas
 

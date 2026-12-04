@@ -77,5 +77,8 @@ const EPILOGO_HILOS = [
   { si:['matilde-media'], texto:'Matilde denunció al guardaparques. A él lo trasladaron. Del campamento nadie habló, y la laguna siguió café.' },
   { si:['cruz-vista'], texto:'Ahora la cruz tiene dos nombres de visitantes en la lata: el de Matilde y el tuyo.' },
   { secreto:'abelardo-tarde', texto:'Don Abelardo sigue pasando cada quince días. Nunca más se queda en una finca si sabe que hay alguien arriba.' },
+  { si:['perro'], vivo:true, figura:'perro-viejo', texto:'El perro bajó contigo. Vivió once años más, con el hocico cada vez más blanco. Nunca dejó de dormir contra la puerta.' },
+  { si:['perro'], muerto:true, figura:'perro-duerme', texto:'Cuando te encontraron, el perro seguía ahí, echado contra tu espalda. No dejó que nadie se acercara hasta el segundo día.' },
+  { si:['perro-perdido'], texto:'Nadie volvió a ver al perro del collar de cabuya. Don Abelardo dice que una noche lo oyó ladrar en el risco.' },
   { secreto:'yesenia-paginas', texto:'Las hojas que guardaba Yesenia, con las cifras de mercurio de Aurora, quedaron en el cuaderno para el que venga.' }
 ];

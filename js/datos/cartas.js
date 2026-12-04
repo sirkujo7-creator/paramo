@@ -373,6 +373,25 @@ const CARTAS = [
   der:{ t:'Dormir aparte', fx:{mente:-3},
         c:'Lo empujas. Se acuesta a un metro, mirándote.' } },
 
+{ id:'perro-osa', zonas:['turbera','frailejonal','laguna','refugio'], momentos:[4], noche:[0,1], requiere:{flag:'perro'}, peso:2.5, unaVez:true, tema:'perro',
+  escena:{ postura:'sentado', personas:[{n:'perro-ladra',x:272,y:398}] },
+  texto:'El perro se levanta de golpe, con el pelo del lomo erizado, y ladra hacia el pajonal oscuro. Algo grande se mueve allá, despacio. Resopla.',
+  izq:{ t:'Sujetarlo y hablar en voz alta', fx:{mente:-3, calor:-2}, flag:'oso-cerca',
+        c:'Lo agarras del collar de cabuya y hablas fuerte, para que sepa que eres gente. El resoplido se aleja. Al amanecer hay huellas anchas, de cinco dedos, bajando a la quebrada.' },
+  der:{ t:'Soltarlo para que lo espante', fx:{mente:-6},
+        prueba:{ p:.6, bien:{ flag:'oso-cerca', c:'El perro corre ladrando hacia la oscuridad. Vuelve media hora después, temblando, con una oreja rasgada, y se mete debajo de tu chaqueta.' },
+                 mal:{ quitaFlag:'perro', flag:'perro-perdido', c:'Los ladridos se alejan pajonal abajo y se cortan de golpe. Lo llamas hasta quedarte ronco. No vuelve.' } } },
+  salva:'El oso andino es tímido y casi nunca ataca a personas; cuando lo hace es para defenderse: sorprendido de cerca, acorralado o con crías. Lo prudente es hacerse notar hablando, no correr y dejarle espacio para irse.',
+  fuente:'WWF, perfil del oso andino; Goldstein y otros, Andean bear management needs and interactions with humans in Colombia (Ursus, 2005)', aprende:'oso' },
+
+{ id:'perro-caza', zonas:['turbera','frailejonal','laguna'], momentos:[1,2,3], requiere:{flag:'perro', diaMin:2}, peso:2, unaVez:true, tema:'perro',
+  escena:{ postura:'pie', personas:[{n:'perro-come',x:282,y:398}] },
+  texto:'El perro sale disparado entre el pajonal. Lo oyes forcejear. Vuelve con un conejo de monte en la boca, todavía tibio, y se echa a comérselo.',
+  izq:{ t:'Quitárselo', fx:{cuerpo:6, mente:-6},
+        c:'Te gruñe a la mano. Se lo quitas igual. El resto del día te mira desde lejos, sin acercarse.' },
+  der:{ t:'Dejar que coma', fx:{mente:5},
+        c:'Come hasta los huesos. Después se echa a tu lado con la panza llena y se duerme al sol.' } },
+
 { id:'perro-hambre', zonas:['*'], requiere:{flag:'perro', diaMin:3}, peso:2, unaVez:true, tema:'perro',
   escena:{ postura:'sentado' , personas:[{n:'perro-enfermo',x:250,y:404}] },
   texto:'El perro ya no juega. Se queda echado, con los ojos entrecerrados. Lo que tienes de comida alcanza mal para uno.',
@@ -795,7 +814,7 @@ const CARTAS = [
   fuente:'Ley 1753 de 2015, art. 173 (concepto del Ministerio de Ambiente); Instituto Humboldt, Biodiversidad 2015' },
 
 { id:'mineros-ruben', hilo:'mineros', zonas:['laguna'], requiere:{hilo:{mineros:1}}, peso:4, unaVez:true, tema:'mineros',
-  escena:{ postura:'pie', personas:[{n:'ruben-pala',x:286,y:382}], cosas:[{n:'batea',x:110,y:398,upx:.12},{n:'costales',x:330,y:356,upx:.12}] },
+  escena:{ postura:'pie', personas:[{n:'ruben-pala',x:286,y:382,anda:{desde:440,cuadros:'ruben-camina',fps:6}}], cosas:[{n:'batea',x:110,y:398,upx:.12},{n:'costales',x:330,y:356,upx:.12}] },
   texto:'El mayor se acerca secándose las manos en el pantalón. «Rubén», dice, sin darte la mano. «Aquí no se recibe a nadie. Órdenes de arriba.» Mira tus manos moradas. «Pero hay sancocho, y aquí nadie come sin trabajar.»',
   izq:{ t:'Cargar costales por comida', fx:{cuerpo:-12}, huella:1, flag:'deuda', confianza:{ruben:1}, sigue:'mineros-yesenia-olla',
         rumor:{ persona:'abelardo', confianza:-1, en:1, texto:'Alguien vio desde lejos que cargabas costales para la mina.' },
@@ -862,7 +881,7 @@ const CARTAS = [
         c:'Sales con las manos en alto: «Estoy varado». Te miran, te quitan el celular y se ríen. «Que no lo vuelvan a ver por aquí», le dicen a Rubén. A él no le hacen nada.' } },
 
 { id:'mineros-patron-frente', forzada:true, zonas:['laguna'], tema:'mineros',
-  escena:{ postura:'pie', niebla:.4, personas:[{n:'calla-bloquea',x:306,y:382},{n:'habla-cigarrillo',x:104,y:378}] },
+  escena:{ postura:'pie', niebla:.4, personas:[{n:'calla-bloquea',x:306,y:382,anda:{desde:450,cuadros:'calla-camina',fps:6}},{n:'habla-cigarrillo',x:104,y:378,anda:{desde:-50,cuadros:'habla-camina',fps:6,espera:.6}}] },
   texto:'Son dos, jóvenes, con chaquetas oscuras. Te miran de arriba abajo. «¿Y este quién es?», le preguntan a Rubén.',
   izq:{ t:'Decir que eres su sobrino', fx:{mente:-4}, avanza:'mineros', confianza:{ruben:2},
         prueba:{ p:.55, bien:{ c:'Rubén asiente sin pestañear. Los hombres pierden el interés, cuentan la batea y se van.' },
@@ -905,7 +924,7 @@ const CARTAS = [
         c:'«Ya lo sé», dice. «Lo sé todas las noches.» Se va a dormir sin terminar el tinto.' } },
 
 { id:'mineros-wilson-irse', hilo:'mineros', zonas:['laguna'], requiere:{hiloMin:{mineros:7}, flag:'wilson-salvado', confianzaMin:{wilson:2}}, peso:6, unaVez:true, tema:'mineros',
-  escena:{ postura:'pie', personas:[{n:'wilson-morral',x:290,y:380}] },
+  escena:{ postura:'pie', personas:[{n:'wilson-morral',x:290,y:380,anda:{desde:440,cuadros:'wilson-camina',fps:7}}] },
   texto:'Wilson te alcanza en la orilla. «Cuando usted baje, lléveme. Yo sé el camino de las mulas hasta la vía. No quiero que mi mamá me vea temblando como don Rubén.»',
   izq:{ t:'Prometérselo', fx:{mente:8}, flag:'wilson-viene', avanza:'mineros',
         c:'Te da la mano. La suya tiembla dentro de la tuya.' },
@@ -921,7 +940,7 @@ const CARTAS = [
         c:'Piensas en Wilson, en Yesenia, en el sancocho. También en el agua café.' } },
 
 { id:'mineros-cobro', forzada:true, zonas:['*'], tema:'mineros',
-  escena:{ postura:'pie' },
+  escena:{ postura:'pie', personas:[{n:'ruben-cabeza',x:290,y:384,anda:{desde:450,cuadros:'ruben-camina',fps:6}}] },
   texto:'Rubén te busca. «Me cobraron lo suyo», dice, sin mirarte. «Necesito que trabaje dos días en la canaleta. O que me dé algo que valga.»',
   izq:{ t:'Trabajar en la canaleta', fx:{cuerpo:-18, agua:10}, huella:1, quitaFlag:'deuda', confianza:{ruben:1}, ir:'laguna',
         c:'Dos días con el agua café hasta las rodillas. Por las noches te tiemblan las piernas de frío.' },
@@ -930,7 +949,7 @@ const CARTAS = [
         sino:{ t:'No tienes nada que darle', fx:{mente:-8}, confianza:{ruben:-2}, c:'Rubén se va sin decir nada. Esa noche alguien revuelve tu mochila.' } } },
 
 { id:'mineros-pieza', zonas:['laguna'], requiere:{flag:['mineros-visto','moto-sin-pieza'], hiloMin:{mineros:2}}, peso:4, unaVez:true, tema:'moto',
-  escena:{ postura:'pie' },
+  escena:{ postura:'pie', personas:[{n:'wilson-manos',x:292,y:384}] },
   texto:'Le cuentas a Wilson lo de la moto. Se ríe: «Aquí tenemos de todo menos plata». Saca de una caja una bujía nueva y la hace girar entre los dedos temblorosos.',
   izq:{ t:'Pagar con trabajo', fx:{cuerpo:-15, agua:10}, huella:1, flag:'deuda', da:['pieza','llave-bujia'], confianza:{wilson:1},
         c:'Dos turnos en la canaleta, con el agua café hasta las rodillas. La bujía es tuya, y te presta una llave para ponerla.' },
@@ -1081,7 +1100,7 @@ const CARTAS = [
         c:'La lucecita de una linterna sube por la ladera, se hace pequeña y desaparece. Sabes que no es real. La sigues con los ojos igual.' } },
 
 { id:'recuerdo-piedras', zonas:['risco'], momentos:[1,2,3], requiere:{secreto:'wilson-la-vio'}, peso:3, unaVez:true, tema:'historia',
-  escena:{ postura:'visera', niebla:.3 , cosas:[{n:'cintas',x:250,y:404,alto:.1}] },
+  escena:{ postura:'visera', niebla:.3 , cosas:[{n:'cintas',x:250,y:404,alto:.1},{n:'boton',x:226,y:416,alto:.04}] },
   texto:'Siguiendo las piedras paradas que dijo Wilson, encuentras entre dos rocas un botón verde de chaqueta y, más arriba, una cinta de marcar plantas, desteñida, amarrada a un frailejón.',
   izq:{ t:'Seguir las cintas', fx:{cuerpo:-6, mente:6}, flag:'camino-aurora',
         c:'Hay una cada cincuenta pasos. Aurora marcaba el camino de vuelta. Las cintas suben hacia un pliegue de roca que no se ve desde abajo.' },

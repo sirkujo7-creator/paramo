@@ -293,7 +293,7 @@ function construirMundo(){
   if(c.moto&&!pintada) lista.push(sprite('moto',318,370,UPX.moto,{flip:true}));
   if(!pintada&&(c.fogata||c.fuego>0)){ lista.push(sprite('fogata',FOGATA[0],FOGATA[1]+4,UPX.fogata)); lista.push(sprite('jarro',FOGATA[0]+22,FOGATA[1]+7,UPX.jarro)); }
   // otras personas (mineros, hombres del patrón…): solo si su recorte ya está en el atlas
-  (c.personas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,p.upx||upxPersona(p.n),{flip:p.flip,viento:0,s:p.s})); });
+  (c.personas||[]).forEach(p=>{ if(ATLAS[p.n]&&!(p.sinIlustracion&&pintada)) lista.push(sprite(p.n,p.x,p.y,p.upx||upxPersona(p.n),{flip:p.flip,viento:0,s:p.s})); });
   (c.cosas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,(p.upx||.1)*.5,{flip:p.flip,viento:0})); });
   W.mundo=lista;
 }

@@ -104,7 +104,7 @@ const CARTAS = [
 
 /* =========================== EL FRAILEJONAL =========================== */
 { id:'frailejonal-carpa', zonas:['frailejonal'], peso:6, unaVez:true, tema:'historia',
-  escena:{ postura:'agachado' },
+  escena:{ postura:'agachado' , cosas:[{n:'carpa-aurora',x:290,y:372,upx:.2}] },
   texto:'Entre dos frailejones gigantes hay una carpa verde, desteñida, con los vientos podridos. Adentro: un saco de dormir comido por los ratones y un cuaderno envuelto en una bolsa de plástico.',
   izq:{ t:'Llevarte el cuaderno y la lona', fx:{mente:8}, flag:'cuaderno', da:['lona'],
         c:'En la primera hoja dice «Aurora — Censo de Espeletia, páramo de la Niebla». Debajo, una lista de nombres tachados que no son nombres de plantas: «viajero 1, viajero 2…». Escribes el tuyo: viajero {viajero}.' },
@@ -332,7 +332,7 @@ const CARTAS = [
 
 /* =========================== EL PERRO =========================== */
 { id:'perro-lejos', zonas:['*'], momentos:[0,1,2,3], requiere:{diaMin:2, sinFlag:'perro-visto'}, peso:3, unaVez:true, tema:'perro',
-  escena:{ postura:'pie' },
+  escena:{ postura:'pie' , personas:[{n:'perro-lejos',x:330,y:350}] },
   texto:'A unos cien metros, un perro criollo te mira. Flaco, de orejas caídas, con un collar de cabuya. Cuando das un paso hacia él, retrocede uno.',
   izq:{ t:'Dejarle algo de tu comida', fx:{agua:-6}, flag:['perro-visto','perro-confia'],
         c:'Pones un pedazo en una piedra y te alejas. Cuando miras de nuevo, la piedra está vacía.' },
@@ -340,7 +340,7 @@ const CARTAS = [
         c:'Sigues tu camino. Un rato después lo ves otra vez, siempre a la misma distancia.' } },
 
 { id:'perro-acerca', zonas:['*'], requiere:{flag:'perro-confia', sinFlag:'perro'}, peso:3, unaVez:true, tema:'perro',
-  escena:{ postura:'agachado' },
+  escena:{ postura:'agachado' , personas:[{n:'perro-acerca',x:252,y:394,flip:true}] },
   texto:'El perro se acerca de lado, con la cola baja. Huele tus botas. Tiene una oreja rota y las costillas marcadas.',
   izq:{ t:'Dejar que se quede', fx:{mente:12}, flag:'perro',
         c:'Se echa a tu lado como si siempre hubiera sido así. Le pones nombre sin pensarlo.' },
@@ -348,7 +348,7 @@ const CARTAS = [
         c:'Le tiras una piedra pequeña. Se va sin quejarse. Eso es lo peor.' } },
 
 { id:'perro-chocolate', zonas:['*'], requiere:{flag:'perro', objeto:'chocolatina'}, peso:3, unaVez:true, tema:'perro',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'sentado' , personas:[{n:'perro-sentado',x:250,y:396,flip:true}] },
   texto:'Sacas la chocolatina, la última. El perro la mira y luego te mira a ti. Babea.',
   izq:{ t:'Dársela entera', quita:['chocolatina'], flag:'perro-enfermo', fx:{mente:6},
         c:'Se la traga en dos bocados. Horas después vomita detrás de una piedra y tiembla.' },
@@ -358,7 +358,7 @@ const CARTAS = [
   fuente:'Manual Merck de Veterinaria, Chocolate Toxicosis in Animals', aprende:'perro-chocolate' },
 
 { id:'perro-noche', zonas:['*'], momentos:[4], noche:[1,2], requiere:{flag:'perro'}, peso:3, tema:'perro',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'sentado' , personas:[{n:'perro-duerme',x:244,y:408}] },
   texto:'La noche se cierra. El perro da tres vueltas y se acuesta contra tu espalda. Respira rápido. Está caliente.',
   izq:{ t:'Abrazarlo', fx:{calor:10, mente:8},
         c:'Te duermes con la mano en su lomo. A medianoche gruñe hacia la oscuridad y te despierta: estabas rodando fuera del pajonal.' },
@@ -366,7 +366,7 @@ const CARTAS = [
         c:'Lo empujas. Se acuesta a un metro, mirándote.' } },
 
 { id:'perro-hambre', zonas:['*'], requiere:{flag:'perro', diaMin:3}, peso:2, unaVez:true, tema:'perro',
-  escena:{ postura:'sentado' },
+  escena:{ postura:'sentado' , personas:[{n:'perro-enfermo',x:250,y:404}] },
   texto:'El perro ya no juega. Se queda echado, con los ojos entrecerrados. Lo que tienes de comida alcanza mal para uno.',
   izq:{ t:'Partir la comida en dos', fx:{agua:-12, mente:6},
         c:'Te mira comer su mitad sin entender que podría ser la tuya.' },
@@ -383,7 +383,7 @@ const CARTAS = [
         c:'Pones las manos sobre las piedras. Alguien estuvo aquí hace una hora.' } },
 
 { id:'abelardo-encuentro', zonas:['*'], momentos:[1,2,3], requiere:{flag:'abelardo-rastro', huellaMax:3}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'pie', niebla:.5 },
+  escena:{ postura:'pie', niebla:.5 , personas:[{n:'abelardo-ruana',x:296,y:382,flip:true}], cosas:[{n:'mula-castana',x:350,y:372,upx:.2,flip:true}] },
   texto:'De la niebla sale un hombre viejo de ruana, con sombrero y dos mulas cargadas. Te mira de arriba abajo. «¿Usté de dónde salió?»',
   izq:{ t:'Contarle todo', fx:{mente:12, agua:15, calor:8}, flag:'abelardo', fosforos:4, confianza:{abelardo:1},
         c:'Escucha sin interrumpir. Te pasa una botella de aguapanela todavía tibia y una caja de fósforos envuelta en plástico. «Abelardo», dice, y te da la mano.' },
@@ -391,7 +391,7 @@ const CARTAS = [
         c:'«Las mulas van cargadas», dice. «Pero le digo por dónde.» Te da aguapanela de su botella.' } },
 
 { id:'abelardo-ruta', zonas:['*'], momentos:[1,2,3], requiere:{flag:'abelardo', huellaMax:3, confianzaMin:{abelardo:0}}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'pie' },
+  escena:{ postura:'pie' , personas:[{n:'abelardo-dibuja',x:262,y:398,flip:true}] },
   texto:'Don Abelardo dibuja con un palo en el barro. «Por la canaleta no, que ahí se mató un muchacho. Por el lomo del risco hay piedras paradas. Esas las pusieron los viejos.»',
   izq:{ t:'Grabarlo en la memoria', fx:{mente:8}, flag:'ruta-abelardo', c:'Lo repites en voz alta tres veces. Él asiente.' },
   der:{ t:'Pedirle que lo dibuje en el cuaderno', requiere:{flag:'cuaderno'}, fx:{mente:10}, flag:['ruta-abelardo','abelardo-cuaderno'],
@@ -399,7 +399,7 @@ const CARTAS = [
         sino:{ t:'Grabarlo en la memoria', fx:{mente:8}, flag:'ruta-abelardo', c:'Lo repites en voz alta tres veces.' } } },
 
 { id:'abelardo-aurora', zonas:['*'], requiere:{flag:['abelardo','cuaderno'], huellaMax:2, confianzaMin:{abelardo:0}}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'sentado', fogata:true, fuego:.8 },
+  escena:{ postura:'sentado', fogata:true, fuego:.8 , personas:[{n:'abelardo-panela',x:312,y:398,flip:true}] },
   texto:'Junto al fuego, don Abelardo mira el cuaderno. «La doctora Aurora. Contaba frailejones, uno por uno. Un invierno no bajó.» Se queda callado. «Yo sé dónde la encontraron.»',
   izq:{ t:'Pedirle que te lleve', fx:{mente:6}, flag:['abelardo-aurora','abelardo-confia'],
         c:'Lo piensa mucho. «Cuando el páramo lo deje», dice. Entiendes que te está midiendo.' },
@@ -407,7 +407,7 @@ const CARTAS = [
         c:'Él agradece el silencio. Te deja la mitad de su panela.' } },
 
 { id:'abelardo-se-va', zonas:['*'], requiere:{flag:'abelardo-rastro', huellaMin:4}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'pie', niebla:.5 },
+  escena:{ postura:'pie', niebla:.5 , personas:[{n:'abelardo-espalda',x:300,y:362}], cosas:[{n:'mula-gris',x:340,y:358,upx:.2}] },
   texto:'El arriero aparece entre la niebla con sus mulas. Mira los frailejones pelados, la turbera rota. Luego te mira a ti. No dice nada.',
   izq:{ t:'Pedirle ayuda', fx:{mente:-10}, flag:'abelardo-perdido',
         c:'Arrea las mulas y sigue de largo. La niebla se lo traga en diez pasos.' },
@@ -709,7 +709,7 @@ const CARTAS = [
   fuente:'MedlinePlus, Splints; Alberta Health, Arm splint and sling; Cruz Roja Canadiense' },
 
 { id:'abelardo-lazo', zonas:['*'], momentos:[1,2,3], requiere:{flag:'abelardo', huellaMax:3}, peso:3, unaVez:true, tema:'abelardo',
-  escena:{ postura:'pie' },
+  escena:{ postura:'pie' , personas:[{n:'abelardo-ruana',x:296,y:382,flip:true}] },
   texto:'Don Abelardo te ve mirar un conejo que cruza el pajonal. «Con hambre no se piensa. Mire: un alambre, un nudo que corra, una estaca bien clavada, en el caminito que ellos mismos hacen.»',
   izq:{ t:'Aprender a armarlo', fx:{mente:6}, aprende:'lazo', c:'Te lo arma una vez despacio y otra rápido. «Y si cae, se agradece», dice.' },
   der:{ t:'No hace falta', fx:{mente:-2}, c:'Se encoge de hombros y sigue con las mulas.' } },
@@ -1029,7 +1029,7 @@ const CARTAS = [
         c:'Matilde nota el silencio. «Usted sabe algo.» No insiste. Eso duele más.' } },
 
 { id:'abelardo-tarde', zonas:['*'], momentos:[4], noche:[0,1], requiere:{flag:'abelardo-confia', hiloMin:{aurora:1}, sinSecreto:'abelardo-tarde'}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'sentado', fogata:true, fuego:.7 },
+  escena:{ postura:'sentado', fogata:true, fuego:.7 , personas:[{n:'abelardo-cansado',x:312,y:400,flip:true}] },
   texto:'Don Abelardo habla mirando el fuego. «Yo tenía que pasar ese día. Se me enfermó una vaca a los Guzmán y me quedé. Llegué al otro día.» Se le quiebra la voz. «La encontré sentadita, como descansando. Yo puse la cruz.»',
   izq:{ t:'Decirle que no fue su culpa', fx:{mente:4}, secreto:'abelardo-tarde', confianza:{abelardo:1},
         c:'«Eso me digo», contesta. «Pero las vacas se mueren todos los días y la doctora era una sola.»' },
@@ -1046,7 +1046,7 @@ const CARTAS = [
 
 /* recuerdos en los lugares donde estuvo Aurora: solo aparecen si la cadena sabe lo que pasó ahí */
 { id:'recuerdo-puerta', zonas:['laguna'], momentos:[4], noche:[0,1], requiere:{secreto:'ruben-puerta'}, peso:2, unaVez:true, tema:'acompanante',
-  escena:{ postura:'sentado', niebla:.4 },
+  escena:{ postura:'sentado', niebla:.4 , personas:[{n:'aurora-golpea',x:300,y:360}] },
   texto:'Hay tormenta en la laguna. Por un momento ves, frente a la carpa grande, una figura con chaqueta verde que golpea la lona con los nudillos. Nadie abre. La figura espera, se da la vuelta y se va hacia el risco.',
   izq:{ t:'Llamarla', fx:{mente:-8},
         c:'Tu voz se pierde en la lluvia. No hay nadie frente a la carpa. Nunca lo hubo.' },
@@ -1054,7 +1054,7 @@ const CARTAS = [
         c:'La lucecita de una linterna sube por la ladera, se hace pequeña y desaparece. Sabes que no es real. La sigues con los ojos igual.' } },
 
 { id:'recuerdo-piedras', zonas:['risco'], momentos:[1,2,3], requiere:{secreto:'wilson-la-vio'}, peso:3, unaVez:true, tema:'historia',
-  escena:{ postura:'visera', niebla:.3 },
+  escena:{ postura:'visera', niebla:.3 , cosas:[{n:'cintas',x:250,y:400,upx:.1}] },
   texto:'Siguiendo las piedras paradas que dijo Wilson, encuentras entre dos rocas un botón verde de chaqueta y, más arriba, una cinta de marcar plantas, desteñida, amarrada a un frailejón.',
   izq:{ t:'Seguir las cintas', fx:{cuerpo:-6, mente:6}, flag:'camino-aurora',
         c:'Hay una cada cincuenta pasos. Aurora marcaba el camino de vuelta. Las cintas suben hacia un pliegue de roca que no se ve desde abajo.' },
@@ -1071,7 +1071,7 @@ const CARTAS = [
         c:'«Entonces fue el guardaparques», dice Matilde, y algo en su cara se endurece de una forma que no tiene vuelta. Te das cuenta de que le diste un culpable, no la verdad.' } },
 
 { id:'cruz-matilde', hilo:'aurora', zonas:['risco'], requiere:{hilo:{aurora:4}, flag:'matilde-sabe', paginasMin:4}, peso:7, unaVez:true, tema:'historia',
-  escena:{ postura:'agachado', niebla:.3 , personas:[{n:'matilde-rodillas',x:290,y:404,flip:true}] },
+  escena:{ postura:'agachado', niebla:.3 , ilustracion:'momento-cruz', personas:[{n:'matilde-rodillas',x:290,y:404,flip:true,sinIlustracion:true}] },
   texto:'Matilde sube contigo por las piedras paradas. En un pliegue entre rocas, protegido del viento, hay una cruz de palo y una lata oxidada. Adentro, una hoja doblada: «Al que llegue: el censo está a medias». Matilde se arrodilla. Tarda mucho en hablar.',
   izq:{ t:'Quedarte a terminar el censo', final:'quedarse', avanza:'aurora',
         c:'«Yo subo cada año», dice Matilde. «Ahora voy a tener a quién traerle flores vivo.»' },
@@ -1086,7 +1086,7 @@ const CARTAS = [
   der:{ t:'Correr al claro más alto', fx:{cuerpo:-10}, prueba:{ p:.45, bien:{ final:'rescate' }, mal:{ fx:{mente:-20}, c:'Cuando llegas al claro, es un punto sobre el risco. Luego nada.' } } } },
 
 { id:'aurora-lugar', zonas:['risco','frailejonal'], requiere:{flag:['abelardo-aurora','abelardo-confia'], paginasMin:6, huellaMax:2}, peso:6, unaVez:true, tema:'historia',
-  escena:{ postura:'agachado', niebla:.3 },
+  escena:{ postura:'agachado', niebla:.3 , personas:[{n:'abelardo-sombrero',x:300,y:390,flip:true}], cosas:[{n:'cruz',x:236,y:404,upx:.16},{n:'lata',x:256,y:410,upx:.08}] },
   texto:'Don Abelardo te lleva hasta un pliegue entre rocas, protegido del viento. Hay una cruz de palo y, en una lata oxidada, una hoja doblada: la última página del cuaderno. Dice: «Al que llegue: el censo está a medias».',
   izq:{ t:'Quedarte a terminarlo', final:'quedarse',
         c:'Don Abelardo asiente. «Yo subo cada quince días», dice. «Le traigo panela.»' },

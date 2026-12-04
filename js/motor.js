@@ -276,7 +276,9 @@ const ORDEN_DESNUDOS=[9,11,8,10,1,3,4,15,0,6,12];
 // (viajero = 1): así una persona de pie mide lo que debe junto al viajero (pie: 712 px). Prefijo más largo gana.
 const ALTO_DE_PIE = { 'calla-':314/1.04, 'calla-camina':362/1.04, 'habla-':353/1.02, 'habla-camina':344/1.02,
   'ruben-':365/.98, 'ruben-camina':386/.98, 'wilson-':363/1.02, 'wilson-camina':401/1.02, 'yesenia-':346/.94, 'yesenia-camina':396/.94,
-  'matilde-':354/.95 };
+  'matilde-':354/.95, 'abelardo-':349/.96, 'abelardo-camina':384/.96,
+  'mula-':315/1.02, 'mula-camina':193/1.0, 'perro-':214/.5, 'perro-camina':157/.5, 'perro-trota':148/.48,
+  'aurora-':292 };   // perro criollo: la cabeza a la altura de la cadera; mula cargada: tan alta como una persona
 function upxPersona(n){
   let ref=0, largo=-1;
   for(const k in ALTO_DE_PIE) if(n.startsWith(k)&&k.length>largo){ largo=k.length; ref=ALTO_DE_PIE[k]; }
@@ -294,9 +296,29 @@ function construirMundo(){
   if(c.moto&&!pintada) lista.push(sprite('moto',318,370,UPX.moto,{flip:true}));
   if(!pintada&&(c.fogata||c.fuego>0)){ lista.push(sprite('fogata',FOGATA[0],FOGATA[1]+4,UPX.fogata)); lista.push(sprite('jarro',FOGATA[0]+22,FOGATA[1]+7,UPX.jarro)); }
   // otras personas (mineros, hombres del patrón…): solo si su recorte ya está en el atlas
-  (c.personas||[]).forEach(p=>{ if(ATLAS[p.n]&&!(p.sinIlustracion&&pintada)) lista.push(sprite(p.n,p.x,p.y,p.upx||upxPersona(p.n),{flip:p.flip,viento:0,s:p.s})); });
-  (c.cosas||[]).forEach(p=>{ if(ATLAS[p.n]) lista.push(sprite(p.n,p.x,p.y,(p.upx||.1)*.5,{flip:p.flip,viento:0})); });
+  W.andan=[];
+  (c.personas||[]).forEach(p=>{ if(!ATLAS[p.n]||(p.sinIlustracion&&pintada)) return;
+    if(p.anda&&ATLAS[p.anda.cuadros+'1']) W.andan.push({ p, t0:T });          // entra caminando: se dibuja cuadro a cuadro
+    else lista.push(sprite(p.n,p.x,p.y,p.upx||upxPersona(p.n),{flip:p.flip,viento:0,s:p.s})); });
+  // cosas: alto = su altura real en estaturas de persona (1 = 1,70 m); si no, upx (antiguo)
+  (c.cosas||[]).forEach(p=>{ if(!ATLAS[p.n]) return;
+    const upx=p.alto ? p.alto*712*UPX.persona/ATLAS[p.n][3] : (p.upx||.1)*.5;
+    lista.push(sprite(p.n,p.x,p.y,upx,{flip:p.flip,viento:0})); });
   W.mundo=lista;
+}
+// personas que entran caminando: anda:{ desde, cuadros, avance, fps, espera }
+// van de «desde» hasta su x con los cuadros de su hoja de caminata y ahí quedan en su postura (n).
+// avance: cuánto se desplaza por ciclo de pasos, en alturas de la figura (gente ~.9; perro y mula, más)
+function andantes(){
+  return (W.andan||[]).map(({p,t0})=>{
+    const A=p.anda, n=6, fps=A.fps||7, c=A.cuadros, desde=A.desde??(p.x<200?-40:440);
+    const dir=Math.sign(p.x-desde)||1, alto=ATLAS[c+'1'][3]*upxPersona(c+'1')*(p.s||escala(p.y));
+    const vel=(A.avance||.9)*alto/(n/fps), t=Math.max(0,T-t0-(A.espera||0));
+    const recorrido=vel*t, falta=Math.abs(p.x-desde);
+    if(recorrido>=falta) return sprite(p.n,p.x,p.y,p.upx||upxPersona(p.n),{flip:p.flip,viento:0,s:p.s});
+    const nombre=c+(Math.floor(t*fps)%n+1);
+    return sprite(nombre,desde+dir*recorrido,p.y,upxPersona(nombre),{flip:dir<0,viento:0,s:p.s});
+  });
 }
 // la postura con el lugar que le da el suelo de la zona (p. ej. agacharse a beber en la orilla)
 function posturaAqui(nombre){
@@ -609,7 +631,7 @@ function dibujar(dt){
   // mundo ordenado por profundidad
   const pj=personaje(T,s,wind);
   // al viajar, el viajero cruza la niebla: se dibuja encima de ella, velado (abajo)
-  const todos=[...W.mundo, ...(W.paseo?[]:pj.sps)].sort((a,b)=>a.y-b.y);
+  const todos=[...W.mundo, ...andantes(), ...(W.paseo?[]:pj.sps)].sort((a,b)=>a.y-b.y);
   if(pj.malla){ // la figura con esqueleto se dibuja aparte, en su lugar de profundidad
     const corte=todos.findIndex(o=>o.y>pj.malla.y), n=corte<0?todos.length:corte;
     const antes=[], despues=[]; todos.forEach((o,i)=>(i<n?antes:despues).push(...o.d));

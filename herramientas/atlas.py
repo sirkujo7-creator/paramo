@@ -20,7 +20,7 @@ RAIZ = os.path.join(os.path.dirname(__file__), '..')
 MARGEN = 6           # píxeles transparentes alrededor de cada pieza
 ESCALA_FIGURAS = .6
 # hojas de animación: el centro horizontal de cada cuadro es el del torso, no el de las piernas abiertas
-CENTRAR_TORSO = {'personaje-camina', 'personaje-camina-espalda', 'patron-camina', 'ruben-camina', 'wilson-camina', 'yesenia-camina'}
+CENTRAR_TORSO = {'abelardo-camina', 'mula-camina', 'perro-camina', 'personaje-camina', 'personaje-camina-espalda', 'patron-camina', 'ruben-camina', 'wilson-camina', 'yesenia-camina'}
 # hojas que ChatGPT entregó con un resplandor semitransparente alrededor de cada objeto
 CON_RESPLANDOR = {'fuego-materiales'}  # las figuras animadas vienen a unos 1.500 px de alto
 ANCHO = 4096         # ancho del atlas
@@ -30,7 +30,11 @@ ANCHO = 4096         # ancho del atlas
 SOLO_MAYOR = {'pala'}
 REJILLA = {'patron-calla': (3, 2), 'patron-camina': (6, 2), 'patron-habla': (3, 2),
            'ruben': (3, 2), 'matilde': (3, 2), 'wilson': (3, 2), 'yesenia': (3, 2),
-           'ruben-camina': (6, 1), 'wilson-camina': (6, 1), 'yesenia-camina': (6, 1)}
+           'ruben-camina': (6, 1), 'wilson-camina': (6, 1), 'yesenia-camina': (6, 1),
+           'abelardo': (3, 2), 'abelardo-camina': (6, 1), 'mula-camina': (6, 1), 'perro': (4, 2), 'perro-camina': (6, 2)}
+
+# hojas con cortes verticales a mano (x en píxeles): figuras unidas por un resplandor, de anchos desiguales
+CORTES = {'recuerdos-aurora': [0, 388, 694, 1126, 1440, 1725, 2172]}
 
 # hoja: (nombres en orden de lectura, escala, umbral de alfa, celda de detección, unión)
 HOJAS = {
@@ -69,6 +73,17 @@ HOJAS = {
     'yesenia-camina': (['yesenia-camina1','yesenia-camina2','yesenia-camina3','yesenia-camina4','yesenia-camina5','yesenia-camina6'], .6, 40, 4, 3),
     'patron-camina': (['habla-camina1','habla-camina2','habla-camina3','habla-camina4','habla-camina5','habla-camina6',
                        'calla-camina1','calla-camina2','calla-camina3','calla-camina4','calla-camina5','calla-camina6'], 1, 40, 4, 3),
+    # don Abelardo, el arriero, sus mulas y el perro criollo
+    'abelardo': (['abelardo-ruana', 'abelardo-dibuja', 'abelardo-panela', 'abelardo-sombrero', 'abelardo-espalda', 'abelardo-cansado'], .7, 40, 4, 3),
+    'abelardo-camina': (['abelardo-camina1','abelardo-camina2','abelardo-camina3','abelardo-camina4','abelardo-camina5','abelardo-camina6'], .6, 40, 4, 3),
+    'mulas': (['mula-castana', 'mula-castana-come', 'mula-gris', 'mula-gris-echada'], .6, 40, 2, 1),
+    'mula-camina': (['mula-camina1','mula-camina2','mula-camina3','mula-camina4','mula-camina5','mula-camina6'], .6, 40, 4, 3),
+    'perro': (['perro-pie', 'perro-acerca', 'perro-sentado', 'perro-duerme', 'perro-come', 'perro-enfermo', 'perro-ladra', 'perro-viejo'], .6, 40, 4, 3),
+    'perro-camina': (['perro-camina1','perro-camina2','perro-camina3','perro-camina4','perro-camina5','perro-camina6',
+                      'perro-trota1','perro-trota2','perro-trota3','perro-trota4','perro-trota5','perro-trota6'], .6, 40, 4, 3),
+    # Aurora: lo que dejó y lo que se recuerda de ella
+    'aurora-objetos': (['carpa-aurora', 'cuaderno-plastico', 'lata', 'cruz', 'mochila-escarcha', 'termometro', 'cintas', 'boton'], .5, 40, 4, 3),
+    'recuerdos-aurora': (['aurora-mide', 'aurora-frasco', 'aurora-escribe', 'aurora-golpea', 'aurora-perro', 'aurora-descansa'], .6, 40, 4, 3),
 }
 
 def limpiar(pieza):
@@ -174,7 +189,9 @@ def recortar_hojas():
     for hoja, (nombres, escala, umbral, celda, unir) in HOJAS.items():
         ruta = os.path.join(RAIZ, 'arte', 'sprites', hoja + '.png')
         im = Image.open(ruta).convert('RGBA')
-        if hoja in REJILLA:
+        if hoja in CORTES:
+            xs = CORTES[hoja]; cajas = [(xs[i], 0, xs[i + 1] - xs[i], im.height) for i in range(len(xs) - 1)]
+        elif hoja in REJILLA:
             nc, nf = REJILLA[hoja]; cw, cf = im.width / nc, im.height / nf
             cajas = [(round(c * cw), round(f * cf), round(cw), round(cf)) for f in range(nf) for c in range(nc)]
         else:

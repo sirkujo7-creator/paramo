@@ -289,3 +289,9 @@ Además del suelo de cada zona (segunda tanda), cada zona lleva un **primer plan
 | `sprites/iconos-barras.png` | Cuatro íconos pintados, mismo estilo, separados sobre fondo transparente: un cuerpo humano sencillo; una gota de agua con una papa al lado; una llama; un ojo abierto. Planos, legibles a tamaño pequeño, sin texto. |
 | `capas/titulo.png` | Pantalla de título: el páramo al amanecer en plano general, enorme, con una figura pequeña y una moto varada; espacio libre arriba para el título. Formato vertical 4:5, sin texto. |
 | `capas/cuaderno-mapa.png` | Una doble página del cuaderno de Aurora con un mapa dibujado a lápiz del páramo: la laguna, el risco, la turbera, el frailejonal y el alero; anotaciones ilegibles como garabatos, sin letras legibles. |
+
+## Personas que caminan y objetos a tamaño real (motor)
+
+- Una persona de una carta puede entrar caminando: `personas:[{ n:'abelardo-ruana', x, y, anda:{ desde:440, cuadros:'abelardo-camina', avance:.9, fps:6, espera:0 } }]`. Usa los cuadros `cuadros1…6` de su hoja de caminata, avanza al ritmo de sus pasos y al llegar queda en su postura `n`. `avance` es lo que se desplaza por ciclo en alturas de la figura (gente ~.9; mula ~1.1; perro ~1.5).
+- Un objeto (`cosas`) se mide con `alto`: su altura real en estaturas de persona (1 = 1,70 m). Ej.: carpa .65, cruz .45, mochila .3, lata .08. `upx` queda solo para los objetos antiguos.
+- Las estaturas de cada hoja de personas, mulas y perro viven en `ALTO_DE_PIE` (js/motor.js).

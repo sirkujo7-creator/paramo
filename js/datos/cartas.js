@@ -104,7 +104,7 @@ const CARTAS = [
 
 /* =========================== EL FRAILEJONAL =========================== */
 { id:'frailejonal-carpa', zonas:['frailejonal'], peso:6, unaVez:true, tema:'historia',
-  escena:{ postura:'agachado' , cosas:[{n:'carpa-aurora',x:290,y:372,upx:.2}] },
+  escena:{ postura:'agachado' , cosas:[{n:'carpa-aurora',x:300,y:368,alto:.65},{n:'mochila-escarcha',x:350,y:392,alto:.3},{n:'cuaderno-plastico',x:250,y:410,alto:.1}] },
   texto:'Entre dos frailejones gigantes hay una carpa verde, desteñida, con los vientos podridos. Adentro: un saco de dormir comido por los ratones y un cuaderno envuelto en una bolsa de plástico.',
   izq:{ t:'Llevarte el cuaderno y la lona', fx:{mente:8}, flag:'cuaderno', da:['lona'],
         c:'En la primera hoja dice «Aurora — Censo de Espeletia, páramo de la Niebla». Debajo, una lista de nombres tachados que no son nombres de plantas: «viajero 1, viajero 2…». Escribes el tuyo: viajero {viajero}.' },
@@ -137,7 +137,7 @@ const CARTAS = [
 
 /* ---------- Cuaderno de Aurora: una página por carta ---------- */
 { id:'aurora-crecer', zonas:['frailejonal','refugio','turbera'], requiere:{flag:'cuaderno'}, pagina:'crecer', peso:2, tema:'historia',
-  escena:{ postura:'escribir' },
+  escena:{ postura:'escribir', personas:[{n:'aurora-mide',x:322,y:368}] },
   texto:'«Marqué cuarenta frailejones con alambre. El más alto pasa de tres metros. Si crecen de 1 a 4 cm por año, este ya estaba aquí cuando mi abuela nació.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:7, cuerpo:-2}, c:'Su letra es redonda, tranquila. Hay dibujos de hojas a lápiz en los márgenes.' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'Arrancas la hoja con cuidado. El papel seco es lo mejor para prender fuego. Aun así te pesa.' },
@@ -145,7 +145,7 @@ const CARTAS = [
   fuente:'Estudio de lesiones en frailejones de Cundinamarca (tasa de crecimiento de Espeletia)', aprende:'frailejon-edad' },
 
 { id:'aurora-esponja', zonas:['*'], requiere:{flag:'cuaderno'}, pagina:'esponja', peso:2, tema:'historia',
-  escena:{ postura:'escribir' },
+  escena:{ postura:'escribir', personas:[{n:'aurora-frasco',x:320,y:372}] },
   texto:'«Exprimí un puñado de Sphagnum seco al sol y lo dejé en agua. Pesó veinte veces más. Toda esta turbera es eso: un tanque. Si se rompe, se vacía.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:7, cuerpo:-2}, c:'Hay una mancha de barro en la esquina, con la forma de un dedo.' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'El papel cruje. Lo doblas y lo guardas junto a los fósforos.' },
@@ -161,7 +161,7 @@ const CARTAS = [
   fuente:'Instituto Humboldt, Biodiversidad 2015 (ficha 407)', aprende:'paramo-agua' },
 
 { id:'aurora-helada', zonas:['*'], requiere:{flag:'cuaderno'}, pagina:'helada', peso:2, tema:'historia',
-  escena:{ postura:'escribir' },
+  escena:{ postura:'escribir', cosas:[{n:'termometro',x:262,y:412,alto:.12}] },
   texto:'«Termómetro de mínima, 5 a. m.: bajo cero otra vez. A mediodía, sol que quema. Aquí se vive el invierno cada noche y el verano cada día.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:7, cuerpo:-2}, c:'Hay una columna de números con fechas. Las últimas filas están vacías.' },
   der:{ t:'Usar la hoja como yesca', fx:{mente:-5}, flag:'yesca-seca', c:'Los números de Aurora arderán bien.' },
@@ -195,7 +195,7 @@ const CARTAS = [
   der:{ t:'Usar la hoja como yesca', fx:{mente:-6}, flag:'yesca-seca', c:'La ironía no se te escapa.' } },
 
 { id:'aurora-temblor', zonas:['*'], requiere:{flag:'cuaderno', paginasMin:4}, pagina:'temblor', peso:1.5, tema:'historia',
-  escena:{ postura:'escribir' },
+  escena:{ postura:'escribir', personas:[{n:'aurora-escribe',x:322,y:372}] },
   texto:'«Hoy dejé de temblar. Qué alivio. Tengo calor, mucho. Creo que mañana bajo.» — Aurora. Es la última fecha escrita.',
   izq:{ t:'Seguir leyendo', fx:{mente:-8}, flag:'sabe-temblor', c:'Después de esa frase, nada. Pasas las hojas en blanco hasta el final, por si acaso.' },
   der:{ t:'Cerrar el cuaderno', fx:{mente:-4}, flag:'sabe-temblor', c:'Lo cierras despacio. Sabes cómo termina esa frase, aunque ella no lo supiera.' },
@@ -340,7 +340,7 @@ const CARTAS = [
 
 /* =========================== EL PERRO =========================== */
 { id:'perro-lejos', zonas:['*'], momentos:[0,1,2,3], requiere:{diaMin:2, sinFlag:'perro-visto'}, peso:3, unaVez:true, tema:'perro',
-  escena:{ postura:'pie' , personas:[{n:'perro-lejos',x:330,y:350}] },
+  escena:{ postura:'pie' , personas:[{n:'perro-pie',x:330,y:350,flip:true,anda:{desde:440,cuadros:'perro-camina',avance:1.5}}] },
   texto:'A unos cien metros, un perro criollo te mira. Flaco, de orejas caídas, con un collar de cabuya. Cuando das un paso hacia él, retrocede uno.',
   izq:{ t:'Dejarle algo de tu comida', fx:{agua:-6}, flag:['perro-visto','perro-confia'],
         c:'Pones un pedazo en una piedra y te alejas. Cuando miras de nuevo, la piedra está vacía.' },
@@ -348,7 +348,7 @@ const CARTAS = [
         c:'Sigues tu camino. Un rato después lo ves otra vez, siempre a la misma distancia.' } },
 
 { id:'perro-acerca', zonas:['*'], requiere:{flag:'perro-confia', sinFlag:'perro'}, peso:3, unaVez:true, tema:'perro',
-  escena:{ postura:'agachado' , personas:[{n:'perro-acerca',x:252,y:394,flip:true}] },
+  escena:{ postura:'agachado' , personas:[{n:'perro-acerca',x:252,y:394,flip:true,anda:{desde:440,cuadros:'perro-camina',avance:1.5,fps:6}}] },
   texto:'El perro se acerca de lado, con la cola baja. Huele tus botas. Tiene una oreja rota y las costillas marcadas.',
   izq:{ t:'Dejar que se quede', fx:{mente:12}, flag:'perro',
         c:'Se echa a tu lado como si siempre hubiera sido así. Le pones nombre sin pensarlo.' },
@@ -366,7 +366,7 @@ const CARTAS = [
   fuente:'Manual Merck de Veterinaria, Chocolate Toxicosis in Animals', aprende:'perro-chocolate' },
 
 { id:'perro-noche', zonas:['*'], momentos:[4], noche:[1,2], requiere:{flag:'perro'}, peso:3, tema:'perro',
-  escena:{ postura:'sentado' , personas:[{n:'perro-duerme',x:244,y:408}] },
+  escena:{ postura:'sentado' , personas:[{n:'perro-duerme',x:244,y:408},{n:'aurora-perro',x:340,y:346}] },
   texto:'La noche se cierra. El perro da tres vueltas y se acuesta contra tu espalda. Respira rápido. Está caliente.',
   izq:{ t:'Abrazarlo', fx:{calor:10, mente:8},
         c:'Te duermes con la mano en su lomo. A medianoche gruñe hacia la oscuridad y te despierta: estabas rodando fuera del pajonal.' },
@@ -391,7 +391,7 @@ const CARTAS = [
         c:'Pones las manos sobre las piedras. Alguien estuvo aquí hace una hora.' } },
 
 { id:'abelardo-encuentro', zonas:['*'], momentos:[1,2,3], requiere:{flag:'abelardo-rastro', huellaMax:3}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'pie', niebla:.5 , personas:[{n:'abelardo-ruana',x:296,y:382,flip:true}], cosas:[{n:'mula-castana',x:350,y:372,upx:.2,flip:true}] },
+  escena:{ postura:'pie', niebla:.5 , personas:[{n:'abelardo-ruana',x:252,y:388,flip:true,anda:{desde:440,cuadros:'abelardo-camina',fps:6}},{n:'mula-castana',x:322,y:396,flip:true,anda:{desde:520,cuadros:'mula-camina',avance:1.1,fps:6}}] },
   texto:'De la niebla sale un hombre viejo de ruana, con sombrero y dos mulas cargadas. Te mira de arriba abajo. «¿Usté de dónde salió?»',
   izq:{ t:'Contarle todo', fx:{mente:12, agua:15, calor:8}, flag:'abelardo', fosforos:4, confianza:{abelardo:1},
         c:'Escucha sin interrumpir. Te pasa una botella de aguapanela todavía tibia y una caja de fósforos envuelta en plástico. «Abelardo», dice, y te da la mano.' },
@@ -407,7 +407,7 @@ const CARTAS = [
         sino:{ t:'Grabarlo en la memoria', fx:{mente:8}, flag:'ruta-abelardo', c:'Lo repites en voz alta tres veces.' } } },
 
 { id:'abelardo-aurora', zonas:['*'], requiere:{flag:['abelardo','cuaderno'], huellaMax:2, confianzaMin:{abelardo:0}}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'sentado', fogata:true, fuego:.8 , personas:[{n:'abelardo-panela',x:312,y:398,flip:true}] },
+  escena:{ postura:'sentado', fogata:true, fuego:.8 , personas:[{n:'abelardo-panela',x:312,y:398,flip:true},{n:'mula-castana-come',x:366,y:360,flip:true}] },
   texto:'Junto al fuego, don Abelardo mira el cuaderno. «La doctora Aurora. Contaba frailejones, uno por uno. Un invierno no bajó.» Se queda callado. «Yo sé dónde la encontraron.»',
   izq:{ t:'Pedirle que te lleve', fx:{mente:6}, flag:['abelardo-aurora','abelardo-confia'],
         c:'Lo piensa mucho. «Cuando el páramo lo deje», dice. Entiendes que te está midiendo.' },
@@ -415,7 +415,7 @@ const CARTAS = [
         c:'Él agradece el silencio. Te deja la mitad de su panela.' } },
 
 { id:'abelardo-se-va', zonas:['*'], requiere:{flag:'abelardo-rastro', huellaMin:4}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'pie', niebla:.5 , personas:[{n:'abelardo-espalda',x:300,y:362}], cosas:[{n:'mula-gris',x:340,y:358,upx:.2}] },
+  escena:{ postura:'pie', niebla:.5 , personas:[{n:'abelardo-espalda',x:300,y:362},{n:'mula-gris',x:344,y:356}] },
   texto:'El arriero aparece entre la niebla con sus mulas. Mira los frailejones pelados, la turbera rota. Luego te mira a ti. No dice nada.',
   izq:{ t:'Pedirle ayuda', fx:{mente:-10}, flag:'abelardo-perdido',
         c:'Arrea las mulas y sigue de largo. La niebla se lo traga en diez pasos.' },
@@ -1056,7 +1056,7 @@ const CARTAS = [
         c:'Matilde nota el silencio. «Usted sabe algo.» No insiste. Eso duele más.' } },
 
 { id:'abelardo-tarde', zonas:['*'], momentos:[4], noche:[0,1], requiere:{flag:'abelardo-confia', hiloMin:{aurora:1}, sinSecreto:'abelardo-tarde'}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'sentado', fogata:true, fuego:.7 , personas:[{n:'abelardo-cansado',x:312,y:400,flip:true}] },
+  escena:{ postura:'sentado', fogata:true, fuego:.7 , personas:[{n:'abelardo-cansado',x:300,y:400,flip:true},{n:'mula-gris-echada',x:368,y:360,flip:true},{n:'aurora-descansa',x:104,y:356}] },
   texto:'Don Abelardo habla mirando el fuego. «Yo tenía que pasar ese día. Se me enfermó una vaca a los Guzmán y me quedé. Llegué al otro día.» Se le quiebra la voz. «La encontré sentadita, como descansando. Yo puse la cruz.»',
   izq:{ t:'Decirle que no fue su culpa', fx:{mente:4}, secreto:'abelardo-tarde', confianza:{abelardo:1},
         c:'«Eso me digo», contesta. «Pero las vacas se mueren todos los días y la doctora era una sola.»' },
@@ -1081,7 +1081,7 @@ const CARTAS = [
         c:'La lucecita de una linterna sube por la ladera, se hace pequeña y desaparece. Sabes que no es real. La sigues con los ojos igual.' } },
 
 { id:'recuerdo-piedras', zonas:['risco'], momentos:[1,2,3], requiere:{secreto:'wilson-la-vio'}, peso:3, unaVez:true, tema:'historia',
-  escena:{ postura:'visera', niebla:.3 , cosas:[{n:'cintas',x:250,y:400,upx:.1}] },
+  escena:{ postura:'visera', niebla:.3 , cosas:[{n:'cintas',x:250,y:404,alto:.1}] },
   texto:'Siguiendo las piedras paradas que dijo Wilson, encuentras entre dos rocas un botón verde de chaqueta y, más arriba, una cinta de marcar plantas, desteñida, amarrada a un frailejón.',
   izq:{ t:'Seguir las cintas', fx:{cuerpo:-6, mente:6}, flag:'camino-aurora',
         c:'Hay una cada cincuenta pasos. Aurora marcaba el camino de vuelta. Las cintas suben hacia un pliegue de roca que no se ve desde abajo.' },
@@ -1099,7 +1099,7 @@ const CARTAS = [
 
 { id:'cruz-matilde', hilo:'aurora', zonas:['risco'], requiere:{hilo:{aurora:4}, flag:'matilde-sabe', paginasMin:4}, peso:7, unaVez:true, tema:'historia',
   escena:{ postura:'agachado', niebla:.3 , ilustracion:'momento-cruz', personas:[{n:'matilde-rodillas',x:290,y:404,flip:true,sinIlustracion:true}] },
-  texto:'Matilde sube contigo por las piedras paradas. En un pliegue entre rocas, protegido del viento, hay una cruz de palo y una lata oxidada. Adentro, una hoja doblada: «Al que llegue: el censo está a medias». Matilde se arrodilla. Tarda mucho en hablar.',
+  texto:'Matilde sube contigo por las piedras paradas. Don Abelardo viene detrás, con el sombrero en la mano. En un pliegue entre rocas, protegido del viento, hay una cruz de palo y una lata oxidada. Adentro, una hoja doblada: «Al que llegue: el censo está a medias». Matilde se arrodilla. Tarda mucho en hablar.',
   izq:{ t:'Quedarte a terminar el censo', final:'quedarse', avanza:'aurora',
         c:'«Yo subo cada año», dice Matilde. «Ahora voy a tener a quién traerle flores vivo.»' },
   der:{ t:'Bajar con ella y contarlo abajo', fx:{mente:20}, flag:['ruta-abelardo','cruz-vista'], avanza:'aurora', pagina:'censo',
@@ -1113,7 +1113,7 @@ const CARTAS = [
   der:{ t:'Correr al claro más alto', fx:{cuerpo:-10}, prueba:{ p:.45, bien:{ final:'rescate' }, mal:{ fx:{mente:-20}, c:'Cuando llegas al claro, es un punto sobre el risco. Luego nada.' } } } },
 
 { id:'aurora-lugar', zonas:['risco','frailejonal'], requiere:{flag:['abelardo-aurora','abelardo-confia'], paginasMin:6, huellaMax:2}, peso:6, unaVez:true, tema:'historia',
-  escena:{ postura:'agachado', niebla:.3 , personas:[{n:'abelardo-sombrero',x:300,y:390,flip:true}], cosas:[{n:'cruz',x:236,y:404,upx:.16},{n:'lata',x:256,y:410,upx:.08}] },
+  escena:{ postura:'agachado', niebla:.3 , personas:[{n:'abelardo-sombrero',x:300,y:390,flip:true}], cosas:[{n:'cruz',x:236,y:404,alto:.45},{n:'lata',x:258,y:412,alto:.08}] },
   texto:'Don Abelardo te lleva hasta un pliegue entre rocas, protegido del viento. Hay una cruz de palo y, en una lata oxidada, una hoja doblada: la última página del cuaderno. Dice: «Al que llegue: el censo está a medias».',
   izq:{ t:'Quedarte a terminarlo', final:'quedarse',
         c:'Don Abelardo asiente. «Yo subo cada quince días», dice. «Le traigo panela.»' },

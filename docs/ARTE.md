@@ -294,4 +294,7 @@ Además del suelo de cada zona (segunda tanda), cada zona lleva un **primer plan
 
 - Una persona de una carta puede entrar caminando: `personas:[{ n:'abelardo-ruana', x, y, anda:{ desde:440, cuadros:'abelardo-camina', avance:.9, fps:6, espera:0 } }]`. Usa los cuadros `cuadros1…6` de su hoja de caminata, avanza al ritmo de sus pasos y al llegar queda en su postura `n`. `avance` es lo que se desplaza por ciclo en alturas de la figura (gente ~.9; mula ~1.1; perro ~1.5).
 - Un objeto (`cosas`) se mide con `alto`: su altura real en estaturas de persona (1 = 1,70 m). Ej.: carpa .65, cruz .45, mochila .3, lata .08. `upx` queda solo para los objetos antiguos.
-- Las estaturas de cada hoja de personas, mulas y perro viven en `ALTO_DE_PIE` (js/motor.js).
+- Las estaturas de cada hoja de personas, mulas, perros y la osa viven en `ALTO_DE_PIE` (js/motor.js).
+- Lo que está tendido en el suelo y se dibujó visto desde arriba (huellas) se aplasta con `aplasta` (.55 ≈ visto en perspectiva): `cosas:[{ n:'huella-oso', x, y, alto:.28, aplasta:.55 }]`.
+- `foco:[x, y, zoom]` en la escena de una carta acerca la cámara a un detalle (huellas ×3,2; animales ×1,7). La carta siguiente sin `foco` la suelta.
+- Por profundidad: a y < 360 las figuras quedan detrás de los frailejones del fondo; los animales van entre y 370 y 410.

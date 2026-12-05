@@ -1,7 +1,7 @@
 /* Generado por herramientas/atlas.py a partir de arte/sprites/*.png.
    Cada pieza: [x, y, ancho, alto, página] en píxeles de su página (ATLAS_PAGINAS). */
-const ATLAS_PAGINAS = ['atlas.webp', 'atlas-mineros.webp', 'atlas-aurora.webp'];
-const ATLAS_TAMS = [[4096,2904], [4096,1528], [4096,1032]];
+const ATLAS_PAGINAS = ['atlas.webp', 'atlas-mineros.webp', 'atlas-aurora.webp', 'atlas-fauna.webp'];
+const ATLAS_TAMS = [[4096,2904], [4096,1528], [4096,1032], [4096,460]];
 const ATLAS_TAM = ATLAS_TAMS[0];   // la página base (mallas y escenas táctiles)
 const ATLAS = {
   'frailejon1':[0,0,458,845,0],
@@ -201,5 +201,28 @@ const ATLAS = {
   'perro-trota3':[1654,882,235,140,2],
   'perro-duerme':[1889,882,205,125,2],
   'boton':[2094,882,118,116,2],
-  'perro-enfermo':[2212,882,268,92,2]
+  'perro-enfermo':[2212,882,268,92,2],
+  'oso-pie':[0,0,161,299,3],
+  'huella-bota':[161,0,222,276,3],
+  'huella-oso':[383,0,244,270,3],
+  'huella-mula':[627,0,212,256,3],
+  'huella-venado':[839,0,192,244,3],
+  'huella-perro':[1031,0,212,240,3],
+  'oso-come':[1243,0,279,218,3],
+  'jauria-rayado-grune':[1522,0,208,200,3],
+  'oso-cria':[1730,0,289,194,3],
+  'jauria-blanco-come':[2019,0,304,189,3],
+  'oso-anda':[2323,0,301,179,3],
+  'oso-echada':[2624,0,262,169,3],
+  'oso-huye':[2886,0,312,164,3],
+  'jauria-blanco':[3198,0,283,164,3],
+  'jauria-rayado':[3481,0,264,162,3],
+  'jauria-negro-corre':[3745,0,299,161,3],
+  'jauria-negro':[0,299,284,160,3],
+  'oso-camina2':[284,299,239,137,3],
+  'oso-camina1':[523,299,233,136,3],
+  'oso-camina3':[756,299,220,134,3],
+  'oso-camina4':[976,299,238,134,3],
+  'oso-camina5':[1214,299,225,133,3],
+  'oso-camina6':[1439,299,240,132,3]
 };

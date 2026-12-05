@@ -285,8 +285,8 @@ const ORDEN_DESNUDOS=[9,11,8,10,1,3,4,15,0,6,12];
 const ALTO_DE_PIE = { 'calla-':314/1.04, 'calla-camina':362/1.04, 'habla-':353/1.02, 'habla-camina':344/1.02,
   'ruben-':365/.98, 'ruben-camina':386/.98, 'wilson-':363/1.02, 'wilson-camina':401/1.02, 'yesenia-':346/.94, 'yesenia-camina':396/.94,
   'matilde-':354/.95, 'abelardo-':349/.96, 'abelardo-camina':384/.96,
-  'mula-':315/1.02, 'mula-camina':193/1.0, 'perro-':214/.5, 'perro-camina':157/.5, 'perro-trota':148/.48,
-  'aurora-':292 };   // perro criollo: la cabeza a la altura de la cadera; mula cargada: tan alta como una persona
+  'mula-':315/1.02, 'mula-camina':193/1.0, 'perro-':214/.5, 'perro-camina':157/.5, 'perro-trota':148/.48,   // perro criollo: la cabeza a la altura de la cadera; mula cargada: tan alta como una persona
+  'aurora-':292, 'oso-':179/.5, 'oso-camina':135/.5, 'jauria-':162/.36 };   // osa andina: a cuatro patas ~85 cm hasta la cabeza; de pie ~1,4 m 
 function upxPersona(n){
   let ref=0, largo=-1;
   for(const k in ALTO_DE_PIE) if(n.startsWith(k)&&k.length>largo){ largo=k.length; ref=ALTO_DE_PIE[k]; }
@@ -311,7 +311,7 @@ function construirMundo(){
   // cosas: alto = su altura real en estaturas de persona (1 = 1,70 m); si no, upx (antiguo)
   (c.cosas||[]).forEach(p=>{ if(!ATLAS[p.n]) return;
     const upx=p.alto ? p.alto*712*UPX.persona/ATLAS[p.n][3] : (p.upx||.1)*.5;
-    lista.push(sprite(p.n,p.x,p.y,upx,{flip:p.flip,viento:0})); });
+    lista.push(sprite(p.n,p.x,p.y,upx,{flip:p.flip,viento:0,esY:p.aplasta})); });   // aplasta: lo que está tendido en el suelo (huellas), visto en perspectiva
   W.mundo=lista;
   lista.forEach(o=>paginaTex(o.pg)); W.andan.forEach(({p})=>paginaTex(ATLAS[p.n][4]||0));   // pide ya las páginas que la escena usa
 }
@@ -526,10 +526,12 @@ function aplicar(cfg,m){
   W.fuegoObj=c.fuego; W.fuego=c.fuego;
   const fg=((SUELOS[c.ilustracion]||SUELOS[c.suelo||'suelo']||{}).fogata)||SUELOS.suelo.fogata; FOGATA[0]=fg[0]; FOGATA[1]=fg[1];
   W.open=0; W.openT=c.abrir?0:-1;
+  // foco: [x, y, zoom] acerca la cámara a un detalle de la carta (una huella, un objeto pequeño)
+  if(c.foco){ enfocar(c.foco); W.focoCarta=true; } else if(W.focoCarta){ W.focoCarta=false; enfocar(null); }
   if(!antes||antes.pajonal!==c.pajonal||antes.suelo!==c.suelo) generarPajonal(c.pajonal*(quality<1?.6:1));
   construirMundo();
 }
-// cfg: { postura, fuego (0-1), fogata, moto, frailejones, pajonal, desnudos, viento, rafagas, niebla, abrir, lluvia, rachas }
+// cfg: { postura, foco, fuego (0-1), fogata, moto, frailejones, pajonal, desnudos, viento, rafagas, niebla, abrir, lluvia, rachas }
 // m: momento del día (0 madrugada … 4 noche)
 function escena(cfg,m,inmediato){
   if(!W.luz) return;

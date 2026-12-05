@@ -20,7 +20,7 @@ RAIZ = os.path.join(os.path.dirname(__file__), '..')
 MARGEN = 6           # píxeles transparentes alrededor de cada pieza
 ESCALA_FIGURAS = .6
 # hojas de animación: el centro horizontal de cada cuadro es el del torso, no el de las piernas abiertas
-CENTRAR_TORSO = {'abelardo-camina', 'mula-camina', 'perro-camina', 'personaje-camina', 'personaje-camina-espalda', 'patron-camina', 'ruben-camina', 'wilson-camina', 'yesenia-camina'}
+CENTRAR_TORSO = {'oso-camina', 'abelardo-camina', 'mula-camina', 'perro-camina', 'personaje-camina', 'personaje-camina-espalda', 'patron-camina', 'ruben-camina', 'wilson-camina', 'yesenia-camina'}
 # hojas que ChatGPT entregó con un resplandor semitransparente alrededor de cada objeto
 CON_RESPLANDOR = {'fuego-materiales'}  # las figuras animadas vienen a unos 1.500 px de alto
 ANCHO = 4096         # ancho del atlas
@@ -31,10 +31,11 @@ SOLO_MAYOR = {'pala'}
 REJILLA = {'patron-calla': (3, 2), 'patron-camina': (6, 2), 'patron-habla': (3, 2),
            'ruben': (3, 2), 'matilde': (3, 2), 'wilson': (3, 2), 'yesenia': (3, 2),
            'ruben-camina': (6, 1), 'wilson-camina': (6, 1), 'yesenia-camina': (6, 1),
-           'abelardo': (3, 2), 'abelardo-camina': (6, 1), 'mula-camina': (6, 1), 'perro': (4, 2), 'perro-camina': (6, 2)}
+           'abelardo': (3, 2), 'abelardo-camina': (6, 1), 'mula-camina': (6, 1), 'perro': (4, 2), 'perro-camina': (6, 2),
+           'oso': (3, 2), 'oso-camina': (6, 1), 'jauria': (3, 2)}
 
 # hojas con cortes verticales a mano (x en píxeles): figuras unidas por un resplandor, de anchos desiguales
-CORTES = {'recuerdos-aurora': [0, 388, 694, 1126, 1440, 1725, 2172]}
+CORTES = {'recuerdos-aurora': [0, 388, 694, 1126, 1440, 1725, 2172], 'huellas': [0, 496, 875, 1295, 1710, 2172]}
 
 # hoja: (nombres en orden de lectura, escala, umbral de alfa, celda de detección, unión)
 HOJAS = {
@@ -84,6 +85,11 @@ HOJAS = {
     # Aurora: lo que dejó y lo que se recuerda de ella
     'aurora-objetos': (['carpa-aurora', 'cuaderno-plastico', 'lata', 'cruz', 'mochila-escarcha', 'termometro', 'cintas', 'boton'], .5, 40, 4, 3),
     'recuerdos-aurora': (['aurora-mide', 'aurora-frasco', 'aurora-escribe', 'aurora-golpea', 'aurora-perro', 'aurora-descansa'], .6, 40, 4, 3),
+    # fauna: la osa andina, los perros asilvestrados y las huellas en el barro
+    'oso': (['oso-anda', 'oso-pie', 'oso-come', 'oso-echada', 'oso-cria', 'oso-huye'], .6, 40, 4, 3),
+    'oso-camina': (['oso-camina1','oso-camina2','oso-camina3','oso-camina4','oso-camina5','oso-camina6'], .6, 40, 4, 3),
+    'jauria': (['jauria-negro', 'jauria-rayado', 'jauria-blanco', 'jauria-negro-corre', 'jauria-rayado-grune', 'jauria-blanco-come'], .6, 40, 4, 3),
+    'huellas': (['huella-oso', 'huella-venado', 'huella-perro', 'huella-mula', 'huella-bota'], .5, 40, 4, 3),
 }
 
 def limpiar(pieza):
@@ -186,12 +192,13 @@ def centrar_torso(p, umbral):
 
 # páginas del atlas: cada una es una imagen aparte que el motor carga cuando una escena la pide.
 # La base (viajero, paisaje, fuego, manos, mallas) se carga al inicio; las demás, solo si hacen falta.
-PAGINAS = ['base', 'mineros', 'aurora']
+PAGINAS = ['base', 'mineros', 'aurora', 'fauna']
 PAGINA_DE = {
     'mineros': ['motos-patron', 'campamento-objetos', 'patron-calla', 'patron-habla', 'patron-camina',
                 'ruben', 'wilson', 'yesenia', 'ruben-camina', 'wilson-camina', 'yesenia-camina'],
     'aurora':  ['matilde', 'abelardo', 'abelardo-camina', 'mulas', 'mula-camina', 'perro', 'perro-camina',
                 'aurora-objetos', 'recuerdos-aurora'],
+    'fauna':   ['oso', 'oso-camina', 'jauria', 'huellas'],
 }
 def pagina(hoja):
     for pg, hojas in PAGINA_DE.items():

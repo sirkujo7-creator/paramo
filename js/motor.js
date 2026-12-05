@@ -310,7 +310,7 @@ function construirMundo(){
     if(p.anda&&ATLAS[p.anda.cuadros+'1']) W.andan.push({ p, t0:T });          // entra caminando: se dibuja cuadro a cuadro
     else lista.push(sprite(p.n,p.x,p.y,p.upx||upxPersona(p.n),{flip:p.flip,viento:0,s:p.s})); });
   // cosas: alto = su altura real en estaturas de persona (1 = 1,70 m); si no, upx (antiguo)
-  (c.cosas||[]).forEach(p=>{ if(!ATLAS[p.n]) return;
+  (c.cosas||[]).forEach(p=>{ if(!ATLAS[p.n]||(p.sinIlustracion&&pintada)) return;
     const upx=p.alto ? p.alto*712*UPX.persona/ATLAS[p.n][3] : (p.upx||.1)*.5;
     lista.push(sprite(p.n,p.x,p.y,upx,{flip:p.flip,viento:0,esY:p.aplasta})); });   // aplasta: lo que está tendido en el suelo (huellas), visto en perspectiva
   W.mundo=lista;
@@ -597,7 +597,8 @@ function dibujar(dt){
   const fuegoNoche=1+L.night*1.2;
   const flicker=W.fuego*(.82+.18*Math.sin(T*23)*Math.sin(T*7.3)+.08*Math.random())*fuegoNoche;
   const frioCam=Math.max(0,Math.min(1,(36-s.calor)/16));
-  W.focoK+=((W.foco?1:0)-W.focoK)*Math.min(1,dt*1.8);
+  const focoVale=W.foco&&!(W.focoCarta&&W.cfg.ilustracion&&opcional(W.cfg.ilustracion));   // si la ilustración pintada llegó, manda ella: sin acercamiento
+  W.focoK+=((focoVale?1:0)-W.focoK)*Math.min(1,dt*1.8);
   const fz=1+(W.focoZ-1)*W.focoK;
   const zoom=(1+.01*Math.sin(T*.21)+W.punch*.022+W.intro*W.flash*.1)*fz;
   // acercamiento: el punto enfocado se lleva hacia el centro de la escena

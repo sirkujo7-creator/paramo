@@ -432,7 +432,7 @@ const CARTAS = [
         c:'Gente con gasolina aquí arriba no está de paseo. Te alejas, aunque te cuesta: es la primera señal de otras personas.' } },
 
 { id:'venado-muerto', zonas:['turbera','frailejonal','laguna'], momentos:[0,1], requiere:{diaMin:2}, peso:1.5, unaVez:true, tema:'jauria',
-  escena:{ postura:'agachado', foco:[128,446,3.2], cosas:[{n:'huella-venado',x:104,y:456,alto:.2,aplasta:.55},{n:'huella-perro',x:146,y:446,alto:.2,aplasta:.55},{n:'huella-perro',x:122,y:436,alto:.2,aplasta:.55,flip:true}] },
+  escena:{ postura:'agachado', ilustracion:'momento-venado', foco:[128,446,3.2], cosas:[{n:'huella-venado',x:104,y:456,alto:.2,aplasta:.55,sinIlustracion:true},{n:'huella-perro',x:146,y:446,alto:.2,aplasta:.55,sinIlustracion:true},{n:'huella-perro',x:122,y:436,alto:.2,aplasta:.55,flip:true,sinIlustracion:true}] },
   texto:'Entre el pajonal, un venado muerto, abierto por la panza. Todavía no huele. Alrededor, el barro está lleno de huellas de perro, muchas, encima de las del venado.',
   izq:{ t:'Cortar un pedazo de la pierna', requiere:{objeto:'navaja'}, fx:{cuerpo:10, mente:-4},
         prueba:{ p:.7, bien:{ c:'Cortas con la navaja a tirones, mirando atrás a cada rato. Te vas con la carne envuelta en la camiseta.' },
@@ -585,6 +585,17 @@ const CARTAS = [
   izq:{ t:'Acurrucarte con la mochila sobre la cabeza', fx:{calor:-8, cuerpo:-3},
         c:'Te encoges como una piedra más. El granizo te golpea la espalda durante veinte minutos.' },
   der:{ t:'Correr a buscar abrigo', fx:{cuerpo:-10, calor:-4}, prueba:{ p:.6, bien:{ c:'Encuentras un frailejón grande y te metes bajo sus hojas.' }, mal:{ flag:'herida', estado:'infeccion', c:'Resbalas en el granizo y te abres la mano contra una piedra.' } } } },
+
+{ id:'clima-rayos', zonas:['turbera','frailejonal','laguna','risco'], momentos:[2,3], requiere:{clima:'granizo'}, peso:2.5, unaVez:true, tema:'frio',
+  escena:{ postura:'tiritar', ilustracion:'momento-tormenta' },
+  texto:'El granizo afloja y empieza lo otro. Un relámpago cae en la cresta de enfrente y el trueno llega casi al mismo tiempo: lo sientes en el pecho. En todo el páramo abierto, lo único más alto que tú es un frailejón solitario a cien pasos.',
+  izq:{ t:'Bajar a la hondonada, lejos del frailejón y del agua', fx:{calor:-8, cuerpo:-6, mente:-4},
+        c:'Bajas medio corriendo, resbalando en el granizo. Te agachas en lo más hondo, sobre la mochila, con los pies juntos. Los rayos caen en las crestas durante media hora. Ninguno baja hasta ti.' },
+  der:{ t:'Refugiarte bajo el frailejón', tEngaño:'Refugiarte: es lo único que hay', fx:{calor:-3},
+        prueba:{ p:.7, bien:{ fx:{mente:-6}, c:'Te pegas al tronco peludo. Los rayos caen en la cresta, uno tras otro, y el frailejón tiembla con cada trueno. Esta vez no le toca.' },
+                 mal:{ fx:{cuerpo:-35, mente:-15}, c:'Un estallido blanco. Cuando abres los ojos estás en el barro, a tres metros, sin oír nada. El frailejón humea partido en dos. Las piernas tardan una eternidad en volver a obedecerte.' } } },
+  salva:'Con tormenta, ningún lugar al aire libre es seguro. Baja de crestas y lomas, aléjate de árboles o frailejones solitarios, del agua y de lo metálico. Bajo un frailejón solitario, el rayo puede saltar de la planta a ti. Agacharse en cuclillas es solo un último recurso y no está probado que proteja. En Colombia murieron por rayo 1.313 personas entre 1997 y 2017, casi 8 de cada 10 en el campo.',
+  fuente:'Servicio Meteorológico Nacional de EE. UU. (NOAA), Backcountry lightning safety; NOLS, Backcountry Lightning Risk Management; Cruz Bernal, Evaluación del riesgo por rayos para Colombia (Universidad Nacional, 2019); El Colombiano', aprende:'rayo' },
 
 { id:'niebla-perdida', zonas:['turbera','frailejonal','laguna'], momentos:[1,2,3], requiere:{clima:'niebla'}, peso:2, tema:'orientacion',
   escena:{ postura:'pie', niebla:.85 },
@@ -1074,7 +1085,7 @@ const CARTAS = [
         c:'Contienes la respiración hasta que te duele. No vuelve a sonar. No duermes más.' } },
 
 { id:'noche-helada', zonas:['*'], momentos:[4], noche:[2], requiere:{clima:'despejado'}, peso:2.5, tema:'noche',
-  escena:{ postura:'dormir' },
+  escena:{ postura:'dormir', ilustracion:'momento-helada' },
   texto:'Antes del alba, el frío llega a lo peor. La escarcha cruje sobre la chaqueta. Sientes los pies como piedras.',
   izq:{ t:'Moverte para calentarte', fx:{calor:6, cuerpo:-5},
         c:'Te levantas, saltas, golpeas los brazos contra el cuerpo hasta que la sangre vuelve a doler en los dedos.' },
@@ -1181,7 +1192,7 @@ const CARTAS = [
 
 /* recuerdos en los lugares donde estuvo Aurora: solo aparecen si la cadena sabe lo que pasó ahí */
 { id:'recuerdo-puerta', zonas:['laguna'], momentos:[4], noche:[0,1], requiere:{secreto:'ruben-puerta'}, peso:2, unaVez:true, tema:'acompanante',
-  escena:{ postura:'sentado', niebla:.4 , personas:[{n:'aurora-golpea',x:300,y:360}] },
+  escena:{ postura:'sentado', niebla:.4, ilustracion:'momento-aurora-tormenta', personas:[{n:'aurora-golpea',x:300,y:360,sinIlustracion:true}] },
   texto:'Hay tormenta en la laguna. Por un momento ves, frente a la carpa grande, una figura con chaqueta verde que golpea la lona con los nudillos. Nadie abre. La figura espera, se da la vuelta y se va hacia el risco.',
   izq:{ t:'Llamarla', fx:{mente:-8},
         c:'Tu voz se pierde en la lluvia. No hay nadie frente a la carpa. Nunca lo hubo.' },

@@ -367,7 +367,8 @@ function vista(){
   const activo=e=>S.estados[e]&&S.estados[e].activo;
   if(cfg.postura==='pie' && S.calor<=25) cfg.postura='tiritar';
   else if(cfg.postura==='pie' && (activo('pies')||activo('congelamiento'))) cfg.postura='cojear';
-  if(S.flags.perro && !(cfg.personas||[]).some(p=>p.n.startsWith('perro'))){
+  // con ilustración pintada no se agrega: el perro, si está, ya viene en la pintura o no cabe en ella
+  if(S.flags.perro && !cfg.ilustracion && !(cfg.personas||[]).some(p=>p.n.startsWith('perro'))){
     const quieto={sentado:1,dormir:1,escribir:1,soplar:1,tendido:1}[cfg.postura];
     cfg.personas=(cfg.personas||[]).concat(quieto?{n:'perro-duerme',x:244,y:408}:{n:'perro-sentado',x:232,y:392,flip:true});
   }

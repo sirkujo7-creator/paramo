@@ -374,7 +374,7 @@ const CARTAS = [
         c:'Lo empujas. Se acuesta a un metro, mirándote.' } },
 
 { id:'perro-osa', zonas:['turbera','frailejonal','laguna','refugio'], momentos:[4], noche:[0,1], requiere:{flag:'perro'}, peso:2.5, unaVez:true, tema:'perro',
-  escena:{ postura:'sentado', foco:[200,380,1.5], personas:[{n:'oso-pie',x:120,y:366},{n:'perro-ladra',x:272,y:398}] },
+  escena:{ postura:'sentado', ilustracion:'momento-osa', personas:[{n:'oso-pie',x:120,y:366,sinIlustracion:true},{n:'perro-ladra',x:272,y:398,sinIlustracion:true}] },
   texto:'El perro se levanta de golpe, con el pelo del lomo erizado, y ladra hacia el pajonal oscuro. Algo grande se mueve allá, despacio. Resopla.',
   izq:{ t:'Sujetarlo y hablar en voz alta', fx:{mente:-3, calor:-2}, flag:'oso-cerca',
         c:'Lo agarras del collar de cabuya y hablas fuerte, para que sepa que eres gente. El resoplido se aleja. Al amanecer hay huellas anchas, de cinco dedos, bajando a la quebrada.' },
@@ -412,8 +412,8 @@ const CARTAS = [
         c:'Al oír tu voz da media vuelta y se va al trote, más rápido de lo que creías que podía moverse algo tan grande.' } },
 
 { id:'osa-cria', zonas:['frailejonal','laguna','risco'], momentos:[1,2,3], requiere:{flag:'oso-cerca', diaMin:2}, peso:2, unaVez:true, tema:'oso',
-  escena:{ postura:'pie', foco:[236,380,1.8], personas:[{n:'oso-cria',x:274,y:388,flip:true}] },
-  texto:'La osa otra vez, más cerca, junto a un parche de puyas. Pegado a su costado, un osezno del tamaño de un perro. Ella deja de comer, se pone delante de él y resopla.',
+  escena:{ postura:'pie', ilustracion:'momento-osa-cria', personas:[{n:'oso-cria',x:274,y:388,flip:true,sinIlustracion:true}] },
+  texto:'La osa otra vez, más cerca, entre los frailejones, con un tronco roído a sus pies. Pegado a su costado, un osezno del tamaño de un perro. Ella deja de comer, se pone delante de él y resopla.',
   izq:{ t:'Retroceder despacio, hablando bajo', fx:{mente:-2, cuerpo:-2},
         c:'Caminas de espaldas sin quitarle los ojos de encima, un paso y otro. Ella no se mueve hasta que el pajonal te tapa.' },
   der:{ t:'Correr', tEngaño:'Correr: está muy cerca', fx:{mente:-8},
@@ -423,8 +423,26 @@ const CARTAS = [
   fuente:'WWF, perfil del oso andino; Goldstein y otros, Andean bear management needs and interactions with humans in Colombia (Ursus, 2005)', aprende:'oso' },
 
 /* =========================== LA JAURÍA =========================== */
+{ id:'huellas-botas', zonas:['turbera','frailejonal'], momentos:[1,2,3], requiere:{hilo:{mineros:0}, diaMin:1}, peso:2.5, unaVez:true, tema:'mineros',
+  escena:{ postura:'agachado', foco:[128,446,3.2], cosas:[{n:'huella-bota',x:110,y:454,alto:.24,aplasta:.55},{n:'huella-bota',x:148,y:440,alto:.24,aplasta:.55,flip:true}] },
+  texto:'Huellas de bota de caucho, de varias personas, y un surco como de algo pesado arrastrado. Huelen a gasolina. Bajan hacia la laguna.',
+  izq:{ t:'Seguirlas', fx:{cuerpo:-4, mente:3}, ir:'laguna',
+        c:'Las sigues una hora, cuesta abajo. Antes de ver nada, oyes un motor.' },
+  der:{ t:'Alejarte de ellas', fx:{mente:-3},
+        c:'Gente con gasolina aquí arriba no está de paseo. Te alejas, aunque te cuesta: es la primera señal de otras personas.' } },
+
+{ id:'venado-muerto', zonas:['turbera','frailejonal','laguna'], momentos:[0,1], requiere:{diaMin:2}, peso:1.5, unaVez:true, tema:'jauria',
+  escena:{ postura:'agachado', foco:[128,446,3.2], cosas:[{n:'huella-venado',x:104,y:456,alto:.2,aplasta:.55},{n:'huella-perro',x:146,y:446,alto:.2,aplasta:.55},{n:'huella-perro',x:122,y:436,alto:.2,aplasta:.55,flip:true}] },
+  texto:'Entre el pajonal, un venado muerto, abierto por la panza. Todavía no huele. Alrededor, el barro está lleno de huellas de perro, muchas, encima de las del venado.',
+  izq:{ t:'Cortar un pedazo de la pierna', requiere:{objeto:'navaja'}, fx:{cuerpo:10, mente:-4},
+        prueba:{ p:.7, bien:{ c:'Cortas con la navaja a tirones, mirando atrás a cada rato. Te vas con la carne envuelta en la camiseta.' },
+                 mal:{ sigue:'jauria-mordida', c:'Estás cortando cuando oyes el jadeo. Vuelven por lo suyo, y no te dan tiempo de levantarte.' } },
+        sino:{ t:'Arrancar carne con las manos', fx:{mente:-6, cuerpo:-2}, c:'El cuero no cede. Tiras hasta que te duelen los dedos y no sacas nada. Te vas con las manos oliendo a muerto.' } },
+  der:{ t:'Irte rápido de ahí', fx:{mente:-3},
+        c:'Lo que mató a un venado puede volver esta noche. Te alejas sin correr, con la piel erizada.' } },
+
 { id:'jauria-acecha', zonas:['turbera','frailejonal','laguna'], momentos:[2,3], requiere:{diaMin:2, sinFlag:'perro'}, peso:1.8, unaVez:true, tema:'jauria',
-  escena:{ postura:'pie', foco:[204,390,1.7], personas:[{n:'jauria-negro',x:132,y:398},{n:'jauria-rayado',x:270,y:404,flip:true},{n:'jauria-blanco',x:262,y:372,flip:true}] },
+  escena:{ postura:'pie', ilustracion:'momento-jauria', personas:[{n:'jauria-negro',x:132,y:398,sinIlustracion:true},{n:'jauria-rayado',x:270,y:404,flip:true,sinIlustracion:true},{n:'jauria-blanco',x:262,y:372,flip:true,sinIlustracion:true}] },
   texto:'Tres perros sin collar salen del pajonal, flacos, con las costillas marcadas. No ladran. Bajan la cabeza y se abren en abanico a tu alrededor.',
   izq:{ t:'Plantarte de frente, con piedras en la mano', fx:{mente:-4, cuerpo:-2},
         prueba:{ p:.75, bien:{ c:'Te agachas por piedras sin dejar de mirarlos. El negro se frena. Retrocedes paso a paso, y ellos no avanzan. Los oyes rondar hasta que oscurece.' },
@@ -436,7 +454,7 @@ const CARTAS = [
   fuente:'El Espectador, «No fueron pumas: los perros están detrás del ataque al ganado en el páramo El Almorzadero» y «Perros salvajes de Bogotá: la verdad detrás del mito»; AVMA, Dog bite prevention', aprende:'jauria' },
 
 { id:'jauria-mordida', forzada:true, zonas:['*'], tema:'jauria',
-  escena:{ postura:'agachado', foco:[230,404,1.8], personas:[{n:'jauria-rayado-grune',x:270,y:408,flip:true}] },
+  escena:{ postura:'agachado', ilustracion:'momento-mordida', personas:[{n:'jauria-rayado-grune',x:270,y:408,flip:true,sinIlustracion:true}] },
   texto:'Pateas, gritas, y el perro te suelta. Se aleja enseñando los dientes. En la pantorrilla, cuatro agujeros que sangran por el pantalón roto.',
   izq:{ t:'Lavarla en la quebrada un buen rato', fx:{calor:-10, cuerpo:-6}, flag:'mordida',
         c:'Metes la pierna en el agua helada y la frotas, contando, hasta que no sientes el pie. Sangra limpio.' },

@@ -225,10 +225,11 @@ function cargarImagen(ruta){ return new Promise((ok,mal)=>{ const im=new Image()
 // capas que pueden no existir todavía (suelos por zona, ilustraciones): se piden la primera vez
 // que una escena las nombra; mientras no carguen, o si faltan, se usa el respaldo.
 const OPCIONALES={};
+// las ilustraciones de momentos (sin transparencia) van en WebP: ~250 KB en vez de ~2,2 MB en PNG
 function opcional(nombre){
   if(!nombre) return null;
   if(!(nombre in OPCIONALES)){ OPCIONALES[nombre]=undefined;
-    cargarImagen(RUTA+'capas/'+nombre+'.png').then(im=>{ OPCIONALES[nombre]=textura(im); if(W.cfg) construirMundo(); }, ()=>OPCIONALES[nombre]=null); }
+    cargarImagen(RUTA+'capas/'+nombre+(nombre.startsWith('momento-')?'.webp':'.png')).then(im=>{ OPCIONALES[nombre]=textura(im); if(W.cfg) construirMundo(); }, ()=>OPCIONALES[nombre]=null); }
   return OPCIONALES[nombre]||null;
 }
 function textura(img){
@@ -640,8 +641,8 @@ function dibujar(dt){
   const ilu=opcional(W.cfg.ilustracion);
   if(ilu){ const pc=prog.capa; gl.useProgram(pc); comun(pc);
     set(pc,'uAmb',[1,1,1]); set(pc,'uHazeAmt',0); set(pc,'uGlow',0); set(pc,'uRim',0);
-    const h=400*ilu.h/ilu.w; gl.bindTexture(gl.TEXTURE_2D,ilu); gl.uniform1i(pc.loc('uTex'),0);
-    gl.bindBuffer(gl.ARRAY_BUFFER,buf.inst); gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([200,250+h/2,400,h, 0,0,1,1, 0,1,0,0, 0,0,.5,1]));
+    const wi=416, h=wi*ilu.h/ilu.w; gl.bindTexture(gl.TEXTURE_2D,ilu); gl.uniform1i(pc.loc('uTex'),0);   // 4 % de margen: el vaivén de la cámara no destapa el fondo
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf.inst); gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([200,250+h/2,wi,h, 0,0,1,1, 0,1,0,0, 0,0,.5,1]));
     gl.bindVertexArray(prog.vcapa); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,1); }
   // mundo ordenado por profundidad
   const pj=personaje(T,s,wind);

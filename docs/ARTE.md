@@ -239,7 +239,7 @@ Prompt base (cambiar la persona): `Mismo estilo de la imagen de referencia. Hoja
 
 ### K. Los momentos grandes, ilustrados
 
-Una ilustración completa, en formato vertical 4:5, que llena la escena cuando ocurre el momento. Pueden incluir personas, con la ropa de sus hojas. Excepción a la regla 4 cuando el momento es de noche o con fuego.
+Una ilustración completa, en formato vertical 4:5, que llena la escena cuando ocurre el momento. ChatGPT la entrega en PNG; en el repositorio va convertida a `capas/momento-*.webp` (calidad 90). Pueden incluir personas, con la ropa de sus hojas. Excepción a la regla 4 cuando el momento es de noche o con fuego.
 
 | Archivo | Momento |
 | --- | --- |
@@ -257,6 +257,7 @@ Una ilustración completa, en formato vertical 4:5, que llena la escena cuando o
 | `capas/momento-osa-cria.png` | Día nublado en el frailejonal: la osa entre puyas, de frente, protegiendo al osezno pegado a su costado; el viajero de espaldas en primer plano, retrocediendo. |
 | `capas/momento-jauria.png` | Atardecer gris: tres perros asilvestrados flacos rodean al viajero en abanico, con la cabeza baja; él, de espaldas, con una piedra en la mano. |
 | `capas/momento-mordida.png` | Primer plano: la pantorrilla del viajero dentro de una quebrada helada, cuatro marcas de colmillo, sus manos lavándola; la bufanda roja en la piedra. |
+| `capas/momento-venado.png` | Madrugada: un venado muerto en el pajonal, abierto, rodeado de huellas de perro en el barro; el viajero agachado a un lado con la navaja. |
 
 ### L. Animaciones por cuadros
 

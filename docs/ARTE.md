@@ -253,6 +253,10 @@ Una ilustración completa, en formato vertical 4:5, que llena la escena cuando o
 | `capas/momento-cruz.png` | La cruz de palo de Aurora en un pliegue entre rocas; Matilde arrodillada, don Abelardo de pie con el sombrero en la mano, el perro echado. |
 | `capas/momento-descenso.png` | Bajando por el lomo del risco entre piedras paradas; muy abajo, la carretera y el valle. |
 | `capas/momento-ceniza.png` | Lluvia de ceniza gris sobre el páramo; el volcán humeando al fondo, lejos; el agua de la laguna gris. |
+| `capas/momento-osa.png` | Medianoche con luna: el viajero sentado de espaldas sujeta del collar al perro, que ladra; al fondo, al borde del pajonal, la osa andina de pie, en silueta, con la máscara crema tocada por la luna. Sin fogata. |
+| `capas/momento-osa-cria.png` | Día nublado en el frailejonal: la osa entre puyas, de frente, protegiendo al osezno pegado a su costado; el viajero de espaldas en primer plano, retrocediendo. |
+| `capas/momento-jauria.png` | Atardecer gris: tres perros asilvestrados flacos rodean al viajero en abanico, con la cabeza baja; él, de espaldas, con una piedra en la mano. |
+| `capas/momento-mordida.png` | Primer plano: la pantorrilla del viajero dentro de una quebrada helada, cuatro marcas de colmillo, sus manos lavándola; la bufanda roja en la piedra. |
 
 ### L. Animaciones por cuadros
 

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Páramo · maquetas visuales</title>
+<style>
+@font-face{font-family:Alegreya;src:url(f/alegreya-latin-400-normal.woff2)}
+@font-face{font-family:Alegreya;font-weight:500;src:url(f/alegreya-latin-500-normal.woff2)}
+@font-face{font-family:Alegreya;font-weight:700;src:url(f/alegreya-latin-700-normal.woff2)}
+@font-face{font-family:Alegreya;font-style:italic;src:url(f/alegreya-latin-400-italic.woff2)}
+@font-face{font-family:AlegreyaSans;src:url(f/alegreya-sans-latin-400-normal.woff2)}
+@font-face{font-family:AlegreyaSans;font-weight:500;src:url(f/alegreya-sans-latin-500-normal.woff2)}
+@font-face{font-family:AlegreyaSans;font-weight:700;src:url(f/alegreya-sans-latin-700-normal.woff2)}
+@font-face{font-family:AlegreyaSC;font-weight:500;src:url(f/alegreya-sc-latin-500-normal.woff2)}
+@font-face{font-family:AlegreyaSC;font-weight:700;src:url(f/alegreya-sc-latin-700-normal.woff2)}
+@font-face{font-family:Fell;src:url(f/im-fell-english-latin-400-normal.woff2)}
+@font-face{font-family:Fell;font-style:italic;src:url(f/im-fell-english-latin-400-italic.woff2)}
+@font-face{font-family:Cormorant;font-weight:600;src:url(f/cormorant-garamond-latin-600-normal.woff2)}
+@font-face{font-family:Fraunces;src:url(f/fraunces-latin-400-normal.woff2)}
+@font-face{font-family:Fraunces;font-weight:600;src:url(f/fraunces-latin-600-normal.woff2)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100vw;height:100dvh;overflow:hidden}
+.tel{position:relative;width:100vw;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.fondo{position:absolute;inset:0;background:url(../arte/capas/momento-moto.webp) 38% 40%/cover}
+.cab{position:relative;display:flex;align-items:center;gap:10px;padding:50px 16px 6px}
+.ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ic svg{width:18px;height:18px}
+.dia{flex:1;text-align:center}
+.tramos{display:flex;gap:5px;justify-content:center;margin-top:6px}
+.tramos i{width:16px;height:4px;border-radius:2px}
+.barras{position:relative;display:flex;justify-content:space-around;padding:6px 18px 10px}
+.barra{display:flex;flex-direction:column;align-items:center;gap:5px;width:70px}
+.barra svg{width:30px;height:30px}
+.esc{position:relative;flex:1;min-height:0}
+.C .esc{margin-top:14px}.C .mesa{margin-top:-20px}
+.mesa{position:relative;margin:0 14px 30px}
+.carta p{margin-bottom:14px}
+.ops{display:flex;gap:10px}
+.ops button{flex:1;font:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.salva{margin:10px 0 14px}
+.salva b{display:block}
+.oculto{display:none}
+
+/* ============ A · CUADERNO DE CAMPO ============ */
+.A{background:#14110d;color:#efe6d2}
+.A .fondo{filter:saturate(.85) brightness(.92)}
+.A .fondo::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(20,17,13,.88) 0%,rgba(20,17,13,.2) 22%,rgba(20,17,13,0) 45%,rgba(20,17,13,.55) 68%,rgba(20,17,13,.95) 100%)}
+.A .ic{border:1.5px solid rgba(239,230,210,.35);color:#efe6d2;background:rgba(20,17,13,.35)}
+.A .dia b{font:700 21px AlegreyaSC;letter-spacing:.06em;color:#f3ead4}
+.A .dia small{display:block;font:italic 14px Alegreya;color:#c9b993;margin-top:-2px}
+.A .tramos i{background:rgba(239,230,210,.22)}.A .tramos i.h{background:#b9a77c}.A .tramos i.a{background:linear-gradient(90deg,#e4b04f 60%,rgba(228,176,79,.3) 60%)}
+.A .barra span{font:500 12.5px AlegreyaSC;letter-spacing:.08em;color:#d7cbb0}
+.A .carta,.A .cons{position:relative;padding:22px 22px 18px;color:#2a2118;font:19px/1.38 Alegreya;
+  background:
+   radial-gradient(ellipse at 12% 8%,rgba(140,100,50,.18),transparent 40%),
+   radial-gradient(ellipse at 90% 95%,rgba(120,80,40,.22),transparent 45%),
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+   linear-gradient(175deg,#efe5cb,#e3d4b0);
+  border-radius:3px 6px 4px 5px;transform:rotate(-.7deg);
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 0 0 1px rgba(90,60,30,.25),0 18px 40px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.4)}
+.A .carta::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:repeating-linear-gradient(180deg,transparent 0 25.5px,rgba(70,90,120,.13) 25.5px 26.5px);background-position:0 50px;
+  -webkit-mask:linear-gradient(90deg,transparent 0 16px,#000 16px);mask:linear-gradient(90deg,transparent 0 16px,#000 16px)}
+.A .cinta{position:absolute;top:-11px;left:50%;width:86px;height:24px;margin-left:-43px;transform:rotate(2deg);
+  background:rgba(214,203,170,.72);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.A .lugar{font:italic 15px Alegreya;color:#7a5f3c;margin-bottom:8px;display:flex;justify-content:space-between}
+.A .lugar em{font:500 13px AlegreyaSC;letter-spacing:.06em;font-style:normal;color:#9b4a2c}
+.A .ops{border-top:1px solid rgba(80,55,30,.3);padding-top:14px}
+.A .ops button{background:none;border:0;color:#2a2118;font:italic 19px/1.2 Alegreya;text-align:left;padding:4px 2px}
+.A .ops button+button{text-align:right}
+.A .ops button span{display:block;font:500 11.5px AlegreyaSC;font-style:normal;letter-spacing:.1em;color:#8a6c46;margin-bottom:3px}
+.A .chip{font:500 14px AlegreyaSC;letter-spacing:.04em;padding:2px 9px;border-radius:3px;border:1.3px solid}
+.A .chip.b{color:#3f6a3a;border-color:#3f6a3a}.A .chip.m{color:#9b3b24;border-color:#9b3b24}
+.A .salva{border-left:3px solid #9b4a2c;padding:2px 0 2px 12px;font:16.5px/1.4 Alegreya;color:#3b2f22}
+.A .salva b{font:700 13px AlegreyaSC;letter-spacing:.1em;color:#9b4a2c;margin-bottom:2px}
+.A .salva small{display:block;font:italic 13.5px Alegreya;color:#7a6548;margin-top:4px}
+.A .sig{display:block;margin:4px 0 0 auto;background:#2a2118;color:#efe5cb;border:0;border-radius:3px;font:700 15px AlegreyaSC;letter-spacing:.1em;padding:10px 22px}
+
+/* ============ B · NIEBLA ============ */
+.B{background:#0e1316;color:#eef1ee}
+.B .fondo{filter:saturate(.8)}
+.B .fondo::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(14,19,22,.75) 0%,rgba(14,19,22,0) 24%,rgba(14,19,22,0) 50%,rgba(14,19,22,.75) 100%)}
+.B .ic{background:rgba(230,236,233,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#eef1ee}
+.B .dia b{font:600 24px Cormorant;letter-spacing:.02em}
+.B .dia small{display:block;font:500 12px AlegreyaSans;letter-spacing:.22em;text-transform:uppercase;color:rgba(238,241,238,.7)}
+.B .tramos i{background:rgba(238,241,238,.25)}.B .tramos i.h{background:rgba(238,241,238,.75)}.B .tramos i.a{background:linear-gradient(90deg,#f0c96a 60%,rgba(240,201,106,.3) 60%)}
+.B .barra span{font:500 11px AlegreyaSans;letter-spacing:.16em;text-transform:uppercase;color:rgba(238,241,238,.8)}
+.B .carta,.B .cons{padding:22px 22px 18px;border-radius:22px;font:18.5px/1.42 Alegreya;color:#f3f5f2;
+  background:rgba(22,30,34,.55);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.B .lugar{font:500 12px AlegreyaSans;letter-spacing:.2em;text-transform:uppercase;color:#f0c96a;margin-bottom:10px;display:flex;justify-content:space-between}
+.B .lugar em{font-style:normal;color:rgba(238,241,238,.6)}
+.B .ops button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:14px;font:500 16px/1.2 AlegreyaSans;padding:12px 10px}
+.B .ops button:last-child{background:#eef1ee;color:#162024;border-color:transparent}
+.B .ops button span{display:none}
+.B .chip{font:500 13px AlegreyaSans;padding:4px 11px;border-radius:20px}
+.B .chip.b{background:rgba(120,190,140,.22);color:#b5e6c2}.B .chip.m{background:rgba(230,110,90,.22);color:#ffb7a8}
+.B .salva{background:rgba(255,255,255,.07);border-radius:14px;padding:11px 13px;font:15.5px/1.4 Alegreya;color:#e1e6e2}
+.B .salva b{font:700 11px AlegreyaSans;letter-spacing:.18em;text-transform:uppercase;color:#f0c96a;margin-bottom:4px}
+.B .salva small{display:block;font:13px AlegreyaSans;color:rgba(238,241,238,.55);margin-top:5px}
+.B .sig{width:100%;background:#eef1ee;color:#162024;border:0;border-radius:14px;font:700 16px AlegreyaSans;padding:13px}
+
+/* ============ C · RUANA ============ */
+.C{background:#1a130e;color:#efe2c8}
+.C .fondo{inset:8px 14px -40px;border-radius:2px;filter:saturate(.9);
+  box-shadow:0 0 0 4px #1a130e,0 0 0 9px #7b2f22,0 0 0 12px #1a130e,0 0 0 14px #c99a45}
+.C .fondo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(26,19,14,.75))}
+.C .franja{position:relative;height:10px;margin:0 0 0;background:repeating-linear-gradient(90deg,#7b2f22 0 18px,#c99a45 18px 22px,#2f4a3a 22px 34px,#c99a45 34px 38px,#efe2c8 38px 40px,#c99a45 40px 44px)}
+.C .ic{border:1.5px solid #6d5640;color:#efe2c8}
+.C .dia b{font:25px Fell;letter-spacing:.01em}
+.C .dia small{display:block;font:italic 15px Fell;color:#c99a45;margin-top:-3px}
+.C .tramos i{background:#4a3a2c}.C .tramos i.h{background:#9b8566}.C .tramos i.a{background:linear-gradient(90deg,#d9a24a 60%,#5c4528 60%)}
+.C .barra span{font:500 12.5px AlegreyaSC;letter-spacing:.08em;color:#cdb998}
+.C .carta,.C .cons{position:relative;padding:24px 22px 18px;color:#f1e6cf;font:18.5px/1.42 Alegreya;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6 2.2' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .04 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#2e231a;
+  border:1px solid #5a4430;outline:1px solid #c99a45;outline-offset:-7px;border-radius:2px;box-shadow:0 20px 40px rgba(0,0,0,.55)}
+.C .lugar{font:italic 16px Fell;color:#d9a24a;margin-bottom:8px;display:flex;justify-content:space-between}
+.C .lugar em{font:500 13px AlegreyaSC;font-style:normal;letter-spacing:.06em;color:#e07a5a}
+.C .ops button{background:#3c2e22;border:1px solid #6d5640;color:#f1e6cf;font:500 16.5px/1.2 Alegreya;padding:11px 8px;border-radius:2px}
+.C .ops button span{display:block;font:500 11px AlegreyaSC;letter-spacing:.12em;color:#c99a45;margin-bottom:3px}
+.C .chip{font:500 14px AlegreyaSC;padding:2px 10px;border-radius:2px}
+.C .chip.b{background:#2f4a3a;color:#cfe5c9}.C .chip.m{background:#7b2f22;color:#ffd9c9}
+.C .salva{border-top:1px solid #6d5640;border-bottom:1px solid #6d5640;padding:9px 0;font:16px/1.4 Alegreya;color:#e4d6b9}
+.C .salva b{font:15px Fell;font-style:italic;color:#d9a24a;margin-bottom:2px}
+.C .salva small{display:block;font:italic 13.5px Alegreya;color:#a8916f;margin-top:4px}
+.C .sig{display:block;width:100%;background:#c99a45;color:#1a130e;border:0;border-radius:2px;font:700 16px AlegreyaSC;letter-spacing:.1em;padding:12px}
+</style></head>
+<body>
+<div class="tel" id="tel">
+  <div class="fondo"></div>
+  <div class="cab">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+    <div class="dia"><b>Día 1</b><small>Madrugada</small><div class="tramos"><i class="h"></i><i class="a"></i><i></i><i></i><i></i></div></div>
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></div>
+  </div>
+  <div class="barras" id="barras"></div>
+  <div class="franja oculto" id="franja"></div>
+  <div class="esc"></div>
+  <div class="mesa">
+    <div class="carta" id="carta"><div class="cinta oculto" id="cinta"></div>
+      <div class="lugar">La turbera <em>Sed</em></div>
+      <p>Pasaste la noche junto a la moto varada. Tienes la boca seca. El único agua cerca es un charco de la turbera, marrón como café cargado.</p>
+      <div class="ops"><button><span>← izquierda</span>Beber ya</button><button><span>derecha →</span>Filtrar y hervir</button></div>
+    </div>
+    <div class="cons oculto" id="cons">
+      <p>Pasas el agua por la camiseta y la hierves en el jarro de lata. Tarda. La camiseta queda empapada y el viento te la pega fría a la piel.</p>
+      <div class="chips"><span class="chip b">Agua +20</span><span class="chip m">Calor −6</span><span class="chip m">Cuerpo −5</span></div>
+      <div class="salva"><b>Lo que salva</b>El color marrón viene de la materia orgánica. Lo peligroso no se ve: bacterias y parásitos. Filtra con tela y hierve; por encima de 2.000 m, 3 minutos.<small>Fuente: CDC, Making Water Safe in an Emergency</small></div>
+      <button class="sig">Seguir</button>
+    </div>
+  </div>
+</div>
+<script>
+const q=new URLSearchParams(location.search), v=q.get('v')||'A', cons=q.has('cons');
+document.getElementById('tel').classList.add(v);
+if(v==='A') document.getElementById('cinta').classList.remove('oculto');
+if(v==='C'){ document.getElementById('franja').classList.remove('oculto'); document.querySelector('.esc').appendChild(document.querySelector('.fondo')); }
+if(cons){ document.getElementById('carta').classList.add('oculto'); document.getElementById('cons').classList.remove('oculto'); }
+const col={A:['#efe6d2','#e4b04f'],B:['#eef1ee','#f0c96a'],C:['#efe2c8','#d9a24a']}[v];
+const B=[['Cuerpo',.62,'M12 3a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 12 3zM8 9h8l-1.2 5.2L16 21h-2.6L12 16l-1.4 5H8l1.2-6.8z'],
+ ['Agua',.42,'M12 2.5C9 7 6 10.5 6 14.5a6 6 0 0 0 12 0C18 10.5 15 7 12 2.5z'],
+ ['Calor',.56,'M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 1.6-4.5 2.6-6.2C10 9 11 10 11.5 11 12.6 8 12.4 5 12 2z'],
+ ['Mente',.62,'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z']];
+document.getElementById('barras').innerHTML=B.map(([n,f,d],i)=>`<div class="barra"><svg viewBox="0 0 24 24"><defs><clipPath id="c${i}"><rect x="0" y="${24-24*f}" width="24" height="24"/></clipPath></defs><path d="${d}" fill="${col[0]}" opacity=".22"/><path d="${d}" fill="${i===1?col[1]:col[0]}" clip-path="url(#c${i})"/></svg><span>${n}</span></div>`).join('');
+</script>
+</body></html>

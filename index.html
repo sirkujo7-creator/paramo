@@ -621,7 +621,7 @@ $('aMenu').onclick=portada;
 // cada cuadro: su pintura (y una de reemplazo mientras llega), el texto y el movimiento de cámara
 const INTRO=[
   { img:'momento-intro-trocha', alt:'momento-risco', t:'Iban a cerrar la vía a las seis. Tomaste la trocha del páramo para llegar antes.',
-    de:'scale(1.18) translate(3%,2%)', a:'scale(1.04) translate(-2%,-1%)' },
+    de:'scale(1.1)', a:'scale(1.03)', pos:['4% 62%','72% 48%'] },   // de la vía cerrada a la moto que sube
   { img:'momento-intro-apagon', alt:'momento-moto', t:'A 3.800 metros, en la turbera, el motor tosió dos veces y se quedó callado.',
     de:'scale(1.05) translate(0,-2%)', a:'scale(1.2) translate(-3%,1%)' },
   { img:'momento-intro-senal', alt:'momento-estrellas', t:'Sin señal. Nadie sabe que viniste por aquí.',
@@ -643,9 +643,10 @@ function presentacion(cuadros, alFinal){
     const q=cuadros[i], img=frente===A?B:A;
     img.onerror=()=>{ img.onerror=null; img.src='arte/capas/'+q.alt+'.webp'; };
     img.src='arte/capas/'+q.img+'.webp';
-    img.style.transition='opacity 1.6s ease'; img.style.transform=q.de;
+    img.style.transition='opacity 1.6s ease'; img.style.transform=q.de; img.style.objectPosition=q.pos?q.pos[0]:'50% 50%';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      img.style.transition=`opacity 1.6s ease, transform ${DURA+1800}ms linear`; img.style.transform=q.a;
+      img.style.transition=`opacity 1.6s ease, transform ${DURA+1800}ms linear, object-position ${DURA+1800}ms ease-in-out`;
+      img.style.transform=q.a; if(q.pos) img.style.objectPosition=q.pos[1];
       img.classList.add('ver'); frente.classList.remove('ver'); frente=img;
     }));
     tx.classList.remove('ver');

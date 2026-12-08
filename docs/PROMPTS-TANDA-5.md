@@ -4,7 +4,7 @@
 
 Todas las ilustraciones ya están conectadas a su carta: basta con generarlas.
 
-**Avance:** hechas y subidas las 43.
+**Avance:** hechas y subidas las 43. Recomendado: «Ropa SIN parches» ya está en el Paso 0 (la ropa remendada es del final «quedarse»).
 
 ## Paso 0: el primer mensaje (una sola vez)
 
@@ -26,7 +26,7 @@ CANDADO DE ESTILO (más importante que cualquier detalle de cada pedido):
 - PALETA de la referencia: cielo y niebla gris azulado, cordilleras azul grisáceo, pajonal ocre y dorado, frailejones plata verdosa, rocas gris carbón, agua gris azulada. Cielos sin naranjas ni violetas intensos; la noche es azul oscuro; el fuego es un punto naranja pequeño que ilumina poco. El rojo de la bufanda del viajero es el ÚNICO color saturado: nadie más viste de rojo.
 - FRAILEJONES como en la hoja: hojas alargadas, gruesas y afelpadas, de BORDE LISO, sin dientes ni sierra (no como palmas ni como cannabis).
 - FUEGO como la fogata de la hoja: círculo de piedras, ramitas delgadas y trozos cortos de tronco seco de frailejón. En el páramo no hay árboles: nunca leños grandes ni leña cortada con hacha.
-- EL VIAJERO, idéntico en todas: adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta. Rostro casi nunca visible.
+- EL VIAJERO, idéntico en todas: adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta. Ropa SIN parches ni remiendos. Rostro casi nunca visible.
 - Sin texto, sin letras, sin logos, sin marcas de agua, sin marcos.
 - Formato vertical 4:5. Lo importante en los dos tercios superiores de la imagen.
 - Se permiten noche, amanecer, atardecer y fuego cuando el pedido lo diga, siempre dentro de la paleta.

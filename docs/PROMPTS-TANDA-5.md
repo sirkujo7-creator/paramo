@@ -4,19 +4,27 @@
 
 ## Cómo usarlos
 
-1. **Conversación nueva en ChatGPT.** En el primer mensaje, pega el bloque de reglas de `docs/ARTE.md` y adjunta dos ilustraciones ya hechas como referencia de estilo: `momento-helada` y `momento-venado`.
+1. **Conversación nueva en ChatGPT.** En el primer mensaje, pega el bloque de reglas de `docs/ARTE.md` y adjunta **solo** `arte/referencia/estilo-maestro.png`. Nunca adjuntes ilustraciones generadas como referencia: cada copia de una copia se aleja más del estilo (eso causó la deriva de las imágenes 9 a 13).
 2. Pega este **encabezado** una sola vez, en ese mismo primer mensaje:
 
 ```
-Vamos a pintar las ilustraciones de los momentos grandes del juego PÁRAMO. Todas con el mismo estilo de las dos ilustraciones adjuntas: gouache plano por capas, textura de papel, paleta fría de páramo, el rojo de la bufanda como único color saturado.
-Formato vertical 4:5. Lo importante va en los dos tercios superiores: el tercio inferior puede ser suelo, pajonal o agua.
-Excepción a la regla 4: estas ilustraciones pueden tener noche, amanecer, atardecer o luz de fuego cuando el prompt lo diga.
-EL VIAJERO (idéntico en todas): adulto de complexión media, gorro de lana negro, bufanda roja con flecos, chaqueta gruesa marrón, pantalón oscuro, botas de cuero marrón, mochila marrón con una colchoneta enrollada. Rostro casi nunca visible: de espaldas, de perfil o en sombra.
-FRAILEJONES: hojas alargadas como lenguas gruesas y afelpadas, de BORDE LISO, sin dientes ni sierra (no como hojas de palma ni de cannabis).
+Vamos a pintar las ilustraciones de los momentos grandes del juego PÁRAMO. La imagen adjunta es la ÚNICA referencia de estilo: cada ilustración debe parecer pintada por la misma mano, el mismo día.
+CANDADO DE ESTILO (más importante que cualquier detalle del prompt):
+- Gouache plano por capas, como la referencia: pocas formas grandes, siluetas limpias, poca textura. Ante la duda, menos detalle.
+- Nada de realismo pictórico ni fotográfico, nada de 3D. Sin brillos de piel, sin arrugas dibujadas, sin pestañas, sin reflejos en los ojos.
+- ROSTROS: tres o cuatro manchas de color, como en la referencia. La emoción se lee en la postura del cuerpo y la inclinación de la cabeza, no en el detalle de la cara.
+- ENCUADRE: plano general o medio, como la referencia. Las personas ocupan como máximo la mitad de la altura de la imagen. Nunca primer plano de una cara. Primer plano solo de manos u objetos cuando el prompt lo pida.
+- PALETA de la referencia: grises azulados, ocres y dorados del pajonal, plata verdosa de los frailejones. Cielos sin naranjas ni violetas intensos; la noche es azul oscuro; el fuego es un punto naranja pequeño que ilumina poco alrededor. El rojo de la bufanda es el único color saturado.
+Formato vertical 4:5. Lo importante va en los dos tercios superiores.
+Excepción a la regla 4: noche, amanecer, atardecer o fuego cuando el prompt lo diga, siempre dentro de la paleta.
+EL VIAJERO (idéntico en todas): adulto de complexión media, gorro de lana negro, bufanda roja con flecos, chaqueta gruesa marrón, pantalón oscuro, botas de cuero marrón, mochila marrón con una colchoneta enrollada. Rostro casi nunca visible.
+FRAILEJONES: como en la referencia, hojas alargadas como lenguas gruesas y afelpadas, de BORDE LISO, sin dientes ni sierra (no como hojas de palma ni de cannabis).
 FUEGO: en el páramo no hay árboles; las fogatas arden con ramitas delgadas y retorcidas de arbusto y hojas secas de frailejón, nunca con troncos ni leños cortados.
-Sin texto, sin letras, sin logos, sin marcos. Personas con rostro simple, humano y digno, sin caricatura. Nadie más viste de rojo.
-Te pediré una imagen por mensaje.
+Sin texto, sin letras, sin logos, sin marcos. Nadie más viste de rojo.
+Te pediré una imagen por mensaje. Antes de cada una, compárala con la referencia: si tiene más detalle que la referencia, simplifícala.
 ```
+
+Si una imagen sale con más detalle que la referencia, responde: `Demasiado detalle y realismo. Repítela con el candado de estilo: formas grandes y planas, rostros de pocas manchas, plano más abierto, como la referencia.`
 
 3. Después, un prompt por mensaje, en el orden que quieras. Si ChatGPT rechaza alguno, abre una conversación nueva y vuelve a pegar las reglas y el encabezado antes de reintentar.
 
@@ -54,7 +62,7 @@ Sensación: continuar la letra de otra persona. Herencia, intimidad.
 ### 4. `momento-matilde` (carta: llega la hermana de Aurora)
 ```
 Ilustración: Matilde junto a la carpa de su hermana.
-El frailejonal con niebla, junto a los restos de la carpa verde desteñida. Una mujer de unos cincuenta años, delgada, con chaqueta impermeable verde oscuro, gorro gris y mochila grande, de pie y de frente a nosotros, sostiene con las dos manos un ramo de flores amarillas de frailejón amarradas con cabuya. Mira hacia el espectador con la cara pálida, quieta, como quien acaba de ver algo que no esperaba.
+El frailejonal con niebla, junto a los restos de la carpa verde desteñida. Una mujer de unos cincuenta años, delgada, con chaqueta impermeable verde oscuro, gorro gris y mochila grande, de pie y de frente a nosotros, sostiene con las dos manos un ramo de flores amarillas de frailejón amarradas con cabuya. Está quieta, con los hombros rígidos y el ramo apretado contra el pecho, como quien acaba de ver algo que no esperaba.
 El viajero, de espaldas en primer plano, a la derecha, tiene en la mano el cuaderno envuelto en plástico.
 Luz gris de día nublado. Sensación: dos desconocidos unidos por una misma ausencia.
 ```
@@ -64,7 +72,7 @@ Luz gris de día nublado. Sensación: dos desconocidos unidos por una misma ause
 Ilustración: Matilde lee en voz alta las cartas de su hermana.
 De noche, junto a una fogata pequeña en el páramo. Matilde (mujer de unos cincuenta años, chaqueta verde oscuro, gorro gris) sentada sobre una piedra, con un fajo de cartas viejas amarradas con una cinta sobre las rodillas, y una carta abierta en la mano, que lee a la luz del fuego. Los sobres, amarillentos, sin letras legibles.
 El viajero, de perfil y en sombra, sentado al otro lado del fuego, escucha.
-Luz cálida del fuego sobre las caras y las cartas; detrás, el frío azul oscuro de la noche y la silueta de los frailejones.
+Luz cálida y pequeña del fuego sobre las manos y las cartas; detrás, el frío azul oscuro de la noche y la silueta de los frailejones.
 Sensación: la voz de una muerta en boca de su hermana.
 ```
 
@@ -101,7 +109,7 @@ Luz gris de mañana. Sensación: ver con los ojos cómo se rompe la fábrica de 
 ### 9. `momento-mercurio` (carta: el humo que no se ve)
 ```
 Ilustración: Rubén quema la amalgama.
-Atardecer en el campamento minero. Un hombre de unos cincuenta y cinco años, curtido, bigote canoso, chaqueta café gastada, agachado junto a una fogata, sostiene sobre las llamas una cuchara con una bola gris metálica. Sale un humo blanco muy tenue, casi transparente, que sube hacia su cara y se mezcla con el humo de la leña.
+Atardecer en el campamento minero. Un hombre de unos cincuenta y cinco años, de bigote canoso, chaqueta café gastada, agachado junto a una fogata, sostiene sobre las llamas una cuchara con una bola gris metálica. Sale un humo blanco muy tenue, casi transparente, que sube hacia su cara y se mezcla con el humo de la leña.
 Un muchacho flaco de buzo azul se inclina a mirar, con las manos en los bolsillos. Detrás, carpas azules y la laguna oscura.
 El viajero, de espaldas y en sombra, frente al calor del fuego.
 Luz naranja de la fogata y cielo violeta grisáceo. Sensación: algo peligroso hecho con la calma de la costumbre.
@@ -138,7 +146,7 @@ Ilustración: Wilson recuerda.
 Noche en la orilla de la laguna, junto a brasas casi apagadas. Un muchacho de diecinueve años, flaco, de buzo azul desteñido, sentado en una piedra, intenta encender un cigarrillo y no puede: las manos le tiemblan, el fósforo se apaga.
 Detrás de él, al fondo, muy lejos, en la ladera oscura del risco, una lucecita de linterna que sube y se pierde en la niebla, como un recuerdo.
 El viajero, de perfil y en sombra, sentado a su lado.
-Luz de brasas rojizas en la cara del muchacho, azul oscuro en todo lo demás. Sensación: una culpa que pesa más que el frío.
+Un resplandor rojizo de brasas en las manos del muchacho, azul oscuro en todo lo demás. Sensación: una culpa que pesa más que el frío.
 ```
 
 ---
@@ -156,7 +164,7 @@ Luz gris y blanda. Sensación: después de días de soledad, otra persona. Alivi
 ### 15. `momento-abelardo-fuego` (carta: lo que Abelardo nunca dijo)
 ```
 Ilustración: Abelardo confiesa junto al fuego.
-Noche en el páramo, una fogata pequeña. El arriero mayor de ruana y sombrero, sentado con los codos sobre las rodillas, mira el fuego. Tiene el sombrero en las manos y la cara cansada, con los ojos húmedos. A su espalda, una mula gris echada en la oscuridad.
+Noche en el páramo, una fogata pequeña. El arriero mayor de ruana y sombrero, sentado con los codos sobre las rodillas, mira el fuego. Tiene el sombrero en las manos y la cabeza baja; los hombros caídos dicen el cansancio. A su espalda, una mula gris echada en la oscuridad.
 Muy al fondo, al borde de la luz, una silueta de mujer con chaqueta verde, sentada, apenas insinuada, casi transparente, como un recuerdo. Puede ser una persona o una sombra.
 El viajero, de perfil y en sombra, al otro lado del fuego.
 Luz cálida del fuego, noche azul. Sensación: un hombre viejo que carga una culpa que no era suya.

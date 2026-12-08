@@ -25,7 +25,7 @@ const LUZ = [
   { nombre:'mañana',    amb:[1,1,1],       fog:[.88,.9,.9],   glowCol:[1,.95,.86], glow:.22, sun:[318,95],  night:0,   sky:[1,1,1],       haze:.24, sat:1.0, exp:1.02 },
   { nombre:'mediodía',  amb:[1.05,1.05,1.04], fog:[.93,.94,.93], glowCol:[1,1,1],  glow:.14, sun:[200,50],  night:0,   sky:[1.04,1.04,1.04], haze:.3, sat:.95, exp:1.03 },
   { nombre:'tarde',     amb:[1,.9,.8],     fog:[.9,.84,.79],  glowCol:[1,.78,.55], glow:.38, sun:[92,255],  night:.08, sky:[1,.92,.86],   haze:.3,  sat:1.0, exp:1.0 },
-  { nombre:'noche',     amb:[.17,.21,.34], fog:[.2,.24,.36],  glowCol:[.45,.55,.85], glow:.12, sun:[318,52], night:1,  sky:[1,1,1],       haze:.32, sat:.85, exp:1.0 }
+  { nombre:'noche',     amb:[.34,.38,.54], fog:[.26,.3,.42],  glowCol:[.55,.65,.95], glow:.16, sun:[318,52], night:1,  sky:[1,1,1],       haze:.26, sat:.88, exp:1.08 }   // luz de luna: se ve el suelo y la figura
 ];
 const lerp=(a,b,k)=>a+(b-a)*k;
 // acercamiento de la cámara al viajero cuando se ve el mundo (no las pinturas)

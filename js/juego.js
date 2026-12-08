@@ -8,7 +8,8 @@ const Juego = (() => {
 const BARRAS = ['cuerpo','agua','calor','mente'];
 const clamp = v => Math.max(0, Math.min(100, v));
 const azar = a => a[Math.floor(Math.random()*a.length)];
-const hoyISO = () => new Date().toISOString().slice(0,10);
+// la fecha local (no UTC): en Colombia el día cambia a medianoche, no a las 7 de la noche
+const hoyISO = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const CLAVE_PARTIDA='paramo.partida', CLAVE_CADENA='paramo.cadena';
 const RECUERDAN=['matilde','perro'];
 // las piezas de la verdad sobre Aurora (docs/RELACIONES.md); secretosMin cuenta cuántas sabe la cadena

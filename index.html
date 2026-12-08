@@ -96,7 +96,7 @@
   .consecuencia{position:absolute;left:0;right:0;bottom:0;max-height:min(62dvh,calc(100dvh - 230px));overflow:hidden;touch-action:none;
     background:var(--papel);color:var(--tinta);border-radius:16px;padding:17px 19px 15px;
     box-shadow:0 12px 34px rgba(0,0,0,.5);display:none;flex-direction:column}
-  .mesa.abierta .consecuencia{bottom:-56px}
+  .mesa.abierta .consecuencia{bottom:-56px;min-height:calc(100% + 56px)}
   /* el texto largo se arrastra con el dedo (sin desplazamiento nativo: sobre el WebGL deja recuadros vacíos) */
   .rollo{display:flex;flex-direction:column;will-change:transform}
   /* «Lo que salva» plegado: una línea que invita a abrir; el dato completo al tocar */
@@ -294,7 +294,7 @@ function pintarBarras(prev){
 }
 function pintarDia(){
   const m=S().cerrado?4:Math.min(S().m,4);
-  $('dia').innerHTML=`<b>Día ${S().dia} · ${S().cerrado?'Noche':Juego.momentoNombre()}</b><span class="tramos">`+
+  $('dia').innerHTML=`<b>Día ${S().cerrado?S().dia-1:S().dia} · ${S().cerrado?'Noche':Juego.momentoNombre()}</b><span class="tramos">`+
     MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"></i>`).join('')+`</span>`;
 }
 const ICO_MOCHILA='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 6.5V5a4 4 0 0 1 8 0v1.5"/><rect x="3.5" y="6.5" width="13" height="11" rx="3"/><path d="M3.5 11h13M8 11v2h4v-2"/></svg>';
@@ -518,11 +518,14 @@ function abrirEscena(r){
 }
 
 /* ---------- fin del día: el páramo espera ---------- */
+// cuánto falta para la medianoche (cuando se abre el día siguiente)
+function faltan(){ const a=new Date(), m=new Date(a); m.setHours(24,0,0,0); const min=Math.ceil((m-a)/60000), h=Math.floor(min/60);
+  return ` (faltan ${h?h+' h ':''}${min%60} min)`; }
 function cerrado(){
   pintarBarras(); pintarDia();
   panel(`<p><strong>Termina el día ${S().dia-1}.</strong></p>
     <p style="margin-top:6px">${S().mundo.fuego>0?'Las brasas siguen vivas.':'La noche sigue afuera.'} El páramo te espera mañana.</p>
-    <p class="cadena">El juego guarda tu partida. Vuelve en otra sesión para vivir el día ${S().dia}.</p>
+    <p class="cadena">En Páramo se vive un día por día: el día ${S().dia} se abre mañana, a medianoche${faltan()}. Tu partida queda guardada.</p>
     ${/[?&]prueba/.test(location.search)?'<button class="btn" id="seguirDia">Seguir (modo prueba)</button>':''}`);
   const b=$('seguirDia'); if(b) b.onclick=()=>{ Juego.abrirDia(); pintarCarta(true); };
 }

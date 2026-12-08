@@ -41,7 +41,7 @@
   .dia b{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:normal;font-size:15px;color:var(--papel);letter-spacing:.02em}
   .dia .tramos{display:flex;gap:4px}
   .dia i{display:inline-block;width:16px;height:3px;border-radius:2px;background:#3d4c53;transition:background .8s}
-  .dia i.hecho{background:#7d8a83}.dia i.ahora{background:var(--oro)}
+  .dia i.hecho{background:#7d8a83}.dia i.ahora{background:linear-gradient(90deg,var(--oro) var(--av,100%),#5c5034 var(--av,100%))}
   /* escena */
   .escena{position:relative;flex:1 1 auto;min-height:0;margin:0 10px;border-radius:14px;overflow:hidden;background:#1b2228;
     box-shadow:0 0 0 1px rgba(255,255,255,.05)}
@@ -295,7 +295,7 @@ function pintarBarras(prev){
 function pintarDia(){
   const m=S().cerrado?4:Math.min(S().m,4);
   $('dia').innerHTML=`<b>Día ${S().cerrado?S().dia-1:S().dia} · ${S().cerrado?'Noche':Juego.momentoNombre()}</b><span class="tramos">`+
-    MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"></i>`).join('')+`</span>`;
+    MOMENTOS.map((n,j)=>`<i class="${j<m?'hecho':j===m?'ahora':''}" title="${n}"${j===m&&!S().cerrado?` style="--av:${Math.round(18+82*Juego.avanceMomento())}%"`:''}></i>`).join('')+`</span>`;
 }
 const ICO_MOCHILA='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 6.5V5a4 4 0 0 1 8 0v1.5"/><rect x="3.5" y="6.5" width="13" height="11" rx="3"/><path d="M3.5 11h13M8 11v2h4v-2"/></svg>';
 function pintarMochila(){

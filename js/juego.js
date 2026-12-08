@@ -250,7 +250,11 @@ function resolver(o,out){
   }
 }
 
+// cuántas cartas caben en cada momento del día (madrugada, mañana, mediodía, tarde); la noche va en tres partes
+const CARTAS_MOMENTO=[2,3,3,3];
+function avanceMomento(){ return S.m>=4 ? (S.noche||0)/3 : Math.min(1,(S.enM||0)/CARTAS_MOMENTO[S.m]); }
 function pasoDelTiempo(notas){
+  S.enM=0;
   const r=Mundo.paso(S,S.zona);
   for(const k in r.fx){ S[k]=clamp(S[k]+r.fx[k]); }
   notas.push(...r.notas);
@@ -301,7 +305,10 @@ function cerrarMomento(res){
       }
     } else revisarMuerte();
   } else {
-    res.paso=pasoDelTiempo(res.notas);
+    // varias cartas por momento: el tiempo (y su desgaste) pasa al cerrar el momento, no con cada carta
+    S.enM=(S.enM||0)+1;
+    if(S.enM<CARTAS_MOMENTO[S.m]) res.paso={};
+    else res.paso=pasoDelTiempo(res.notas);
     revisarMuerte();
   }
   if(S.fin) res.fin=S.fin;
@@ -315,6 +322,8 @@ function resultadoEscena(o){
   const res={ c:out.c.join(' '), fx:out.fx, notas:out.notas, antes:{}, salva:o.salva, fuente:o.fuente };
   if(o.aprende) aprender(o.aprende);
   if(out.final){ terminar(out.final); res.fin=S.fin; guardar(); return res; }
+  // una escena (buscar, fabricar, encender fuego…) ocupa el momento entero
+  if(S.m<4) S.enM=CARTAS_MOMENTO[S.m];
   // una escena larga se come más de un momento (sin saltarse la noche)
   for(let k=1; k<(o.tiempo||1) && S.m<3 && !S.fin; k++){ pasoDelTiempo(res.notas); revisarMuerte(); }
   return cerrarMomento(res);
@@ -383,7 +392,7 @@ function vista(){
 }
 
 return { nuevo, cargar, guardar, bloqueado, abrirDia, siguiente, carta, opcion, etiqueta, engañado, elegir,
-  momentoNombre, espacioUsado, cabe, guardarMaterial, conocida, piezasDe, cortarTela, usarMomento, gastar, fabricado,
+  momentoNombre, avanceMomento, espacioUsado, cabe, guardarMaterial, conocida, piezasDe, cortarTela, usarMomento, gastar, fabricado,
   resultadoEscena, vista, cumple, rellenar, aprender, morir, terminar,
   get S(){ return S; }, get C(){ return C; }, BARRAS };
 })();

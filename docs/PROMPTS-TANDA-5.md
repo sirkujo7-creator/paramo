@@ -1,6 +1,6 @@
 # Quinta tanda: cada momento con su lugar (8 de diciembre de 2026)
 
-33 ilustraciones. Todas ya están conectadas a su carta o a su final: basta con generarlas, y yo las convierto a WebP y las subo.
+36 ilustraciones. Todas ya están conectadas a su carta o a su final: basta con generarlas, y yo las convierto a WebP y las subo.
 
 ## Cómo usarlos
 
@@ -317,4 +317,37 @@ Luz de tarde un poco más pálida.
 ```
 Mantén exactamente la composición de la imagen anterior. Mismo valle, mismo pueblo, mismo punto de vista. Ahora el cauce está casi seco, con un hilo de agua turbia color café entre piedras grandes. Los potreros están amarillos. Arriba, donde estaban los frailejones, hay potrero raso y surcos de cultivo. En la plaza del pueblo, una fila de gente con baldes junto a un carrotanque sin letras.
 Luz polvorienta y cansada.
+```
+
+---
+
+## VII. Cierres de hilo (agregados el mismo día)
+
+### 34. `momento-perro-adios` (carta: despedir al perro)
+```
+Ilustración: el adiós al perro.
+Amanecer gris azulado en el pajonal con escarcha y niebla baja. En el centro, un perro criollo flaco de pelo canela con manchas claras, oreja rota y collar de cabuya, tendido de lado entre las macollas, inmóvil, como dormido, con escarcha fina sobre el lomo. Ninguna lesión visible.
+El viajero, de rodillas a su lado, de espaldas o de perfil sin rostro visible, con una mano apoyada sobre el costado del perro. La bufanda roja cuelga hacia el suelo y casi lo toca.
+Junto a ellos, en el suelo, unas piedras de quebrada ya reunidas, sin apilar todavía.
+Al fondo, la niebla y la silueta de los frailejones, muy quietos.
+Luz fría, suave, sin sombras. Sensación: un duelo pequeño y enorme a la vez. Ternura, no tragedia.
+```
+
+### 35. `momento-perro-guia` (carta: el perro te saca de la niebla)
+```
+Ilustración: el perro guía en la niebla.
+Niebla blanca y espesa: solo se ve a unos pocos metros, todo lo demás se borra. En el suelo, barro de turbera con huellas de bota llenas de agua que se pierden hacia adelante.
+Unos pasos delante, el perro criollo canela de oreja rota y collar de cabuya, con la nariz pegada al suelo, voltea la cabeza para mirar atrás, esperando.
+El viajero, de espaldas en primer plano, lo sigue con los brazos un poco abiertos para guardar el equilibrio; la bufanda roja es lo único con color.
+Apenas insinuada en la niebla, más adelante, la forma de un pajonal aplastado donde alguien durmió.
+Luz blanca y plana. Sensación: confiar en otro cuando tus ojos ya no sirven.
+```
+
+### 36. `momento-osa-se-va` (carta: la osa y la cría se van)
+```
+Ilustración: la osa se va con su cría.
+Primera luz de la mañana, vista desde lo alto del risco hacia una ladera de páramo que baja. En primer plano, roca y pajonal, y el viajero de espaldas, agachado, con un cuaderno abierto sobre la rodilla.
+Abajo, a media distancia, una osa andina negra con la máscara clara alrededor de los ojos camina ladera abajo; detrás, pegada a su anca, una cría pequeña. Están en un parche de puyas (bromelias de páramo en roseta, de hojas duras y espinosas con un tallo floral alto): la osa sostiene una puya arrancada y la cría, a su lado, se cae sentada.
+Más abajo, la niebla empieza a tragarse la ladera, y aún más abajo se adivina el borde oscuro del bosque.
+Luz dorada pálida de amanecer entre nubes. Sensación: ver algo salvaje que no te necesita. Gratitud.
 ```

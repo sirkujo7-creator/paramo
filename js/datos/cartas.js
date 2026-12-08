@@ -422,6 +422,16 @@ const CARTAS = [
   salva:'Una osa con su cría es el caso en que un oso andino puede atacar: para defenderla. No corras. Retrocede despacio, de frente, hablando, y déjale una salida.',
   fuente:'WWF, perfil del oso andino; Goldstein y otros, Andean bear management needs and interactions with humans in Colombia (Ursus, 2005)', aprende:'oso' },
 
+{ id:'osa-se-va', zonas:['risco','laguna'], momentos:[0,1], requiere:{flag:'oso-cerca', diaMin:3}, peso:4, unaVez:true, tema:'oso',
+  escena:{ postura:'visera', niebla:.15, ilustracion:'momento-osa-se-va', personas:[{n:'oso-anda',x:350,y:352,flip:true,sinIlustracion:true}] },
+  texto:'Con la primera luz la ves, muy abajo: la osa baja por la ladera, despacio, y detrás, pegada a su anca, la cría. Se detienen en un parche de puyas. Ella arranca una y se come la base. La cría la imita, tira con fuerza y se cae sentada.',
+  izq:{ t:'Dibujarlas en el cuaderno', requiere:{flag:'cuaderno'}, fx:{mente:12, calor:-4}, flag:'osa-cuaderno',
+        c:'Dibujas con los dedos torpes: la máscara clara de la madre, la mancha del pecho de la cría, distinta, como una media luna rota. Escribes la hora y la ladera. Cuando levantas la vista, ya entraron en la niebla.',
+        sino:{ t:'Mirarlas hasta que se pierdan', fx:{mente:9, calor:-4},
+               c:'Te quedas quieto hasta que la niebla de abajo se las traga. Por un momento se te olvida el frío.' } },
+  der:{ t:'Seguir tu camino', fx:{mente:4},
+        c:'Las dejas ahí, en lo suyo. Al rato, cuando miras otra vez, solo queda la ladera.' } },
+
 /* =========================== LA JAURÍA =========================== */
 { id:'huellas-botas', zonas:['turbera','frailejonal'], momentos:[1,2,3], requiere:{hilo:{mineros:0}, diaMin:1}, peso:2.5, unaVez:true, tema:'mineros',
   escena:{ postura:'agachado', foco:[128,446,3.2], cosas:[{n:'huella-bota',x:110,y:454,alto:.24,aplasta:.55},{n:'huella-bota',x:148,y:440,alto:.24,aplasta:.55,flip:true}] },
@@ -488,6 +498,22 @@ const CARTAS = [
         c:'Te mira comer su mitad sin entender que podría ser la tuya.' },
   der:{ t:'Comer tú', fx:{agua:8, mente:-14}, quitaFlag:'perro', flag:'perro-muerto',
         c:'Al día siguiente no se levanta. Lo cubres con pajonal. Te cuesta más que el frío.' } },
+
+{ id:'perro-despedida', zonas:['*'], requiere:{flag:'perro-muerto', sinFlag:'perro-despedido'}, peso:9, unaVez:true, tema:'perro',
+  escena:{ postura:'agachado', niebla:.3, ilustracion:'momento-perro-adios', personas:[{n:'perro-enfermo',x:252,y:406,sinIlustracion:true}] },
+  texto:'El perro sigue donde quedó, tendido de lado en el pajonal. Tiene escarcha en el lomo. El collar de cabuya se le corrió hasta la oreja rota.',
+  izq:{ t:'Cubrirlo con piedras', fx:{cuerpo:-8, calor:-4, mente:6}, flag:['perro-despedido','perro-piedras'],
+        c:'Subes piedras de la quebrada una por una, con las manos rojas de frío, hasta que no se ve nada de él. Te quedas un rato de pie. Nadie más en el mundo sabe cómo se llamaba.' },
+  der:{ t:'Quitarle el collar y seguir', fx:{mente:-3}, flag:['perro-despedido','collar-cabuya'],
+        c:'Le sacas el collar por la cabeza, despacio, como si pudiera molestarle. Lo amarras a la correa de la mochila. Cada vez que das un paso, te roza la mano.' } },
+
+{ id:'perro-guia', zonas:['turbera','frailejonal','laguna'], momentos:[2,3], requiere:{flag:'perro', clima:'niebla', diaMin:2}, peso:3, unaVez:true, tema:'perro',
+  escena:{ postura:'pie', niebla:.85, ilustracion:'momento-perro-guia', personas:[{n:'perro-pie',x:236,y:392,flip:true,sinIlustracion:true}] },
+  texto:'La niebla se cierra a cinco pasos. Ya no sabes de qué lado quedó el sitio donde dormiste. El perro se adelanta, vuelve, te mira, y se adelanta otra vez con la nariz pegada al suelo.',
+  izq:{ t:'Seguirlo', fx:{cuerpo:-3, mente:8}, flag:'perro-guio',
+        c:'Te lleva por donde no habrías ido. En el barro aparecen tus propias huellas de la mañana, ya llenas de agua. Al rato aparece el pajonal aplastado donde dormiste anoche, con la forma de tu cuerpo. El perro se echa encima como si nada.' },
+  der:{ t:'Quedarte quieto hasta que levante', fx:{calor:-10, mente:-4},
+        c:'Te sientas sobre la mochila. El perro gime, va y vuelve, y al final se echa sobre tus botas. La niebla tarda dos horas en abrirse. El sitio donde dormiste estaba a cuarenta pasos.' } },
 
 /* =========================== DON ABELARDO =========================== */
 { id:'abelardo-huellas', zonas:['turbera','frailejonal','laguna','refugio'], momentos:[1,2,3], requiere:{diaMin:1, huellaMax:4}, peso:4, unaVez:true, tema:'abelardo',

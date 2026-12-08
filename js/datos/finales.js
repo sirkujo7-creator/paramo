@@ -79,6 +79,10 @@ const EPILOGO_HILOS = [
   { secreto:'abelardo-tarde', texto:'Don Abelardo sigue pasando cada quince días. Nunca más se queda en una finca si sabe que hay alguien arriba.' },
   { si:['perro'], vivo:true, figura:'perro-viejo', texto:'El perro bajó contigo. Vivió once años más, con el hocico cada vez más blanco. Nunca dejó de dormir contra la puerta.' },
   { si:['perro'], muerto:true, figura:'perro-duerme', texto:'Cuando te encontraron, el perro seguía ahí, echado contra tu espalda. No dejó que nadie se acercara hasta el segundo día.' },
+  { si:['perro-piedras'], texto:'El montón de piedras sigue en el páramo. Un arriero que pasó años después le puso una más encima, sin saber por qué.' },
+  { si:['collar-cabuya'], vivo:true, texto:'El collar de cabuya bajó contigo. Cuelga de un clavo junto a la puerta, y no has dejado que nadie lo cambie de sitio.' },
+  { si:['collar-cabuya'], muerto:true, texto:'Cuando te encontraron, tenías amarrado a la mochila un collar de cabuya. Nadie supo de quién era.' },
+  { si:['osa-cuaderno'], texto:'Tu dibujo de la osa quedó en el cuaderno. Años después, otro viajero vio en la misma ladera a una osa grande, sola, con una media luna rota en el pecho.' },
   { si:['perro-perdido'], texto:'Nadie volvió a ver al perro del collar de cabuya. Don Abelardo dice que una noche lo oyó ladrar en el risco.' },
   { secreto:'yesenia-paginas', texto:'Las hojas que guardaba Yesenia, con las cifras de mercurio de Aurora, quedaron en el cuaderno para el que venga.' }
 ];

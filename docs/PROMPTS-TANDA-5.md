@@ -4,7 +4,7 @@
 
 Todas las ilustraciones ya están conectadas a su carta: basta con generarlas.
 
-**Avance:** hechas y subidas la 1 a la 19. Sigue la 20 (Parte A) y luego la Parte B.
+**Avance:** hechas y subidas la 1 a la 19 y la 21 a la 34. Siguen la 20 (Aurora en la tormenta) y la 35 a la 43.
 
 ## Paso 0: el primer mensaje (una sola vez)
 

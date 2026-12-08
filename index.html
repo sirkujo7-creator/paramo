@@ -84,6 +84,7 @@
   .fin .mato strong{display:block;font-family:system-ui,sans-serif;font-size:12px;color:#7b2c1e;margin-bottom:2px}
   .fin .epilogo{font-size:14.5px;line-height:1.45;margin:10px 0;color:#3a352b}
   .fin .epilogo .figura{float:left;margin:0 10px 4px 0}
+  .fin .valle{display:block;width:100%;border-radius:8px;margin:14px 0 4px}
   .fin .epilogo::after{content:"";display:block;clear:both}
   .cadena{font-family:system-ui,sans-serif;font-size:11.5px;color:#7a6f5c;margin:6px 0 10px;line-height:1.5}
   /* escenas táctiles: sobre el mundo, que sigue vivo detrás */
@@ -388,7 +389,8 @@ function finPartida(){
   const hilos=EPILOGO_HILOS.filter(e=>(!e.si||e.si.every(x=>fl[x])) && (!e.no||!e.no.some(x=>fl[x])) && (!e.vivo||vivo) && (!e.muerto||!vivo) && (!e.secreto||C.secretos&&C.secretos[e.secreto]))
     .map(e=>`<p class="epilogo">${e.figura?figura(e.figura,74):''}${e.texto}</p>`).join('');
   html+=hilos;
-  html+=`<p class="epilogo">${ep}</p><div class="salva"><strong>El agua de los páramos</strong>${EPILOGO.dato}<small>Fuente: ${EPILOGO.fuente}</small></div>
+  const valle=h<=2?'limpio':h<=5?'delgado':'turbio';
+  html+=`<img class="valle" src="arte/capas/momento-valle-${valle}.webp" alt="" onerror="this.remove()"><p class="epilogo">${ep}</p><div class="salva"><strong>El agua de los páramos</strong>${EPILOGO.dato}<small>Fuente: ${EPILOGO.fuente}</small></div>
     <p class="cadena">La cadena sabe ${Object.keys(C.sabe).length} cosas. Páginas de Aurora leídas: ${C.paginas.length}.</p>
     <button class="btn" id="otra">Siguiente viajero</button></div>`;
   panel(html);

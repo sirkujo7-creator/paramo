@@ -373,6 +373,8 @@ function vista(){
     cfg.personas=(cfg.personas||[]).concat(quieto?{n:'perro-duerme',x:244,y:408}:{n:'perro-sentado',x:232,y:392,flip:true});
   }
   if(S.fin && S.fin.tipo==='muerte') Object.assign(cfg,{ postura:'tendido', fuego:0, niebla:Math.max(cfg.niebla||0,.35) });
+  // cada final tiene su pintura; si aún no existe, se ve la escena normal
+  if(S.fin) cfg.ilustracion = S.fin.tipo==='muerte' ? 'momento-fin-cuaderno' : 'momento-fin-'+S.fin.tipo;
   const m = S.cerrado ? 4 : Math.min(S.m,4);
   return { cfg, m, lugar: z.lugar + ' · ' + Mundo.NOMBRE_CLIMA[w.clima] };
 }

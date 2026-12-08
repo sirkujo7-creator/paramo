@@ -50,7 +50,7 @@ const CARTAS = [
   fuente:'Espeletia: descripción botánica; estudio de lesiones en frailejones de Cundinamarca (tasa de crecimiento)', aprende:'frailejon-falda' },
 
 { id:'turbera-hundirse', zonas:['turbera'], momentos:[1,2,3], peso:2, unaVez:true, tema:'peligro',
-  escena:{ postura:'pie' },
+  escena:{ ilustracion:'momento-hundirse', postura:'pie' },
   texto:'Pisas un colchón de musgo que parece firme. La pierna se hunde hasta la rodilla. El agua helada entra por la bota.',
   izq:{ t:'Sacarla despacio', fx:{cuerpo:-4, calor:-6}, flag:['mojado','botas-mojadas'], estado:'pies',
         c:'Tardas un rato largo, tumbado de lado para repartir el peso. Sale la pierna, sale la bota. Llena de agua.' },
@@ -95,7 +95,7 @@ const CARTAS = [
         c:'El pajonal te llega a la cintura. Llegas a la orilla con el pantalón empapado hasta las rodillas.' } },
 
 { id:'restos-viajero', zonas:['*'], requiere:{restos:true}, peso:8, unaVez:true, tema:'historia',
-  escena:{ postura:'agachado' },
+  escena:{ ilustracion:'momento-restos', postura:'agachado' },
   texto:'Entre el pajonal hay una mochila cubierta de escarcha, y más allá, algo que no quieres mirar. En la tapa del cuaderno alguien escribió: «viajero {anterior}».',
   izq:{ t:'Leer su última página', fx:{mente:-6}, flag:'leyo-anterior', da:['restos'],
         c:'La letra se tuerce al final. Murió por {causaAnterior}. Debajo, con otra tinta, alguien subrayó lo que le habría salvado.' },
@@ -104,7 +104,7 @@ const CARTAS = [
 
 /* =========================== EL FRAILEJONAL =========================== */
 { id:'frailejonal-carpa', zonas:['frailejonal'], peso:6, unaVez:true, tema:'historia',
-  escena:{ postura:'agachado' , cosas:[{n:'carpa-aurora',x:300,y:368,alto:.65},{n:'mochila-escarcha',x:350,y:392,alto:.3},{n:'cuaderno-plastico',x:250,y:410,alto:.1}] },
+  escena:{ ilustracion:'momento-carpa', postura:'agachado' , cosas:[{n:'carpa-aurora',sinIlustracion:true,x:300,y:368,alto:.65},{n:'mochila-escarcha',sinIlustracion:true,x:350,y:392,alto:.3},{n:'cuaderno-plastico',sinIlustracion:true,x:250,y:410,alto:.1}] },
   texto:'Entre dos frailejones gigantes hay una carpa verde, desteñida, con los vientos podridos. Adentro: un saco de dormir comido por los ratones y un cuaderno envuelto en una bolsa de plástico.',
   izq:{ t:'Llevarte el cuaderno y la lona', fx:{mente:8}, flag:'cuaderno', da:['lona'],
         c:'En la primera hoja dice «Aurora — Censo de Espeletia, páramo de la Niebla». Debajo, una lista de nombres tachados que no son nombres de plantas: «viajero 1, viajero 2…». Escribes el tuyo: viajero {viajero}.' },
@@ -203,7 +203,7 @@ const CARTAS = [
   fuente:'Wilderness Medical Society, guías de hipotermia accidental (2019), resumidas en American Family Physician (2020)', aprende:'hipotermia-temblor' },
 
 { id:'cuaderno-escribir', zonas:['*'], momentos:[3,4], requiere:{flag:'cuaderno'}, peso:1.2, tema:'historia',
-  escena:{ postura:'escribir' },
+  escena:{ ilustracion:'momento-cuaderno', postura:'escribir' },
   texto:'Abres el cuaderno de Aurora en una hoja en blanco. Debajo de «viajero {viajero}» no has escrito nada todavía.',
   izq:{ t:'Escribir lo que aprendiste', fx:{mente:9, cuerpo:-2},
         c:'Escribes despacio: el agua, el frío, el suelo. Si no sales, que al menos esto llegue al siguiente.' },
@@ -258,7 +258,7 @@ const CARTAS = [
 
 /* =========================== EL RISCO =========================== */
 { id:'risco-vista', zonas:['risco'], peso:4, unaVez:true, tema:'orientacion',
-  escena:{ postura:'visera', niebla:.02 },
+  escena:{ ilustracion:'momento-risco', postura:'visera', niebla:.02 },
   texto:'Desde arriba se abre el valle: una cinta gris que serpentea muy abajo. La carretera. Entre el risco y ella, una canaleta de piedras sueltas y pajonal.',
   izq:{ t:'Memorizar el camino', fx:{mente:10, calor:-5}, flag:'vista-carretera',
         c:'Cuentas los recodos, marcas una piedra blanca, la forma de la canaleta. Ya sabes hacia dónde.' },
@@ -309,7 +309,7 @@ const CARTAS = [
         c:'Te sientas en el borde. Las piernas te tiemblan solo de mirar.' } },
 
 { id:'risco-bajar-ruta', zonas:['risco'], momentos:[0,1,2], requiere:{flag:['vista-carretera','ruta-abelardo']}, peso:5, unaVez:true, tema:'salida',
-  escena:{ postura:'visera' },
+  escena:{ ilustracion:'momento-descenso', postura:'visera' },
   texto:'Recuerdas lo que dijo don Abelardo: «No por la canaleta. Por el lomo, siguiendo las piedras paradas». Ahí están: piedras puestas de pie, cada tanto, bajando por la cresta.',
   izq:{ t:'Seguir las piedras paradas', fx:{cuerpo:-10, agua:-8},
         prueba:{ req:{cuerpoMin:25, calorMin:20}, p:.95,
@@ -366,7 +366,7 @@ const CARTAS = [
   fuente:'Manual Merck de Veterinaria, Chocolate Toxicosis in Animals', aprende:'perro-chocolate' },
 
 { id:'perro-noche', zonas:['*'], momentos:[4], noche:[1,2], requiere:{flag:'perro'}, peso:3, tema:'perro',
-  escena:{ postura:'sentado' , personas:[{n:'perro-duerme',x:244,y:408},{n:'aurora-perro',x:340,y:346}] },
+  escena:{ ilustracion:'momento-perro-noche', postura:'sentado' , personas:[{n:'perro-duerme',sinIlustracion:true,x:244,y:408},{n:'aurora-perro',sinIlustracion:true,x:340,y:346}] },
   texto:'La noche se cierra. El perro da tres vueltas y se acuesta contra tu espalda. Respira rápido. Está caliente.',
   izq:{ t:'Abrazarlo', fx:{calor:10, mente:8},
         c:'Te duermes con la mano en su lomo. A medianoche gruñe hacia la oscuridad y te despierta: estabas rodando fuera del pajonal.' },
@@ -499,7 +499,7 @@ const CARTAS = [
         c:'Pones las manos sobre las piedras. Alguien estuvo aquí hace una hora.' } },
 
 { id:'abelardo-encuentro', zonas:['*'], momentos:[1,2,3], requiere:{flag:'abelardo-rastro', huellaMax:3}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'pie', niebla:.5 , personas:[{n:'abelardo-ruana',x:252,y:388,flip:true,anda:{desde:440,cuadros:'abelardo-camina',fps:6}},{n:'mula-castana',x:322,y:396,flip:true,anda:{desde:520,cuadros:'mula-camina',avance:1.1,fps:6}}] },
+  escena:{ ilustracion:'momento-abelardo', postura:'pie', niebla:.5 , personas:[{n:'abelardo-ruana',sinIlustracion:true,x:252,y:388,flip:true,anda:{desde:440,cuadros:'abelardo-camina',fps:6}},{n:'mula-castana',sinIlustracion:true,x:322,y:396,flip:true,anda:{desde:520,cuadros:'mula-camina',avance:1.1,fps:6}}] },
   texto:'De la niebla sale un hombre viejo de ruana, con sombrero y dos mulas cargadas. Te mira de arriba abajo. «¿Usté de dónde salió?»',
   izq:{ t:'Contarle todo', fx:{mente:12, agua:15, calor:8}, flag:'abelardo', fosforos:4, confianza:{abelardo:1},
         c:'Escucha sin interrumpir. Te pasa una botella de aguapanela todavía tibia y una caja de fósforos envuelta en plástico. «Abelardo», dice, y te da la mano.' },
@@ -550,7 +550,7 @@ const CARTAS = [
         c:'Caminas a ciegas. Tropiezas, caes, te levantas. Cuando la niebla se va, no sabes dónde estás.' } },
 
 { id:'acompanante-borde', zonas:['risco'], requiere:{flag:'acompanante', menteMax:25}, peso:4, unaVez:true, tema:'acompanante',
-  escena:{ postura:'pie', niebla:.4 },
+  escena:{ ilustracion:'momento-acompanante', postura:'pie', niebla:.4 },
   texto:'La voz otra vez, suave: «Desde el borde se ve todo. Desde el borde se ve el camino. Ven».',
   izq:{ t:'Asomarte al borde', tEngaño:'Ir a ver el camino', muerte:'extravio',
         c:'Das un paso, y otro. El borde está más cerca de lo que parecía.' },
@@ -558,7 +558,7 @@ const CARTAS = [
         c:'Te sientas con la espalda contra la roca y no te mueves hasta que la voz se calla.' } },
 
 { id:'acompanante-calor', zonas:['*'], requiere:{calorMax:20}, peso:4, unaVez:true, tema:'acompanante',
-  escena:{ postura:'dormir' },
+  escena:{ ilustracion:'momento-calor', postura:'dormir' },
   texto:'De pronto tienes calor. Mucho. La chaqueta te asfixia. La voz dice: «Ya no tienes frío. Quítatela. Descansa».',
   izq:{ t:'Quitarte la chaqueta', tEngaño:'Refrescarte, por fin', fx:{calor:-30}, muerte:'hipotermia',
         c:'El aire te muerde la piel y no te importa. Te acuestas en el pajonal. Qué alivio.' },
@@ -806,7 +806,7 @@ const CARTAS = [
   fuente:'CDC, Emergency Wound Care After a Natural Disaster', aprende:'sepsis' },
 
 { id:'estado-congelamiento', forzada:true, zonas:['*'], tema:'estado',
-  escena:{ postura:'sentado' },
+  escena:{ ilustracion:'momento-congelamiento', postura:'sentado' },
   texto:'Al amanecer tres dedos de la mano no se doblan. Están blancos, cerosos, duros como cera de vela. No duelen. Eso es lo que da miedo.',
   izq:{ t:'Frotarlos fuerte para que vuelva la sangre', tEngaño:'Frotarlos: hay que activar la sangre', fx:{cuerpo:-10, mente:-4},
         c:'Los frotas contra el pantalón hasta que se ponen rojos. Luego aparecen ampollas oscuras.' },
@@ -904,7 +904,7 @@ const CARTAS = [
    · 5 la visita del patrón · 6 las hojas de Yesenia · 7 la canaleta · 8 Rubén confiesa · 9 Wilson pide irse
    Personas sin buenos ni malos: están ahí por necesidad, deuda o miedo, y su trabajo mata el agua. */
 { id:'laguna-motobombas', hilo:'mineros', zonas:['laguna'], requiere:{hilo:{mineros:0}}, peso:4, unaVez:true, tema:'mineros',
-  escena:{ postura:'visera', niebla:.3, personas:[{n:'ruben-batea',x:300,y:360},{n:'wilson-costal',x:120,y:358}], cosas:[{n:'motobomba',x:330,y:356,upx:.13},{n:'canaleta',x:250,y:350,upx:.13}] },
+  escena:{ ilustracion:'momento-laguna-cafe', postura:'visera', niebla:.3, personas:[{n:'ruben-batea',sinIlustracion:true,x:300,y:360},{n:'wilson-costal',sinIlustracion:true,x:120,y:358}], cosas:[{n:'motobomba',sinIlustracion:true,x:330,y:356,upx:.13},{n:'canaleta',sinIlustracion:true,x:250,y:350,upx:.13}] },
   texto:'Un ruido de motor rueda sobre el agua. Al otro lado de la laguna, la orilla está pelada: lodo, plástico azul, mangueras. El agua que sale de ahí es color café.',
   izq:{ t:'Acercarte', fx:{cuerpo:-5, mente:4}, flag:'mineros-visto', avanza:'mineros',
         c:'Tres personas levantan la cabeza: un hombre mayor con una pala, un muchacho flaco con un costal y una mujer junto a una olla. El mayor apaga la motobomba. El silencio es peor que el ruido.' },
@@ -949,7 +949,7 @@ const CARTAS = [
   fuente:'OMS, El mercurio y la salud; revisión sistemática sobre mercurio en mineros artesanales de oro (IJERPH, 2022); reportes clínicos de trabajadores expuestos a vapor de mercurio y revisión sistemática sobre su persistencia (2018)' },
 
 { id:'mineros-mercurio', hilo:'mineros', zonas:['laguna'], momentos:[3,4], requiere:{hilo:{mineros:3}}, peso:4, unaVez:true, tema:'mineros',
-  escena:{ postura:'sentado', fogata:true, fuego:1, personas:[{n:'ruben-fuego',x:312,y:396}] },
+  escena:{ ilustracion:'momento-mercurio', postura:'sentado', fogata:true, fuego:1, personas:[{n:'ruben-fuego',sinIlustracion:true,x:312,y:396}] },
   texto:'Al caer la tarde, Rubén pone una bola gris sobre una cuchara y la calienta en el fuego. Sale un humo blanco, casi invisible. Wilson se acerca a mirar. Te ofrecen sitio junto a las brasas.',
   izq:{ t:'Acercarte al calor', tEngaño:'Acercarte: hace mucho frío', fx:{calor:16, cuerpo:-10, mente:-4}, avanza:'mineros',
         c:'El calor te vuelve a la cara. Te arde la garganta y te duele la cabeza toda la noche.' },
@@ -967,7 +967,7 @@ const CARTAS = [
         c:'Rubén te mira largo. «¿Y usted qué come allá abajo?», dice. Nadie habla más. Yesenia te sirve otro tinto sin que se lo pidas.' } },
 
 { id:'mineros-patron', hilo:'mineros', zonas:['laguna'], momentos:[1,2,3], requiere:{hilo:{mineros:5}, diaMin:3}, peso:6, unaVez:true, tema:'mineros',
-  escena:{ postura:'agachado', niebla:.4, personas:[{n:'calla-moto',x:92,y:392},{n:'habla-batea',x:300,y:396},{n:'calla-brazos',x:340,y:380}], cosas:[{n:'moto-patron-2',x:40,y:384,upx:.11},{n:'carpa',x:300,y:352,upx:.16}] },
+  escena:{ ilustracion:'momento-patron', postura:'agachado', niebla:.4, personas:[{n:'calla-moto',sinIlustracion:true,x:92,y:392},{n:'habla-batea',sinIlustracion:true,x:300,y:396},{n:'calla-brazos',sinIlustracion:true,x:340,y:380}], cosas:[{n:'moto-patron-2',sinIlustracion:true,x:40,y:384,upx:.11},{n:'carpa',sinIlustracion:true,x:300,y:352,upx:.16}] },
   texto:'Se oyen motos en la trocha. Rubén apaga la motobomba de un golpe. «Los del patrón», dice, pálido. «A usted no lo pueden ver aquí.» Yesenia levanta la lona de la carpa de la comida.',
   izq:{ t:'Esconderte en la carpa de Yesenia', sigue:'mineros-patron-carpa', c:'Te metes entre costales de papa. Huele a humo y a plástico.' },
   der:{ t:'Quedarte a la vista', sigue:'mineros-patron-frente', c:'No te mueves. Rubén cierra los ojos un segundo.' } },
@@ -990,7 +990,7 @@ const CARTAS = [
         c:'Te quitan el celular. «Aquí todo se paga», dice uno, y le apunta a Rubén con la barbilla: «Usted responde por él».' } },
 
 { id:'mineros-yesenia-hojas', hilo:'mineros', zonas:['laguna'], requiere:{hiloMin:{mineros:6}, flag:'cuaderno', confianzaMin:{yesenia:1}}, peso:6, unaVez:true, tema:'mineros',
-  escena:{ postura:'sentado', personas:[{n:'yesenia-paquete',x:300,y:388}] },
+  escena:{ ilustracion:'momento-yesenia', postura:'sentado', personas:[{n:'yesenia-paquete',sinIlustracion:true,x:300,y:388}] },
   texto:'Yesenia ve el cuaderno de Aurora asomado en tu mochila y se queda quieta. Saca de debajo del delantal un paquete envuelto en plástico: hojas arrancadas y tres frasquitos de agua café con etiquetas.',
   izq:{ t:'Pedirle que te cuente', sigue:'mineros-yesenia-noche', pagina:'muestras', secreto:'yesenia-paginas',
         c:'«La doctora me las dejó la última noche», dice. «Por si acaso. Nunca supe qué hacer con ellas.»' },
@@ -1006,7 +1006,7 @@ const CARTAS = [
         c:'«Que las vea la hermana, si algún día sube», dice Yesenia, y las vuelve a esconder.' } },
 
 { id:'mineros-canaleta', hilo:'mineros', zonas:['laguna'], momentos:[1,2,3], requiere:{hiloMin:{mineros:6}, diaMin:4}, peso:6, unaVez:true, tema:'mineros',
-  escena:{ postura:'pie', lluvia:1, niebla:.35, personas:[{n:'ruben-rodillas',x:296,y:396},{n:'wilson-tendido',x:250,y:420}] },
+  escena:{ ilustracion:'momento-canaleta', postura:'pie', lluvia:1, niebla:.35, personas:[{n:'ruben-rodillas',sinIlustracion:true,x:296,y:396},{n:'wilson-tendido',sinIlustracion:true,x:250,y:420}] },
   texto:'Lleva lloviendo desde la madrugada. Un estruendo de madera y lodo: la canaleta se vino abajo con la ladera. Yesenia grita el nombre de Wilson.',
   izq:{ t:'Bajar a sacarlo', fx:{cuerpo:-16, calor:-12}, flag:'mojado', avanza:'mineros',
         prueba:{ req:{cuerpoMin:25}, p:.7,
@@ -1067,7 +1067,7 @@ const CARTAS = [
 
 /* =========================== LA NOCHE: anochecer, medianoche, antes del alba =========================== */
 { id:'noche-estrellas', zonas:['*'], momentos:[4], noche:[0], requiere:{clima:'despejado'}, peso:2, tema:'noche',
-  escena:{ postura:'visera' },
+  escena:{ ilustracion:'momento-estrellas', postura:'visera' },
   texto:'El cielo se abre de golpe: más estrellas de las que has visto nunca, y la Vía Láctea como una nube de polvo. El frío baja con la luz.',
   izq:{ t:'Quedarte mirando un rato', fx:{mente:9, calor:-6},
         c:'Por un momento no hay hambre ni frío: solo eso, enorme, encima. Luego el frío vuelve a morder.' },
@@ -1139,7 +1139,7 @@ const CARTAS = [
    que hereda la cadena. Matilde recuerda a los viajeros anteriores.
    Pasos: 0 llega · 1 las cartas · 2 el informe · 3 lo que falta · 4 decidir qué contarle · 5 la cruz */
 { id:'matilde-llega', hilo:'aurora', zonas:['frailejonal'], momentos:[1,2,3], requiere:{hilo:{aurora:0}, flag:'cuaderno', diaMin:2, sinSecreto:'matilde-conocida'}, peso:4, unaVez:true, tema:'historia',
-  escena:{ postura:'pie', niebla:.25 , personas:[{n:'matilde-flores',x:300,y:384,flip:true}] },
+  escena:{ ilustracion:'momento-matilde', postura:'pie', niebla:.25 , personas:[{n:'matilde-flores',sinIlustracion:true,x:300,y:384,flip:true}] },
   texto:'Junto a lo que queda de la carpa vieja hay una mujer de unos cincuenta años, con un ramo de flores de frailejón amarradas con cabuya. Te ve el cuaderno en la mano y se pone pálida. «Eso es de mi hermana.»',
   izq:{ t:'Entregarle el cuaderno', fx:{mente:6}, avanza:'aurora', confianza:{matilde:2}, secreto:'matilde-conocida',
         c:'Lo hojea despacio, reconociendo la letra. Te lo devuelve. «Quédeselo usted. Ella lo escribió para el que estuviera aquí arriba. Yo me llamo Matilde.»' },
@@ -1155,7 +1155,7 @@ const CARTAS = [
         c:'«Eso dijeron todos», contesta. Luego, más bajo: «Ojalá».' } },
 
 { id:'matilde-cartas', hilo:'aurora', zonas:['frailejonal','refugio','turbera'], requiere:{hilo:{aurora:1}}, peso:4, unaVez:true, tema:'historia',
-  escena:{ postura:'sentado', fogata:true, fuego:.6 , personas:[{n:'matilde-cartas',x:318,y:398,flip:true}] },
+  escena:{ ilustracion:'momento-cartas', postura:'sentado', fogata:true, fuego:.6 , personas:[{n:'matilde-cartas',sinIlustracion:true,x:318,y:398,flip:true}] },
   texto:'Matilde saca un fajo de cartas amarradas con una cinta. «Me escribía cada vez que bajaba al pueblo.» Te lee una en voz alta: «Hay un muchacho en el campamento que tiembla. Tiene diecinueve años y le tiemblan las manos como a un viejo».',
   izq:{ t:'Contarle que viste el campamento', requiere:{flag:'mineros-visto'}, fx:{mente:3}, avanza:'aurora', secreto:'matilde-cartas', confianza:{matilde:1},
         rumor:{ persona:'ruben', confianza:-1, en:2, texto:'En el campamento se rumora que una mujer de abajo pregunta por la doctora. Rubén no sale de la carpa.' },
@@ -1175,7 +1175,7 @@ const CARTAS = [
         c:'Matilde nota el silencio. «Usted sabe algo.» No insiste. Eso duele más.' } },
 
 { id:'abelardo-tarde', zonas:['*'], momentos:[4], noche:[0,1], requiere:{flag:'abelardo-confia', hiloMin:{aurora:1}, sinSecreto:'abelardo-tarde'}, peso:4, unaVez:true, tema:'abelardo',
-  escena:{ postura:'sentado', fogata:true, fuego:.7 , personas:[{n:'abelardo-cansado',x:300,y:400,flip:true},{n:'mula-gris-echada',x:368,y:360,flip:true},{n:'aurora-descansa',x:104,y:356}] },
+  escena:{ ilustracion:'momento-abelardo-fuego', postura:'sentado', fogata:true, fuego:.7 , personas:[{n:'abelardo-cansado',sinIlustracion:true,x:300,y:400,flip:true},{n:'mula-gris-echada',sinIlustracion:true,x:368,y:360,flip:true},{n:'aurora-descansa',sinIlustracion:true,x:104,y:356}] },
   texto:'Don Abelardo habla mirando el fuego. «Yo tenía que pasar ese día. Se me enfermó una vaca a los Guzmán y me quedé. Llegué al otro día.» Se le quiebra la voz. «La encontré sentadita, como descansando. Yo puse la cruz.»',
   izq:{ t:'Decirle que no fue su culpa', fx:{mente:4}, secreto:'abelardo-tarde', confianza:{abelardo:1},
         c:'«Eso me digo», contesta. «Pero las vacas se mueren todos los días y la doctora era una sola.»' },
@@ -1183,7 +1183,7 @@ const CARTAS = [
         c:'Se quedan así hasta que el fuego baja. Antes de dormir, te tapa con su ruana.' } },
 
 { id:'wilson-la-vio', zonas:['laguna'], momentos:[3,4], requiere:{hiloMin:{mineros:3, aurora:1}, confianzaMin:{wilson:1}, sinSecreto:'wilson-la-vio'}, peso:4, unaVez:true, tema:'mineros',
-  escena:{ postura:'sentado', fogata:true, fuego:.5, personas:[{n:'wilson-cigarrillo',x:140,y:390,flip:true}] },
+  escena:{ ilustracion:'momento-wilson', postura:'sentado', fogata:true, fuego:.5, personas:[{n:'wilson-cigarrillo',sinIlustracion:true,x:140,y:390,flip:true}] },
   texto:'Wilson no puede encender el cigarrillo. «Yo la vi irse esa noche», dice de repente. «Con la linterna en la frente, hacia el risco. Yo estaba orinando afuera. Pensé: mañana le cuento a alguien. No le conté a nadie.»',
   izq:{ t:'Preguntarle por dónde subió', fx:{mente:-3}, secreto:'wilson-la-vio', confianza:{wilson:1},
         c:'«Por el lado de las piedras paradas, no por la canaleta.» Se mira las manos. «Todavía veo la lucecita subiendo.»' },
@@ -1200,7 +1200,7 @@ const CARTAS = [
         c:'La lucecita de una linterna sube por la ladera, se hace pequeña y desaparece. Sabes que no es real. La sigues con los ojos igual.' } },
 
 { id:'recuerdo-piedras', zonas:['risco'], momentos:[1,2,3], requiere:{secreto:'wilson-la-vio'}, peso:3, unaVez:true, tema:'historia',
-  escena:{ postura:'visera', niebla:.3 , cosas:[{n:'cintas',x:250,y:404,alto:.1},{n:'boton',x:226,y:416,alto:.04}] },
+  escena:{ ilustracion:'momento-boton', postura:'visera', niebla:.3 , cosas:[{n:'cintas',sinIlustracion:true,x:250,y:404,alto:.1},{n:'boton',sinIlustracion:true,x:226,y:416,alto:.04}] },
   texto:'Siguiendo las piedras paradas que dijo Wilson, encuentras entre dos rocas un botón verde de chaqueta y, más arriba, una cinta de marcar plantas, desteñida, amarrada a un frailejón.',
   izq:{ t:'Seguir las cintas', fx:{cuerpo:-6, mente:6}, flag:'camino-aurora',
         c:'Hay una cada cincuenta pasos. Aurora marcaba el camino de vuelta. Las cintas suben hacia un pliegue de roca que no se ve desde abajo.' },
@@ -1226,13 +1226,13 @@ const CARTAS = [
 
 /* =========================== FINALES =========================== */
 { id:'rescate-llega', forzada:true, zonas:['*'], peso:0, tema:'rescate',
-  escena:{ postura:'pie', niebla:.02 },
+  escena:{ ilustracion:'momento-rescate', postura:'pie', niebla:.02 },
   texto:'Un zumbido grave crece desde el valle. Un helicóptero, bajo, recorriendo la cordillera. Va a pasar de largo.',
   izq:{ t:'Echar pasto verde al fuego y agitar la bufanda', prueba:{ p:.8, bien:{ final:'rescate' }, mal:{ fx:{mente:-20}, c:'El helicóptero gira sobre la laguna, duda, y se aleja. El ruido tarda mucho en irse.' } } },
   der:{ t:'Correr al claro más alto', fx:{cuerpo:-10}, prueba:{ p:.45, bien:{ final:'rescate' }, mal:{ fx:{mente:-20}, c:'Cuando llegas al claro, es un punto sobre el risco. Luego nada.' } } } },
 
 { id:'aurora-lugar', zonas:['risco','frailejonal'], requiere:{flag:['abelardo-aurora','abelardo-confia'], paginasMin:6, huellaMax:2}, peso:6, unaVez:true, tema:'historia',
-  escena:{ postura:'agachado', niebla:.3 , personas:[{n:'abelardo-sombrero',x:300,y:390,flip:true}], cosas:[{n:'cruz',x:236,y:404,alto:.45},{n:'lata',x:258,y:412,alto:.08}] },
+  escena:{ ilustracion:'momento-ultima-pagina', postura:'agachado', niebla:.3 , personas:[{n:'abelardo-sombrero',sinIlustracion:true,x:300,y:390,flip:true}], cosas:[{n:'cruz',sinIlustracion:true,x:236,y:404,alto:.45},{n:'lata',sinIlustracion:true,x:258,y:412,alto:.08}] },
   texto:'Don Abelardo te lleva hasta un pliegue entre rocas, protegido del viento. Hay una cruz de palo y, en una lata oxidada, una hoja doblada: la última página del cuaderno. Dice: «Al que llegue: el censo está a medias».',
   izq:{ t:'Quedarte a terminarlo', final:'quedarse',
         c:'Don Abelardo asiente. «Yo subo cada quince días», dice. «Le traigo panela.»' },

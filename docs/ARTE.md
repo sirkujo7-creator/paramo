@@ -259,6 +259,8 @@ Una ilustración completa, en formato vertical 4:5, que llena la escena cuando o
 | `capas/momento-mordida.png` | Primer plano: la pantorrilla del viajero dentro de una quebrada helada, cuatro marcas de colmillo, sus manos lavándola; la bufanda roja en la piedra. |
 | `capas/momento-venado.png` | Madrugada: un venado muerto en el pajonal, abierto, rodeado de huellas de perro en el barro; el viajero agachado a un lado con la navaja. |
 
+**Quinta tanda (8 de diciembre de 2026):** 33 momentos más, con prompts completos en `docs/PROMPTS-TANDA-5.md`, ya conectados a sus cartas, a los finales (`momento-fin-*`) y al epílogo del valle (`momento-valle-limpio`, `-delgado`, `-turbio`).
+
 ### L. Animaciones por cuadros
 
 Cada hoja: 6 cuadros en una fila, mismo tamaño, pies sobre la misma línea, misma ropa que la hoja base.

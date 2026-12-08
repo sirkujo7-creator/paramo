@@ -1,363 +1,555 @@
-# Quinta tanda: cada momento con su lugar (8 de diciembre de 2026)
+# Quinta tanda: rehacer y completar (9 de diciembre de 2026)
 
-36 ilustraciones. Todas ya están conectadas a su carta o a su final: basta con generarlas, y yo las convierto a WebP y las subo.
+**Por qué se rehace:** las ilustraciones se alejaron del arte del juego. Se volvieron realistas, el viajero salió con chaqueta marrón y colchoneta (en el juego lleva chaqueta gris carbón y no tiene colchoneta), Rubén y Wilson salieron con gorra, a Matilde le pusieron gorro en vez de canas, aparecieron fuegos de leños y hojas de frailejón dentadas. Se conservan solo `momento-moto`, `momento-cruz` y `momento-boton`.
 
-## Cómo usarlos
+Todas las ilustraciones ya están conectadas a su carta: basta con generarlas.
 
-1. **Conversación nueva en ChatGPT.** En el primer mensaje, pega el bloque de reglas de `docs/ARTE.md` y adjunta **solo** `arte/referencia/estilo-maestro.png`. Nunca adjuntes ilustraciones generadas como referencia: cada copia de una copia se aleja más del estilo (eso causó la deriva de las imágenes 9 a 13).
-2. Pega este **encabezado** una sola vez, en ese mismo primer mensaje:
+## Paso 0: el primer mensaje (una sola vez)
+
+1. Abre una **conversación nueva** en ChatGPT.
+2. Adjunta **estas dos imágenes y ninguna otra**: `arte/referencia/estilo-maestro.png` y `arte/referencia/personajes.png`. Nunca adjuntes ilustraciones ya generadas: cada copia de una copia se aleja del estilo.
+3. Pega este mensaje:
 
 ```
-Vamos a pintar las ilustraciones de los momentos grandes del juego PÁRAMO. La imagen adjunta es la ÚNICA referencia de estilo: cada ilustración debe parecer pintada por la misma mano, el mismo día.
-CANDADO DE ESTILO (más importante que cualquier detalle del prompt):
-- Gouache plano por capas, como la referencia: pocas formas grandes, siluetas limpias, poca textura. Ante la duda, menos detalle.
-- Nada de realismo pictórico ni fotográfico, nada de 3D. Sin brillos de piel, sin arrugas dibujadas, sin pestañas, sin reflejos en los ojos.
-- ROSTROS: tres o cuatro manchas de color, como en la referencia. La emoción se lee en la postura del cuerpo y la inclinación de la cabeza, no en el detalle de la cara.
-- ENCUADRE: plano general o medio, como la referencia. Las personas ocupan como máximo la mitad de la altura de la imagen. Nunca primer plano de una cara. Primer plano solo de manos u objetos cuando el prompt lo pida.
-- PALETA de la referencia: grises azulados, ocres y dorados del pajonal, plata verdosa de los frailejones. Cielos sin naranjas ni violetas intensos; la noche es azul oscuro; el fuego es un punto naranja pequeño que ilumina poco alrededor. El rojo de la bufanda es el único color saturado.
-Formato vertical 4:5. Lo importante va en los dos tercios superiores.
-Excepción a la regla 4: noche, amanecer, atardecer o fuego cuando el prompt lo diga, siempre dentro de la paleta.
-EL VIAJERO (idéntico en todas): adulto de complexión media, gorro de lana negro, bufanda roja con flecos, chaqueta gruesa marrón, pantalón oscuro, botas de cuero marrón, mochila marrón con una colchoneta enrollada. Rostro casi nunca visible.
-FRAILEJONES: como en la referencia, hojas alargadas como lenguas gruesas y afelpadas, de BORDE LISO, sin dientes ni sierra (no como hojas de palma ni de cannabis).
-FUEGO: en el páramo no hay árboles; las fogatas arden con ramitas delgadas y retorcidas de arbusto y hojas secas de frailejón, nunca con troncos ni leños cortados.
-Sin texto, sin letras, sin logos, sin marcos. Nadie más viste de rojo.
-Te pediré una imagen por mensaje. Antes de cada una, compárala con la referencia: si tiene más detalle que la referencia, simplifícala.
+Vamos a pintar las ilustraciones de los momentos grandes del juego PÁRAMO, un juego sobre sobrevivir en un páramo andino colombiano a 3.800 metros.
+Te adjunto DOS imágenes:
+1. La REFERENCIA DE ESTILO (un paisaje): toda ilustración debe parecer pintada por la misma mano, el mismo día.
+2. La HOJA DE PERSONAJES (figuras con su nombre debajo): cada persona, animal, frailejón y fogata debe verse exactamente así, con esa ropa y esos colores.
+
+CANDADO DE ESTILO (más importante que cualquier detalle de cada pedido):
+- Gouache plano por capas, con textura sutil de papel, como la referencia: pocas formas grandes, siluetas limpias, sin contornos negros. Ante la duda, menos detalle.
+- Nada de realismo pictórico ni fotográfico, nada de 3D, nada de anime ni cómic.
+- ROSTROS como en la hoja de personajes: sin rasgos dibujados, solo el tono de la piel con una sombra suave. La emoción se lee en la postura del cuerpo y la inclinación de la cabeza.
+- ENCUADRE: plano general o medio, como la referencia. Las personas ocupan como máximo la mitad de la altura de la imagen. Nunca primer plano de una cara; primer plano solo de manos u objetos cuando el pedido lo diga.
+- PALETA de la referencia: cielo y niebla gris azulado, cordilleras azul grisáceo, pajonal ocre y dorado, frailejones plata verdosa, rocas gris carbón, agua gris azulada. Cielos sin naranjas ni violetas intensos; la noche es azul oscuro; el fuego es un punto naranja pequeño que ilumina poco. El rojo de la bufanda del viajero es el ÚNICO color saturado: nadie más viste de rojo.
+- FRAILEJONES como en la hoja: hojas alargadas, gruesas y afelpadas, de BORDE LISO, sin dientes ni sierra (no como palmas ni como cannabis).
+- FUEGO como la fogata de la hoja: círculo de piedras, ramitas delgadas y trozos cortos de tronco seco de frailejón. En el páramo no hay árboles: nunca leños grandes ni leña cortada con hacha.
+- EL VIAJERO, idéntico en todas: adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta. Rostro casi nunca visible.
+- Sin texto, sin letras, sin logos, sin marcas de agua, sin marcos.
+- Formato vertical 4:5. Lo importante en los dos tercios superiores de la imagen.
+- Se permiten noche, amanecer, atardecer y fuego cuando el pedido lo diga, siempre dentro de la paleta.
+
+Antes de entregar cada imagen, compárala con las dos imágenes adjuntas: si tiene más detalle que la referencia o un personaje no coincide con la hoja, corrígela.
+Te pediré una imagen por mensaje. Responde a este mensaje solo con «Listo».
 ```
 
-Si una imagen sale con más detalle que la referencia, responde: `Demasiado detalle y realismo. Repítela con el candado de estilo: formas grandes y planas, rostros de pocas manchas, plano más abierto, como la referencia.`
+**Si una imagen sale mal,** responde con esto (cambia lo del final según el error):
+```
+No cumple el candado de estilo. Repítela más plana y simple, como la referencia: formas grandes, rostros sin rasgos, plano más abierto, personajes idénticos a la hoja. Error concreto: [por ejemplo: el viajero lleva chaqueta marrón / hay una colchoneta / el fuego tiene leños / hojas dentadas].
+```
 
-3. Después, un prompt por mensaje, en el orden que quieras. Si ChatGPT rechaza alguno, abre una conversación nueva y vuelve a pegar las reglas y el encabezado antes de reintentar.
+**Si ChatGPT rechaza un pedido** o la conversación pasa de unas 15 imágenes y empieza a olvidar las reglas: conversación nueva y Paso 0 otra vez.
 
-El orden sugerido va de lo que más pesa en la historia a lo que menos.
+Después, **un prompt por mensaje**, copiando el bloque completo.
 
 ---
 
-## I. La cadena de viajeros y Aurora
+## Parte A: rehacer (20)
 
 ### 1. `momento-carpa` (carta: la carpa del frailejonal)
 ```
-Ilustración: el hallazgo de la carpa de Aurora.
-Un frailejonal silencioso, con frailejones gigantes de más de tres metros, quietos como personas esperando. Niebla baja entre los troncos. Entre dos frailejones enormes, una carpa verde de montaña, desteñida por años de sol y lluvia, medio caída hacia un lado, con los vientos podridos colgando y una mancha de moho en la lona.
-El viajero, de espaldas en primer plano a la izquierda, agachado, aparta la lona con una mano. Adentro, en la penumbra, se ve un cuaderno envuelto en una bolsa plástica.
-Luz gris y difusa de mediodía nublado. Sensación: entrar a la casa de alguien que no va a volver. Silencio, respeto.
+ILUSTRACIÓN «momento-carpa»: el hallazgo de la carpa de Aurora.
+ESCENA: un frailejonal silencioso con niebla baja entre los troncos. Entre dos frailejones gigantes de más de tres metros hay una carpa verde de montaña, de dos varillas, desteñida por años de sol y lluvia, medio caída hacia un lado, con los vientos sueltos colgando y manchas de moho en la lona.
+COMPOSICIÓN: plano medio. La carpa en el centro, un poco a la derecha. El viajero de perfil, agachado a la izquierda de la carpa, a media distancia, levantando la lona de la entrada con una mano. Adentro, en la penumbra, se distingue un cuaderno envuelto en una bolsa plástica.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: gris y difusa de mediodía nublado, paleta de la referencia: plata verdosa, ocres del pajonal, gris azulado de la niebla.
+LO QUE CARGA LA EMOCIÓN: la mano que levanta la lona con cuidado, como quien toca la puerta de una casa vacía.
+NO INCLUIR: troncos de árbol, hojas dentadas, colchoneta en la mochila, rostro detallado.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
 ### 2. `momento-restos` (carta: lo que dejó el viajero anterior)
 ```
-Ilustración: lo que queda de otro viajero que pasó antes.
-Amanecer gris azulado en el pajonal cubierto de escarcha. En el centro, una mochila vieja tumbada entre las macollas, blanca de escarcha, con una correa rota. Junto a ella, un cuaderno de campo envuelto en plástico. Más atrás, medio escondida entre el pajonal y fuera de foco, la manga de una chaqueta descolorida. No se ve a ninguna persona: solo sus cosas.
-Sobre una roca, al fondo, un cóndor andino posado, quieto, mirando hacia la mochila.
-El viajero, de espaldas en primer plano, se detiene a unos pasos.
-Sensación: reconocer que otro estuvo aquí antes, con el mismo frío. Contemplación, no horror.
+ILUSTRACIÓN «momento-restos»: lo que queda de otro viajero.
+ESCENA: amanecer gris azulado en un pajonal cubierto de escarcha. En el centro, una mochila vieja tumbada entre las macollas, blanca de escarcha, con una correa rota; al lado, un cuaderno de campo envuelto en plástico y un guante viejo. No se ve a ninguna persona, solo sus cosas.
+COMPOSICIÓN: plano general. Las cosas en el centro, a media distancia. El viajero de pie, de espaldas, pequeño, a la izquierda, detenido a unos pasos. Al fondo a la derecha, sobre una roca, un cóndor andino posado mirando hacia la mochila.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Un cóndor andino (negro, con collar blanco en el cuello y franjas blancas en las alas). Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: fría y azulada de antes del sol, con una franja apenas más clara sobre la cordillera; sin naranjas fuertes.
+LO QUE CARGA LA EMOCIÓN: la distancia que guarda el viajero: no se acerca todavía. Contemplación, no horror.
+NO INCLUIR: cuerpos, huesos, sangre, colchoneta en la mochila del viajero, rostro detallado.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
 ### 3. `momento-cuaderno` (carta: escribir en el cuaderno)
 ```
-Ilustración: escribir en el cuaderno, de noche, junto al fuego.
-Primer plano desde encima del hombro del viajero. Sus manos, con guantes sin dedos, sostienen un cuaderno de campo abierto sobre las rodillas. La página de la izquierda tiene letra ajena, apretada, y dibujos a lápiz de hojas de frailejón y musgo (los trazos ilegibles, sin palabras reconocibles). La página de la derecha está en blanco, con un lápiz corto apoyado encima.
-Abajo, una fogata pequeña ilumina las páginas de naranja. Alrededor, oscuridad total y el pajonal apenas visible. La bufanda roja cae sobre una de las páginas.
-Sensación: continuar la letra de otra persona. Herencia, intimidad.
+ILUSTRACIÓN «momento-cuaderno»: continuar la letra de otra persona.
+ESCENA: de noche junto a una fogata pequeña en el páramo. Primer plano de las manos del viajero, con guantes sin dedos de lana gris, sosteniendo un cuaderno de campo de espiral abierto sobre las rodillas. La página izquierda tiene letra ajena apretada (trazos ilegibles, sin palabras) y dibujos a lápiz de una hoja de frailejón y una mata de musgo. La página derecha está en blanco, con un lápiz corto encima.
+COMPOSICIÓN: vista desde encima del hombro, en picado suave. El cuaderno ocupa el centro. Arriba a la derecha, la fogata: un círculo de piedras con ramitas delgadas y un trozo corto de tronco seco de frailejón ardiendo, fuego bajo y pequeño.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta) (solo se ven sus manos, la manga gris carbón y la punta de la bufanda roja).
+LUZ Y COLOR: naranja suave y pequeño del fuego sobre las páginas; alrededor, azul muy oscuro, casi negro; el pajonal apenas insinuado.
+LO QUE CARGA LA EMOCIÓN: la página en blanco frente a la página llena: herencia e intimidad.
+NO INCLUIR: leños grandes o leña de árbol cortada, fuego alto, manga marrón, letras legibles.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
 ### 4. `momento-matilde` (carta: llega la hermana de Aurora)
 ```
-Ilustración: Matilde junto a la carpa de su hermana.
-El frailejonal con niebla, junto a los restos de la carpa verde desteñida. Una mujer de unos cincuenta años, delgada, con chaqueta impermeable verde oscuro, gorro gris y mochila grande, de pie y de frente a nosotros, sostiene con las dos manos un ramo de flores amarillas de frailejón amarradas con cabuya. Está quieta, con los hombros rígidos y el ramo apretado contra el pecho, como quien acaba de ver algo que no esperaba.
-El viajero, de espaldas en primer plano, a la derecha, tiene en la mano el cuaderno envuelto en plástico.
-Luz gris de día nublado. Sensación: dos desconocidos unidos por una misma ausencia.
+ILUSTRACIÓN «momento-matilde»: Matilde junto a la carpa de su hermana.
+ESCENA: el frailejonal con niebla, junto a los restos de la carpa verde desteñida y caída. Matilde, de pie, sostiene con las dos manos un ramo de flores amarillas de frailejón amarradas con cabuya.
+COMPOSICIÓN: plano general medio. Matilde en el centro, de cuerpo entero, de frente, a media distancia, junto a la carpa. El viajero de espaldas a la derecha, también de cuerpo entero, a unos metros de ella, con el cuaderno envuelto en plástico en la mano.
+PERSONAJES: Matilde (mujer de unos cincuenta años, canas recogidas en un moño, ruana marrón oscura sobre una chaqueta verde oliva, mochila pequeña, pantalón oscuro, botas de caucho). El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: gris y difusa de día nublado, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la postura de Matilde: hombros rígidos y el ramo apretado contra el pecho, como quien acaba de ver algo que no esperaba. Dos desconocidos unidos por una misma ausencia.
+NO INCLUIR: primer plano de caras, gorro en Matilde, colchoneta, hojas dentadas.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
 ### 5. `momento-cartas` (carta: Matilde lee las cartas)
 ```
-Ilustración: Matilde lee en voz alta las cartas de su hermana.
-De noche, junto a una fogata pequeña en el páramo. Matilde (mujer de unos cincuenta años, chaqueta verde oscuro, gorro gris) sentada sobre una piedra, con un fajo de cartas viejas amarradas con una cinta sobre las rodillas, y una carta abierta en la mano, que lee a la luz del fuego. Los sobres, amarillentos, sin letras legibles.
-El viajero, de perfil y en sombra, sentado al otro lado del fuego, escucha.
-Luz cálida y pequeña del fuego sobre las manos y las cartas; detrás, el frío azul oscuro de la noche y la silueta de los frailejones.
-Sensación: la voz de una muerta en boca de su hermana.
+ILUSTRACIÓN «momento-cartas»: la voz de Aurora en boca de su hermana.
+ESCENA: noche en el páramo. Matilde sentada sobre una piedra junto a una fogata pequeña, con un fajo de cartas viejas amarradas con una cinta café claro sobre las rodillas y una carta abierta en las manos, que lee en voz alta.
+COMPOSICIÓN: plano medio. Matilde a la izquierda, de cuerpo entero, sentada. La fogata en el centro, pequeña: círculo de piedras, ramitas y un trozo de tronco seco de frailejón. El viajero a la derecha, sentado, de perfil y en sombra, escuchando.
+PERSONAJES: Matilde (mujer de unos cincuenta años, canas recogidas en un moño, ruana marrón oscura sobre una chaqueta verde oliva, mochila pequeña, pantalón oscuro, botas de caucho). El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: un resplandor naranja pequeño sobre las manos y el papel; el resto, azul oscuro de noche; siluetas de frailejones contra el cielo.
+LO QUE CARGA LA EMOCIÓN: la carta abierta, iluminada, como lo único cálido de la noche.
+NO INCLUIR: cinta roja, leños grandes, fuego alto, primer plano de rostros, cielos violetas.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 6. `momento-boton` (carta: el botón verde entre las piedras)
+### 6. `momento-ultima-pagina` (carta: el lugar donde murió Aurora)
 ```
-Ilustración: el rastro de Aurora hacia el risco.
-Primer plano a ras del suelo, en una ladera de roca y pajonal ralo cubierta de niebla. Entre dos piedras grises, un botón verde de chaqueta, pequeño, con un hilo suelto. Más arriba, desenfocada, una cinta plástica de marcar plantas, desteñida, amarrada a un frailejón y moviéndose con el viento. Detrás, una hilera de piedras puestas de pie que sube por la cresta y se pierde en la niebla.
-La mano del viajero, con guante sin dedos, a punto de recoger el botón.
-Sensación: seguir los pasos de alguien años después.
-```
-
-### 7. `momento-ultima-pagina` (carta: el lugar donde murió Aurora)
-```
-Ilustración: la última página.
-Un pliegue protegido entre dos rocas grandes, en lo alto del páramo, con musgo y pajonal. En el centro, una cruz pequeña de palo amarrada con alambre, vieja, inclinada. Al pie, una lata oxidada abierta. Las manos del viajero sostienen una hoja de cuaderno doblada y amarillenta, recién sacada de la lata, todavía cerrada.
-De pie, un poco atrás, un arriero mayor de ruana gris y café sostiene el sombrero contra el pecho, en silencio.
-Detrás, la niebla se abre apenas y deja ver un frailejonal entero, bajando hacia una laguna.
-Luz de tarde nublada, suave. Sensación: llegar al final de una historia que alguien dejó a medias.
+ILUSTRACIÓN «momento-ultima-pagina»: la última página.
+ESCENA: un pliegue protegido entre dos rocas grandes, en lo alto del páramo, con musgo y pajonal. Una cruz pequeña de palo amarrada con alambre, vieja e inclinada. Al pie, una lata oxidada abierta. Detrás, la niebla se abre y deja ver un frailejonal bajando hacia una laguna.
+COMPOSICIÓN: plano medio. La cruz a la izquierda. El viajero en el centro, de espaldas o de perfil, de rodillas, con una hoja de cuaderno doblada y amarillenta en las manos, recién sacada de la lata. Don Abelardo de pie a la derecha, un poco atrás, de cuerpo entero, con el sombrero contra el pecho.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Don Abelardo (arriero de unos setenta años, delgado, pelo y bigote blancos, sombrero de paja claro de ala ancha, ruana de lana gris y café claro con franjas en V y flecos, una soga enrollada al hombro, pantalón gris oscuro, botas de caucho negras embarradas).
+LUZ Y COLOR: tarde nublada y suave, paleta de la referencia; la laguna al fondo, gris plata.
+LO QUE CARGA LA EMOCIÓN: la hoja todavía doblada y el sombrero contra el pecho: llegar al final de una historia que alguien dejó a medias.
+NO INCLUIR: primer plano de caras, colchoneta, hojas dentadas.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
----
-
-## II. Los mineros y el agua
-
-### 8. `momento-laguna-cafe` (carta: las motobombas en la laguna)
+### 7. `momento-laguna-cafe` (carta: las motobombas en la laguna)
 ```
-Ilustración: la laguna partida en dos.
-Vista amplia de una laguna de páramo desde una orilla alta. La mitad izquierda del agua es un espejo negro y limpio que refleja el cielo gris y los frailejones. La mitad derecha es color café, turbia, y la mancha avanza como una lengua hacia el agua limpia.
-En la orilla opuesta, un campamento de minería: la orilla pelada, lodo, carpas de plástico azul, mangueras, una motobomba humeando, una canaleta de madera que escupe agua café a la laguna. Dos figuras pequeñas trabajando, sin detalle.
-El viajero, de espaldas en primer plano, en el pajonal, mira.
-Luz gris de mañana. Sensación: ver con los ojos cómo se rompe la fábrica de agua.
-```
-
-### 9. `momento-mercurio` (carta: el humo que no se ve)
-```
-Ilustración: Rubén quema la amalgama.
-Atardecer en el campamento minero. Un hombre de unos cincuenta y cinco años, de bigote canoso, chaqueta café gastada, agachado junto a una fogata, sostiene sobre las llamas una cuchara con una bola gris metálica. Sale un humo blanco muy tenue, casi transparente, que sube hacia su cara y se mezcla con el humo de la leña.
-Un muchacho flaco de buzo azul se inclina a mirar, con las manos en los bolsillos. Detrás, carpas azules y la laguna oscura.
-El viajero, de espaldas y en sombra, frente al calor del fuego.
-Luz naranja de la fogata y cielo violeta grisáceo. Sensación: algo peligroso hecho con la calma de la costumbre.
+ILUSTRACIÓN «momento-laguna-cafe»: la laguna partida en dos.
+ESCENA: una laguna de páramo vista desde una orilla alta. La mitad izquierda del agua es un espejo negro y limpio que refleja el cielo y los frailejones; la mitad derecha es color café, y la mancha avanza como una lengua hacia el agua limpia. En la orilla opuesta, un campamento de minería: orilla pelada, lodo, carpas de plástico azul, mangueras, una motobomba amarilla humeando y una canaleta de madera que escupe agua café a la laguna. Dos figuras pequeñas trabajando, sin detalle.
+COMPOSICIÓN: plano general. La línea entre agua limpia y agua café cruza el centro. El viajero de espaldas, pequeño, en la orilla cercana a la izquierda, entre el pajonal.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: gris de mañana, paleta de la referencia; el café del agua apagado, no brillante.
+LO QUE CARGA LA EMOCIÓN: el borde exacto donde el agua negra se vuelve café.
+NO INCLUIR: colchoneta, el viajero grande en primer plano, hojas dentadas.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 10. `momento-patron` (carta: llegan los del patrón)
+### 8. `momento-mercurio` (carta: el humo que no se ve)
 ```
-Ilustración: la visita del patrón.
-Mañana con niebla baja en el campamento minero junto a la laguna. Por la trocha embarrada llegan dos motos de trabajo sucias, sin placas ni letras. Dos hombres jóvenes de chaquetas oscuras y gorras se bajan despacio, sin armas visibles. Frente a ellos, de pie y tieso, el minero mayor de bigote canoso y chaqueta café, con la motobomba apagada a su lado.
-En primer plano, una mujer con delantal y pañoleta azul levanta la lona de una carpa azul y mira hacia afuera, hacia nosotros, como pidiendo que alguien se esconda.
-Luz gris fría. Sensación: tensión quieta, el silencio antes de que alguien pregunte.
-```
-
-### 11. `momento-canaleta` (carta: se viene abajo la canaleta)
-```
-Ilustración: el derrumbe de la canaleta.
-Lluvia fuerte sobre el campamento minero. La ladera se vino abajo: una lengua de lodo café arrastró la canaleta de madera, ahora rota en tablas, mangueras enredadas, costales y una carpa azul aplastada.
-En el centro, un hombre mayor de chaqueta café y una mujer de pañoleta azul cavan con las manos en el lodo, de rodillas, desesperados. Entre el barro asoma una bota de caucho y la manga de un buzo azul.
-El viajero, de espaldas en primer plano, baja corriendo por la ladera.
-Luz gris oscura, lluvia oblicua. Sensación: urgencia y barro, todo en contra.
+ILUSTRACIÓN «momento-mercurio»: Rubén quema la amalgama.
+ESCENA: atardecer en el campamento minero junto a la laguna. Don Rubén agachado junto a una fogata sostiene sobre las llamas una cuchara con una bola gris metálica; sale un humo blanco muy tenue, casi transparente, que sube hacia él. Wilson, de pie a su lado, se inclina a mirar con las manos en los bolsillos. Detrás, carpas de plástico azul, una motobomba y la laguna oscura.
+COMPOSICIÓN: plano medio general, los tres de cuerpo entero. Rubén y Wilson a la izquierda y al centro, la fogata entre ellos y el viajero. El viajero a la derecha, sentado de perfil frente al calor, en sombra.
+PERSONAJES: Don Rubén (minero de unos cincuenta y cinco años, bigote canoso, sombrero de paja gastado, chaqueta café oliva gastada sobre camisa clara, pantalón gris embarrado, botas de caucho negras). Wilson (muchacho de diecinueve años, flaco, pelo negro crespo y sin gorra, buzo azul grisáceo, pantalón verde oliva con barro, botas de caucho negras). El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: cielo gris azulado que oscurece, sin violetas ni naranjas intensos; la fogata es un punto naranja que ilumina poco.
+LO QUE CARGA LA EMOCIÓN: el humo blanco casi invisible y la calma con que Rubén lo hace: algo peligroso hecho con la costumbre de siempre.
+NO INCLUIR: gorras en Rubén o Wilson, cielo violeta, rostros detallados, fuego grande.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 12. `momento-yesenia` (carta: las hojas que guardaba Yesenia)
+### 9. `momento-patron` (carta: llegan los del patrón)
 ```
-Ilustración: Yesenia entrega lo que escondía.
-Dentro de una carpa de plástico azul, en penumbra, con costales de papa al fondo y una olla grande. Una mujer de unos cuarenta años, delantal sobre saco de lana gris y pañoleta azul, sentada, saca de debajo del delantal un paquete envuelto en plástico y lo abre sobre sus rodillas: hojas de cuaderno arrancadas y tres frasquitos de vidrio con agua color café y etiquetas de papel sin letras legibles.
-Mira hacia la entrada de la carpa con miedo de que alguien la vea.
-Luz azulada que entra por el plástico y una vela pequeña. Sensación: un secreto guardado años, por fin en otras manos.
-```
-
-### 13. `momento-wilson` (carta: «Yo la vi irse esa noche»)
-```
-Ilustración: Wilson recuerda.
-Noche en la orilla de la laguna, junto a brasas casi apagadas. Un muchacho de diecinueve años, flaco, de buzo azul desteñido, sentado en una piedra, intenta encender un cigarrillo y no puede: las manos le tiemblan, el fósforo se apaga.
-Detrás de él, al fondo, muy lejos, en la ladera oscura del risco, una lucecita de linterna que sube y se pierde en la niebla, como un recuerdo.
-El viajero, de perfil y en sombra, sentado a su lado.
-Un resplandor rojizo de brasas en las manos del muchacho, azul oscuro en todo lo demás. Sensación: una culpa que pesa más que el frío.
+ILUSTRACIÓN «momento-patron»: la visita del patrón.
+ESCENA: mañana con niebla baja en el campamento minero junto a la laguna. Por la trocha embarrada llegaron dos motos de trabajo sucias, sin placas ni letras; los dos hombres del patrón se bajan despacio. Frente a ellos, don Rubén de pie, tieso, con la motobomba apagada a su lado. Yesenia levanta la lona de una carpa azul y mira hacia afuera.
+COMPOSICIÓN: plano general. Las motos y los dos hombres a la derecha, a media distancia. Rubén en el centro, de cuerpo entero. Yesenia a la izquierda, en la entrada de la carpa, de cuerpo entero, con la cabeza girada hacia el espectador. El viajero no aparece: el espectador es él, escondido.
+PERSONAJES: Dos hombres del patrón (jóvenes de unos treinta años, chaqueta negra con capucha, gorra negra, pantalón oscuro, botas de caucho negras; sin armas visibles, sin insignias ni letras). Don Rubén (minero de unos cincuenta y cinco años, bigote canoso, sombrero de paja gastado, chaqueta café oliva gastada sobre camisa clara, pantalón gris embarrado, botas de caucho negras). Yesenia (mujer de unos cuarenta años, pañoleta azul en la cabeza, saco de lana gris, delantal color crema manchado, falda larga gris oscura, botas de caucho negras).
+LUZ Y COLOR: gris fría de niebla, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la distancia entre los hombres del patrón y Rubén, y el gesto de Yesenia sosteniendo la lona: tensión quieta.
+NO INCLUIR: armas, rostros detallados, primer plano de Yesenia, gorra en Rubén.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
----
-
-## III. Don Abelardo
-
-### 14. `momento-abelardo` (carta: el arriero sale de la niebla)
+### 10. `momento-canaleta` (carta: se viene abajo la canaleta)
 ```
-Ilustración: el encuentro con don Abelardo.
-Niebla espesa sobre el pajonal. De la niebla sale un arriero campesino mayor, delgado, con ruana gris y café, sombrero de ala, botas de caucho y un rejo enrollado al hombro, llevando del cabestro dos mulas cargadas con enjalmas y bultos de costal: una castaña y una gris. Camina hacia nosotros, ya casi nítido; las mulas todavía medio borradas por la niebla.
-El viajero, de espaldas en primer plano, se detiene.
-Luz gris y blanda. Sensación: después de días de soledad, otra persona. Alivio y cautela al mismo tiempo.
-```
-
-### 15. `momento-abelardo-fuego` (carta: lo que Abelardo nunca dijo)
-```
-Ilustración: Abelardo confiesa junto al fuego.
-Noche en el páramo, una fogata pequeña. El arriero mayor de ruana y sombrero, sentado con los codos sobre las rodillas, mira el fuego. Tiene el sombrero en las manos y la cabeza baja; los hombros caídos dicen el cansancio. A su espalda, una mula gris echada en la oscuridad.
-Muy al fondo, al borde de la luz, una silueta de mujer con chaqueta verde, sentada, apenas insinuada, casi transparente, como un recuerdo. Puede ser una persona o una sombra.
-El viajero, de perfil y en sombra, al otro lado del fuego.
-Luz cálida del fuego, noche azul. Sensación: un hombre viejo que carga una culpa que no era suya.
+ILUSTRACIÓN «momento-canaleta»: el derrumbe de la canaleta.
+ESCENA: lluvia fuerte sobre el campamento minero. La ladera se vino abajo: una lengua de lodo café arrastró la canaleta de madera, ahora rota en tablas, con mangueras enredadas, costales y una carpa azul aplastada. Entre el barro asoman una bota de caucho y la manga de un buzo azul. Don Rubén y Yesenia, de rodillas, cavan con las manos.
+COMPOSICIÓN: plano general medio. El derrumbe ocupa el centro y la derecha. Rubén y Yesenia de cuerpo entero, en el centro. El viajero bajando por la ladera desde la izquierda, a media distancia, de espaldas.
+PERSONAJES: Don Rubén (minero de unos cincuenta y cinco años, bigote canoso, sombrero de paja gastado, chaqueta café oliva gastada sobre camisa clara, pantalón gris embarrado, botas de caucho negras). Yesenia (mujer de unos cuarenta años, pañoleta azul en la cabeza, saco de lana gris, delantal color crema manchado, falda larga gris oscura, botas de caucho negras). El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: gris oscuro de lluvia oblicua, paleta de la referencia, lodo café apagado.
+LO QUE CARGA LA EMOCIÓN: la bota que asoma del barro y las manos cavando: urgencia, todo en contra.
+NO INCLUIR: heridas, sangre, rostros detallados, gorras, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
----
-
-## IV. El perro, el cuerpo y el páramo
-
-### 16. `momento-perro-noche` (carta: el perro se acuesta contra tu espalda)
+### 11. `momento-yesenia` (carta: las hojas que guardaba Yesenia)
 ```
-Ilustración: el calor del perro.
-Noche helada en el pajonal, con escarcha en las puntas. El viajero acostado de lado, encogido, con la bufanda roja subida hasta los ojos. Contra su espalda, un perro criollo flaco de pelo canela con manchas claras, oreja rota y collar de cabuya, enroscado, con el hocico entre las patas. El brazo del viajero rodea al perro.
-El vaho de los dos sube juntos.
-Arriba, un cielo de estrellas. Al fondo, en la niebla, una silueta apenas insinuada que podría ser una persona o una roca.
-Luz azul de luna. Sensación: dos seres que se sostienen la vida mutuamente.
-```
-
-### 17. `momento-hundirse` (carta: la turbera se traga la pierna)
-```
-Ilustración: el musgo que parecía firme.
-Primer plano en la turbera: un colchón de musgo Sphagnum rojizo y verde, empapado, con agua negra brotando alrededor. La pierna del viajero hundida hasta la rodilla, la bota desaparecida bajo el agua oscura, y sus dos manos agarradas a una macolla de pajonal para no hundirse más. La otra bota, firme, en un borde de pasto.
-Al fondo, la turbera se extiende plana y brillante hasta la niebla, con la moto inclinada en el barro, pequeña.
-Luz gris de tarde. Sensación: el suelo que respira y engaña.
+ILUSTRACIÓN «momento-yesenia»: Yesenia entrega lo que escondía.
+ESCENA: dentro de una carpa de plástico azul, en penumbra, con costales de papa al fondo y una olla grande. Yesenia, sentada sobre un costal, abre sobre sus rodillas un paquete envuelto en plástico: hojas de cuaderno arrancadas y tres frasquitos de vidrio con agua color café y etiquetas de papel sin letras legibles. Una vela pequeña sobre una lata.
+COMPOSICIÓN: plano medio. Yesenia de cuerpo entero a la izquierda y al centro, con la cabeza girada hacia la entrada de la carpa. El viajero a la derecha, sentado de perfil, en sombra.
+PERSONAJES: Yesenia (mujer de unos cuarenta años, pañoleta azul en la cabeza, saco de lana gris, delantal color crema manchado, falda larga gris oscura, botas de caucho negras). El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: azul apagado que entra por el plástico y la luz pequeña de la vela sobre el paquete.
+LO QUE CARGA LA EMOCIÓN: los tres frasquitos de agua café a la luz de la vela: un secreto guardado años, por fin en otras manos.
+NO INCLUIR: primer plano de la cara, rostro detallado, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 18. `momento-estrellas` (carta: el cielo se abre)
+### 12. `momento-wilson` (carta: «Yo la vi irse esa noche»)
 ```
-Ilustración: la noche más clara.
-Noche despejada en el páramo. Un cielo inmenso lleno de estrellas, con la Vía Láctea cruzando de lado a lado como una nube de polvo luminoso. Abajo, la silueta negra de la cordillera y de los frailejones, inmóviles. Una laguna pequeña refleja las estrellas.
-El viajero, muy pequeño en la parte baja, de pie, de espaldas, con la cabeza levantada. Su vaho blanco sube.
-Azules profundos, sin luz de fuego. Escarcha que empieza a brillar en el pajonal.
-Sensación: lo pequeño que es uno. Belleza que también es frío.
-```
-
-### 19. `momento-congelamiento` (carta: los dedos que no se doblan)
-```
-Ilustración: los dedos blancos.
-Primer plano al amanecer: la mano izquierda del viajero, sin guante, abierta sobre la rodilla. Tres dedos están blancos, cerosos, duros como cera de vela, y no se doblan; los otros dos tienen su color normal. La mano derecha sostiene el guante sin saber qué hacer.
-Alrededor, escarcha en la tela del pantalón y en el pajonal. Al lado, una fogata apagada con ceniza gris.
-Luz fría, azulada, de antes del sol. Sensación: el cuerpo deja de avisar.
+ILUSTRACIÓN «momento-wilson»: Wilson recuerda.
+ESCENA: noche en la orilla de la laguna, junto a brasas casi apagadas. Wilson sentado en una piedra intenta encender un cigarrillo y no puede: el fósforo se apaga en sus manos, que tiemblan. Al fondo, muy lejos en la ladera oscura del risco, una lucecita de linterna sube y se pierde en la niebla, como un recuerdo.
+COMPOSICIÓN: plano medio general. Wilson de cuerpo entero, sentado, al centro y a la izquierda. El viajero a la derecha, sentado de perfil, en sombra. La lucecita arriba a la derecha, pequeña, en la ladera.
+PERSONAJES: Wilson (muchacho de diecinueve años, flaco, pelo negro crespo y sin gorra, buzo azul grisáceo, pantalón verde oliva con barro, botas de caucho negras). El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: azul oscuro de noche; un resplandor rojizo pequeño de brasas en las manos de Wilson; la lucecita blanca lejana.
+LO QUE CARGA LA EMOCIÓN: el fósforo que se apaga y la luz que sube al risco: una culpa que pesa más que el frío.
+NO INCLUIR: gorra en Wilson, primer plano de la cara, lágrimas, rostro detallado.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 20. `momento-risco` (carta: la vista desde el risco)
+### 13. `momento-osa` (carta: el perro y la osa de noche)
 ```
-Ilustración: el valle desde arriba.
-Vista desde el borde del risco hacia abajo. En primer plano, roca gris y pajonal ralo doblado por el viento. Abajo, muy abajo, el valle verde con potreros, un río brillante y una carretera gris que serpentea como una cinta. Entre el risco y el valle, una canaleta de piedra suelta que baja y se pierde en la niebla.
-El viajero, de espaldas en el borde, con una mano haciendo visera, la bufanda roja agitada por el viento.
-Luz clara de mediodía con nubes rotas. Sensación: vértigo y esperanza a la vez; la salida existe, pero está lejos.
-```
-
-### 21. `momento-acompanante` (carta: «Desde el borde se ve todo»)
-```
-Ilustración: la voz en el borde del risco.
-Niebla densa en lo alto del risco. A pocos pasos del borde, donde la roca termina en blanco, una figura de chaqueta verde, de espaldas, quieta, borrosa y medio transparente, como hecha de niebla. No se sabe si es una persona.
-El viajero, en primer plano, de espaldas, da un paso hacia ella. Bajo sus botas, piedras sueltas que caen al vacío.
-Luz blanca y plana, sin sombras. Todo es niebla salvo el viajero y el borde.
-Sensación: una invitación tranquila que es una trampa. Inquietud, no terror.
+ILUSTRACIÓN «momento-osa»: la osa en la oscuridad.
+ESCENA: medianoche con luna en el páramo. El perro, de pie y con el lomo erizado, ladra hacia el pajonal oscuro. El viajero, sentado, lo sujeta del collar de cabuya. Al fondo, al borde del pajonal, la osa de pie sobre las patas traseras, en silueta, con la máscara crema tocada por la luna.
+COMPOSICIÓN: plano general. El viajero y el perro a la izquierda, a media distancia, de espaldas y de perfil. La osa a la derecha, más lejos, a mitad de altura de la imagen. Sin fogata.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). El perro (criollo flaco, pelo corto color canela con pecho, patas y hocico color crema, una oreja doblada, collar de cabuya). Una osa andina (pelaje negro, máscara color crema alrededor de los ojos y en el hocico, mancha crema en el pecho).
+LUZ Y COLOR: azul de luna, la luna creciente en el cielo, escarcha que brilla en las puntas del pajonal.
+LO QUE CARGA LA EMOCIÓN: la mano en el collar y la máscara clara de la osa en la oscuridad.
+NO INCLUIR: fogata, colchoneta, dientes ni garras exageradas.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 22. `momento-calor` (carta: «Ya no tienes frío»)
+### 14. `momento-osa-cria` (carta: la osa con su cría)
 ```
-Ilustración: el falso calor.
-Noche helada en el pajonal blanco de escarcha. El viajero sentado contra una roca, con la chaqueta marrón abierta y a medio quitar, deslizándose de un hombro. La bufanda roja en el suelo, sobre la escarcha. Tiene la cara levantada hacia el cielo, tranquila, con los ojos entrecerrados, como si estuviera al sol.
-Alrededor, todo azul y blanco. Su vaho apenas visible.
-Sensación: calma engañosa. La escena debe verse bella y equivocada al mismo tiempo.
-```
-
----
-
-## V. Salir
-
-### 23. `momento-rescate` (carta: llega el helicóptero)
-```
-Ilustración: el helicóptero entre la niebla.
-Lo alto del páramo, con jirones de niebla. En el cielo, un helicóptero de rescate, bajo, de color claro, sin letras ni insignias, de lado, a punto de pasar de largo. Abajo, una columna de humo blanco y espeso sube desde una fogata alimentada con pasto verde.
-El viajero de pie junto al humo, de espaldas, con el brazo en alto agitando la bufanda roja.
-Luz gris con una abertura de cielo claro. Sensación: todo depende de que alguien allá arriba mire hacia abajo.
+ILUSTRACIÓN «momento-osa-cria»: la osa protege a su cría.
+ESCENA: día nublado en el frailejonal. La osa, de frente, delante de un osezno del tamaño de un perro pegado a su costado; a sus pies, un tronco seco de frailejón roído y unas puyas (bromelias de páramo en roseta, de hojas duras y espinosas).
+COMPOSICIÓN: plano general. La osa y la cría en el centro, a media distancia. El viajero de espaldas a la izquierda, también a media distancia, retrocediendo un paso con una mano abierta hacia abajo.
+PERSONAJES: Una osa andina (pelaje negro, máscara color crema alrededor de los ojos y en el hocico, mancha crema en el pecho), con un osezno igual en pequeño. El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: gris de día nublado, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la osa poniéndose delante de la cría: protege, no ataca.
+NO INCLUIR: colchoneta, dientes, rugidos, hojas dentadas.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 24. `momento-descenso` (carta: las piedras paradas)
+### 15. `momento-jauria` (carta: la jauría al atardecer)
 ```
-Ilustración: bajar por el lomo.
-Una cresta de roca y pajonal que baja del risco hacia el valle. Cada tanto, piedras puestas de pie a mano, como mojones, marcan el camino por el lomo. A la izquierda, una canaleta de piedra suelta, peligrosa, que cae hacia la niebla.
-El viajero, de espaldas, a media bajada, siguiendo las piedras, con la mochila a la espalda. Muy abajo, entre nubes, el valle verde y la carretera.
-Luz de mañana, nubes que se abren. Sensación: el saber de otro que te guía cuando no puedes ver.
-```
-
----
-
-## VI. Los finales (pantalla del final)
-
-### 25. `momento-fin-rescate`
-```
-Ilustración: el final del rescate.
-Vista desde la puerta abierta de un helicóptero en vuelo, sin letras ni insignias: el viajero, envuelto en una manta térmica dorada, sentado de espaldas, mira hacia abajo. Abajo, el páramo se encoge: la laguna como una moneda, los frailejones como puntos, la columna de humo ya delgada.
-La bufanda roja asoma bajo la manta.
-Luz de tarde clara, nubes abajo. Sensación: alivio y despedida. El páramo se queda.
+ILUSTRACIÓN «momento-jauria»: la jauría rodea al viajero.
+ESCENA: atardecer gris en el pajonal. Tres perros asilvestrados se acercan en abanico, con la cabeza baja. El viajero, de pie, sostiene una piedra en la mano.
+COMPOSICIÓN: plano general. El viajero en el centro, a media distancia, de espaldas. Los tres perros repartidos delante de él, a distintas distancias, uno a cada lado y uno al frente.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Tres perros asilvestrados flacos y sin collar (uno atigrado gris y café, uno negro, uno blanco con manchas grises).
+LUZ Y COLOR: gris de atardecer nublado, sin naranjas; paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: el abanico que se cierra y la piedra en la mano: peligro quieto.
+NO INCLUIR: sangre, mordidas, colchoneta, perros con collar.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 26. `momento-fin-pie`
+### 16. `momento-mordida` (carta: lavar la mordida)
 ```
-Ilustración: el final del regreso a pie.
-Anochecer en una carretera de montaña al pie del páramo. Un camión de leche viejo, con las luces encendidas, detenido en la orilla. El conductor, un campesino de sombrero, le pone su chaqueta sobre los hombros al viajero, que está embarrado hasta las rodillas, con la mochila rota.
-Detrás y arriba, la silueta oscura del páramo contra un cielo morado, ya lejos.
-Luz cálida de los faros contra el azul del anochecer. Sensación: volver al mundo de las personas.
-```
-
-### 27. `momento-fin-moto`
-```
-Ilustración: el final de la moto.
-Una trocha de tierra y barro que baja del páramo entre frailejones. El viajero en su moto de trabajo, de espaldas, bajando en primera, con los pies casi en el suelo y la bufanda roja al viento. La moto está remendada: un alambre amarra una pieza, la luz delantera ilumina la niebla.
-Atrás, el páramo se cierra en niebla; adelante, entre nubes, el valle.
-Luz de mañana. Sensación: lo que arreglaste con tus manos te saca de ahí.
+ILUSTRACIÓN «momento-mordida»: el agua helada.
+ESCENA: primer plano a la orilla de una quebrada de páramo, entre piedras con musgo. La pierna del viajero, con el pantalón gris oscuro arremangado hasta la rodilla, metida en el agua corriente; en la pantorrilla, cuatro puntitos oscuros y la piel enrojecida alrededor. Sus dos manos echan agua sobre la pantorrilla. Sobre una piedra, la bufanda roja y una bota de cuero marrón.
+COMPOSICIÓN: primer plano de la pierna y las manos (esta es la excepción permitida a la regla de planos), vista desde arriba en diagonal.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta) (solo se ven la pierna, las manos y las mangas gris carbón).
+LUZ Y COLOR: gris frío de día nublado; el agua clara y helada.
+LO QUE CARGA LA EMOCIÓN: el cuidado con que se lava: quince minutos de agua para salvarse.
+NO INCLUIR: sangre que corra, heridas abiertas, mangas marrones.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 28. `momento-fin-mineros`
+### 17. `momento-venado` (carta: el venado en el pajonal)
 ```
-Ilustración: el final con los mineros.
-Un camión viejo cargado de costales bajando por la trocha embarrada, visto desde atrás. En la carrocería, sentados entre los costales, el viajero con la bufanda roja, un minero mayor de chaqueta café, una mujer de pañoleta azul y un muchacho de buzo azul. Nadie habla.
-Atrás, en lo alto, la laguna se ve entera color café, con la orilla pelada y las carpas azules abandonadas.
-Luz gris y apagada. Sensación: salir con plata en el bolsillo y algo roto detrás.
-```
-
-### 29. `momento-fin-quedarse`
-```
-Ilustración: el final de quedarse.
-Años después, el mismo frailejonal en un día claro. El viajero, ahora con la ropa gastada y remendada, la bufanda roja desteñida, una libreta en la mano, mide un frailejón gigante con una cinta métrica. En el tronco del frailejón, una etiqueta de alambre con un número sin letras legibles. Varios frailejones alrededor tienen su etiqueta.
-A su lado, un perro criollo canela, ya viejo y con el hocico canoso, echado.
-Al fondo, la laguna limpia, negra y quieta.
-Luz suave de mañana. Sensación: quedarse a cuidar; continuar el trabajo de otra persona.
+ILUSTRACIÓN «momento-venado»: el venado caído.
+ESCENA: madrugada con niebla en el pajonal escarchado. Un venado de cola blanca tendido de lado en el pajonal, inmóvil, como dormido. Alrededor, en el barro, huellas de perro. Muy al fondo, en una loma entre la niebla, la silueta de un perro asilvestrado mirando.
+COMPOSICIÓN: plano general. El venado en el centro, a media distancia. El viajero a la izquierda, agachado, de perfil, mirando las huellas. El perro de la loma, pequeño, arriba.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Un perro asilvestrado flaco, sin collar, en silueta. Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: gris azulado de madrugada con niebla, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: las huellas en el barro y la silueta que mira desde la loma: alguien llegó antes.
+NO INCLUIR: sangre, heridas, cuchillos, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 30. `momento-fin-cuaderno` (cuando el viajero muere)
+### 18. `momento-helada` (carta: la helada negra)
 ```
-Ilustración: lo que queda para el siguiente.
-Amanecer gris en el pajonal cubierto de escarcha. En el centro, solo un cuaderno de campo envuelto en bolsa plástica, apoyado contra una mochila marrón caída, y la bufanda roja amarrada a un frailejón cercano como señal, moviéndose con el viento. No se ve a ninguna persona.
-Al fondo, la niebla empieza a levantarse sobre la cordillera. En el cielo, muy alto, un cóndor planea en círculos.
-Luz fría que se vuelve un poco más clara arriba. Sensación: no es un final, es una entrega. Alguien más vendrá.
-```
-
-### 31, 32 y 33. El valle, años después (epílogo de la huella)
-
-Las tres con **la misma composición exacta**: solo cambia el estado del agua y de la tierra. Pídelas en ese orden, en la misma conversación, y en la 32 y la 33 di «mantén exactamente la composición de la anterior».
-
-`momento-valle-limpio`
-```
-Ilustración: el valle al pie del páramo, años después.
-Vista amplia desde una ladera: arriba, el páramo con frailejones y niebla; de él baja un río claro y caudaloso, con espuma blanca en las piedras, que atraviesa potreros verdes, un acueducto pequeño de tanque blanco sin letras y un pueblo de casas con techo de teja y una iglesia. Gente diminuta en la plaza.
-Luz de mañana limpia. Sensación: el agua de arriba sostiene la vida de abajo.
+ILUSTRACIÓN «momento-helada»: la noche más fría.
+ESCENA: la helada antes del alba: todo blanco de escarcha, el pajonal tieso, un charco congelado con grietas. El viajero duerme encogido de lado sobre el pajonal, con la bufanda subida hasta la nariz y las rodillas contra el pecho; su vaho sube. A un lado, una fogata casi apagada, con una sola brasa naranja.
+COMPOSICIÓN: plano general medio. El viajero de cuerpo entero en el centro y a la izquierda. La fogata a la derecha. Frailejones blancos de escarcha al fondo.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre), cubiertos de escarcha.
+LUZ Y COLOR: azul de noche que empieza a aclarar; la brasa es un punto naranja diminuto.
+LO QUE CARGA LA EMOCIÓN: la única brasa viva y el vaho: el calor que queda.
+NO INCLUIR: colchoneta, chaqueta marrón, rostro visible.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-`momento-valle-delgado`
+### 19. `momento-tormenta` (carta: la tormenta eléctrica)
 ```
-Mantén exactamente la composición de la imagen anterior. Mismo valle, mismo pueblo, mismo punto de vista. Ahora el río baja más delgado, con piedras a la vista en los bordes, y los potreros están verde amarillento. En el páramo de arriba se ven manchas oscuras de turbera rota entre los frailejones.
-Luz de tarde un poco más pálida.
+ILUSTRACIÓN «momento-tormenta»: el rayo sobre el páramo abierto.
+ESCENA: tormenta eléctrica sobre el páramo abierto: un rayo cae sobre el risco lejano, la lluvia y el granizo caen oblicuos, el pajonal aplastado por el viento. A la derecha, un frailejón solitario, lo único alto en la llanura.
+COMPOSICIÓN: plano general. El viajero pequeño a la izquierda, agachado en cuclillas sobre los talones, de espaldas, lejos del frailejón. El frailejón a la derecha, separado de él.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta) (sin capucha). Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: gris pizarra oscuro, el rayo blanco; paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la distancia entre el viajero y el frailejón: alejarse de lo alto salva.
+NO INCLUIR: capucha, colchoneta, chaqueta marrón, el viajero bajo el frailejón.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-`momento-valle-turbio`
+### 20. `momento-aurora-tormenta` (carta: la figura frente a la carpa)
 ```
-Mantén exactamente la composición de la imagen anterior. Mismo valle, mismo pueblo, mismo punto de vista. Ahora el cauce está casi seco, con un hilo de agua turbia color café entre piedras grandes. Los potreros están amarillos. Arriba, donde estaban los frailejones, hay potrero raso y surcos de cultivo. En la plaza del pueblo, una fila de gente con baldes junto a un carrotanque sin letras.
-Luz polvorienta y cansada.
+ILUSTRACIÓN «momento-aurora-tormenta»: el recuerdo en la tormenta.
+ESCENA: noche de tormenta en la orilla de la laguna. Frente a una carpa grande de lona, iluminada desde adentro, una figura con chaqueta verde golpea la lona con los nudillos. Nadie abre. Junto a la carpa, unas cajas y un poste con un pequeño molinete de viento.
+COMPOSICIÓN: plano general medio. La carpa y la figura en el centro y a la derecha, a media distancia. El viajero a la izquierda, de espaldas, a media distancia, mirando.
+PERSONAJES: Aurora como un recuerdo (mujer de unos treinta y cinco años, cola de caballo, chaqueta de campo verde grisácea, mochila, linterna en la frente), pintada translúcida y desvaída. El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: azul oscuro con lluvia oblicua; la luz cálida de la carpa reflejada en la laguna.
+LO QUE CARGA LA EMOCIÓN: la mano que golpea y la puerta que no se abre.
+NO INCLUIR: colchoneta, chaqueta marrón, rostros visibles.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
 ---
 
-## VII. Cierres de hilo (agregados el mismo día)
+## Parte B: las que faltan (23)
 
-### 34. `momento-perro-adios` (carta: despedir al perro)
+### 21. `momento-abelardo` (carta: el arriero sale de la niebla)
 ```
-Ilustración: el adiós al perro.
-Amanecer gris azulado en el pajonal con escarcha y niebla baja. En el centro, un perro criollo flaco de pelo canela con manchas claras, oreja rota y collar de cabuya, tendido de lado entre las macollas, inmóvil, como dormido, con escarcha fina sobre el lomo. Ninguna lesión visible.
-El viajero, de rodillas a su lado, de espaldas o de perfil sin rostro visible, con una mano apoyada sobre el costado del perro. La bufanda roja cuelga hacia el suelo y casi lo toca.
-Junto a ellos, en el suelo, unas piedras de quebrada ya reunidas, sin apilar todavía.
-Al fondo, la niebla y la silueta de los frailejones, muy quietos.
-Luz fría, suave, sin sombras. Sensación: un duelo pequeño y enorme a la vez. Ternura, no tragedia.
-```
-
-### 35. `momento-perro-guia` (carta: el perro te saca de la niebla)
-```
-Ilustración: el perro guía en la niebla.
-Niebla blanca y espesa: solo se ve a unos pocos metros, todo lo demás se borra. En el suelo, barro de turbera con huellas de bota llenas de agua que se pierden hacia adelante.
-Unos pasos delante, el perro criollo canela de oreja rota y collar de cabuya, con la nariz pegada al suelo, voltea la cabeza para mirar atrás, esperando.
-El viajero, de espaldas en primer plano, lo sigue con los brazos un poco abiertos para guardar el equilibrio; la bufanda roja es lo único con color.
-Apenas insinuada en la niebla, más adelante, la forma de un pajonal aplastado donde alguien durmió.
-Luz blanca y plana. Sensación: confiar en otro cuando tus ojos ya no sirven.
+ILUSTRACIÓN «momento-abelardo»: el encuentro con don Abelardo.
+ESCENA: niebla espesa sobre el pajonal. De la niebla sale don Abelardo llevando del cabestro dos mulas cargadas. Camina hacia el espectador, ya casi nítido; las mulas, detrás, todavía medio borradas por la niebla.
+COMPOSICIÓN: plano general. Abelardo en el centro, a media distancia, de cuerpo entero. Las mulas detrás de él. El viajero a la izquierda, de espaldas, detenido.
+PERSONAJES: Don Abelardo (arriero de unos setenta años, delgado, pelo y bigote blancos, sombrero de paja claro de ala ancha, ruana de lana gris y café claro con franjas en V y flecos, una soga enrollada al hombro, pantalón gris oscuro, botas de caucho negras embarradas). Dos mulas de carga (una castaña oscura y una gris), con enjalma y bultos de costal claro amarrados con lazos. El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: gris blanda de niebla, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la figura que se aclara entre la niebla: después de días de soledad, otra persona.
+NO INCLUIR: rostros detallados, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```
 
-### 36. `momento-osa-se-va` (carta: la osa y la cría se van)
+### 22. `momento-abelardo-fuego` (carta: lo que Abelardo nunca dijo)
 ```
-Ilustración: la osa se va con su cría.
-Primera luz de la mañana, vista desde lo alto del risco hacia una ladera de páramo que baja. En primer plano, roca y pajonal, y el viajero de espaldas, agachado, con un cuaderno abierto sobre la rodilla.
-Abajo, a media distancia, una osa andina negra con la máscara clara alrededor de los ojos camina ladera abajo; detrás, pegada a su anca, una cría pequeña. Están en un parche de puyas (bromelias de páramo en roseta, de hojas duras y espinosas con un tallo floral alto): la osa sostiene una puya arrancada y la cría, a su lado, se cae sentada.
-Más abajo, la niebla empieza a tragarse la ladera, y aún más abajo se adivina el borde oscuro del bosque.
-Luz dorada pálida de amanecer entre nubes. Sensación: ver algo salvaje que no te necesita. Gratitud.
+ILUSTRACIÓN «momento-abelardo-fuego»: Abelardo confiesa junto al fuego.
+ESCENA: noche en el páramo, una fogata pequeña. Don Abelardo, sentado sobre una piedra con los codos en las rodillas, mira el fuego con el sombrero en las manos y la cabeza baja. Detrás, una mula gris echada en la oscuridad. Muy al fondo, al borde de la luz, una silueta de mujer sentada, apenas insinuada y casi transparente.
+COMPOSICIÓN: plano medio general. Abelardo de cuerpo entero a la izquierda. La fogata al centro. El viajero a la derecha, sentado de perfil y en sombra. La silueta lejana arriba a la izquierda.
+PERSONAJES: Don Abelardo (arriero de unos setenta años, delgado, pelo y bigote blancos, sombrero de paja claro de ala ancha, ruana de lana gris y café claro con franjas en V y flecos, una soga enrollada al hombro, pantalón gris oscuro, botas de caucho negras embarradas). Aurora como un recuerdo (mujer de unos treinta y cinco años, cola de caballo, chaqueta de campo verde grisácea, mochila, linterna en la frente), pintada translúcida y desvaída, muy tenue. El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: azul de noche; el fuego es un punto naranja pequeño de ramitas y un trozo de tronco seco de frailejón.
+LO QUE CARGA LA EMOCIÓN: los hombros caídos de Abelardo: un hombre viejo cargando una culpa que no era suya.
+NO INCLUIR: lágrimas, rostro detallado, leños grandes.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 23. `momento-perro-noche` (carta: el perro se acuesta contra tu espalda)
+```
+ILUSTRACIÓN «momento-perro-noche»: el calor del perro.
+ESCENA: noche helada en el pajonal con escarcha en las puntas. El viajero acostado de lado, encogido, con la bufanda subida hasta la nariz. Contra su espalda, el perro enroscado, con el hocico entre las patas; el brazo del viajero lo rodea. El vaho de los dos sube junto. Al fondo, en la niebla, una silueta apenas insinuada que podría ser una persona o una roca.
+COMPOSICIÓN: plano general medio. El viajero y el perro en el centro, de cuerpo entero. Cielo con estrellas arriba.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). El perro (criollo flaco, pelo corto color canela con pecho, patas y hocico color crema, una oreja doblada, collar de cabuya).
+LUZ Y COLOR: azul de luna, sin fogata.
+LO QUE CARGA LA EMOCIÓN: el brazo que rodea al perro: dos seres que se sostienen la vida.
+NO INCLUIR: colchoneta, chaqueta marrón, rostro visible.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 24. `momento-hundirse` (carta: la turbera se traga la pierna)
+```
+ILUSTRACIÓN «momento-hundirse»: el musgo que parecía firme.
+ESCENA: en la turbera: un colchón de musgo esfagno rojizo y verde, empapado, con agua negra brotando alrededor. La pierna del viajero hundida hasta la rodilla; sus dos manos agarradas a una macolla de pajonal. Al fondo, la turbera plana y brillante hasta la niebla, con una moto inclinada en el barro, pequeña.
+COMPOSICIÓN: plano medio. El viajero de cuerpo entero, de perfil, en el centro y a la izquierda.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: gris de tarde nublada, paleta de la referencia; el agua negra con reflejos del cielo.
+LO QUE CARGA LA EMOCIÓN: el suelo que respira y engaña.
+NO INCLUIR: colchoneta, chaqueta marrón.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 25. `momento-estrellas` (carta: el cielo se abre)
+```
+ILUSTRACIÓN «momento-estrellas»: la noche más clara.
+ESCENA: noche despejada: un cielo inmenso lleno de estrellas, con la Vía Láctea cruzando de lado a lado como una nube de polvo luminoso. Abajo, la silueta oscura de la cordillera y de los frailejones, inmóviles; una laguna pequeña refleja las estrellas.
+COMPOSICIÓN: plano general muy abierto: el cielo ocupa dos tercios. El viajero muy pequeño abajo, de pie, de espaldas, con la cabeza levantada.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre), en silueta.
+LUZ Y COLOR: azules profundos; escarcha que empieza a brillar en el pajonal; sin fuego.
+LO QUE CARGA LA EMOCIÓN: lo pequeño que es uno. Belleza que también es frío.
+NO INCLUIR: auroras de colores, cielos violetas, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 26. `momento-congelamiento` (carta: los dedos que no se doblan)
+```
+ILUSTRACIÓN «momento-congelamiento»: los dedos blancos.
+ESCENA: primer plano al amanecer: la mano izquierda del viajero, sin guante, abierta sobre la rodilla. Tres dedos blancos, cerosos, como cera de vela; los otros dos con su color normal. La mano derecha sostiene el guante de lana gris sin dedos. Escarcha en la tela del pantalón y en el pajonal; al lado, una fogata apagada con ceniza gris.
+COMPOSICIÓN: primer plano de las manos (excepción permitida), vista desde arriba en diagonal.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta) (solo manos, rodilla y manga gris carbón).
+LUZ Y COLOR: fría y azulada de antes del sol.
+LO QUE CARGA LA EMOCIÓN: el contraste entre los dedos blancos y los sanos: el cuerpo deja de avisar.
+NO INCLUIR: heridas, ampollas, manga marrón.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 27. `momento-risco` (carta: la vista desde el risco)
+```
+ILUSTRACIÓN «momento-risco»: el valle desde arriba.
+ESCENA: vista desde el borde del risco hacia abajo. En primer plano, roca gris y pajonal ralo doblado por el viento. Muy abajo, el valle verde con potreros, un río y una carretera gris que serpentea como una cinta. Entre el risco y el valle, una canaleta de piedra suelta que baja y se pierde en la niebla.
+COMPOSICIÓN: plano general. El viajero de espaldas en el borde, a la izquierda, de cuerpo entero, con una mano haciendo visera; la bufanda agitada por el viento.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: clara de mediodía con nubes rotas, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la cinta de la carretera tan lejos: la salida existe, pero está lejos.
+NO INCLUIR: colchoneta, chaqueta marrón.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 28. `momento-acompanante` (carta: «Desde el borde se ve todo»)
+```
+ILUSTRACIÓN «momento-acompanante»: la voz en el borde.
+ESCENA: niebla densa en lo alto del risco. A pocos pasos del borde, donde la roca termina en blanco, una figura de chaqueta verde, de espaldas, quieta, borrosa y medio transparente, como hecha de niebla.
+COMPOSICIÓN: plano general medio. La figura al centro, cerca del borde. El viajero a la izquierda, de espaldas, dando un paso hacia ella; piedras sueltas caen al vacío bajo sus botas.
+PERSONAJES: Aurora como un recuerdo (mujer de unos treinta y cinco años, cola de caballo, chaqueta de campo verde grisácea, mochila, linterna en la frente), pintada translúcida y desvaída. El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: blanca y plana de niebla, sin sombras.
+LO QUE CARGA LA EMOCIÓN: una invitación tranquila que es una trampa. Inquietud, no terror.
+NO INCLUIR: rostros, colchoneta, elementos de terror.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 29. `momento-calor` (carta: «Ya no tienes frío»)
+```
+ILUSTRACIÓN «momento-calor»: el falso calor.
+ESCENA: noche helada en el pajonal blanco de escarcha. El viajero sentado contra una roca, con la chaqueta gris carbón abierta y resbalando de un hombro; la bufanda roja en el suelo, sobre la escarcha. Tiene la cabeza levantada hacia el cielo, tranquilo, como si estuviera al sol.
+COMPOSICIÓN: plano medio general. El viajero de cuerpo entero en el centro.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: azul y blanca de noche, sin fuego.
+LO QUE CARGA LA EMOCIÓN: la bufanda en el suelo: la escena debe verse bella y equivocada al mismo tiempo.
+NO INCLUIR: rostro detallado, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 30. `momento-rescate` (carta: llega el helicóptero)
+```
+ILUSTRACIÓN «momento-rescate»: el helicóptero entre la niebla.
+ESCENA: lo alto del páramo con jirones de niebla. En el cielo, un helicóptero de rescate de color claro, sin letras ni insignias, bajo y de lado, a punto de pasar de largo. Abajo, una columna espesa de humo blanco sube desde una fogata alimentada con pasto verde.
+COMPOSICIÓN: plano general. El viajero de pie junto al humo, de espaldas, a media distancia, con el brazo en alto agitando la bufanda roja.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: gris con una abertura de cielo claro, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la bufanda roja en alto, el único color: todo depende de que alguien mire hacia abajo.
+NO INCLUIR: letras, insignias, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 31. `momento-descenso` (carta: las piedras paradas)
+```
+ILUSTRACIÓN «momento-descenso»: bajar por el lomo.
+ESCENA: una cresta de roca y pajonal que baja del risco hacia el valle. Cada tanto, piedras puestas de pie a mano, como mojones, marcan el camino por el lomo. A la izquierda, una canaleta de piedra suelta que cae hacia la niebla.
+COMPOSICIÓN: plano general. El viajero de espaldas, a media bajada, siguiendo las piedras. Muy abajo, entre nubes, el valle verde y la carretera.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: de mañana, nubes que se abren, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: el saber de otro que te guía cuando no puedes ver.
+NO INCLUIR: colchoneta, chaqueta marrón.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 32. `momento-perro-adios` (carta: despedir al perro)
+```
+ILUSTRACIÓN «momento-perro-adios»: el adiós al perro.
+ESCENA: amanecer gris azulado en el pajonal con escarcha y niebla baja. El perro tendido de lado entre las macollas, inmóvil, como dormido, con escarcha fina sobre el lomo. El viajero de rodillas a su lado, con una mano sobre el costado del perro; la bufanda cuelga hacia el suelo y casi lo toca. Junto a ellos, unas piedras de quebrada reunidas, sin apilar.
+COMPOSICIÓN: plano medio general. El viajero y el perro en el centro, de cuerpo entero, de perfil.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). El perro (criollo flaco, pelo corto color canela con pecho, patas y hocico color crema, una oreja doblada, collar de cabuya).
+LUZ Y COLOR: fría y suave, sin sombras.
+LO QUE CARGA LA EMOCIÓN: la bufanda casi tocando al perro: un duelo pequeño y enorme a la vez. Ternura, no tragedia.
+NO INCLUIR: heridas, sangre, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 33. `momento-perro-guia` (carta: el perro te saca de la niebla)
+```
+ILUSTRACIÓN «momento-perro-guia»: el perro guía.
+ESCENA: niebla blanca y espesa: solo se ve a pocos metros. En el barro de la turbera, huellas de bota llenas de agua que se pierden hacia adelante. Apenas insinuada en la niebla, más adelante, la forma de un pajonal aplastado donde alguien durmió.
+COMPOSICIÓN: plano general medio. El perro unos pasos adelante, en el centro, con la nariz en el suelo y la cabeza girada hacia atrás. El viajero detrás, a la izquierda, de espaldas, con los brazos un poco abiertos para guardar el equilibrio.
+PERSONAJES: El perro (criollo flaco, pelo corto color canela con pecho, patas y hocico color crema, una oreja doblada, collar de cabuya). El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: blanca y plana; la bufanda roja es lo único con color.
+LO QUE CARGA LA EMOCIÓN: el perro que mira hacia atrás esperando: confiar en otro cuando tus ojos ya no sirven.
+NO INCLUIR: colchoneta, chaqueta marrón.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 34. `momento-osa-se-va` (carta: la osa y la cría se van)
+```
+ILUSTRACIÓN «momento-osa-se-va»: la osa se va con su cría.
+ESCENA: primera luz vista desde lo alto del risco hacia una ladera de páramo que baja. Abajo, a media distancia, la osa camina ladera abajo y su cría la sigue pegada al anca; están en un parche de puyas (bromelias de páramo en roseta de hojas duras y espinosas, con una vara floral alta). La osa sostiene una puya arrancada; la cría, a su lado, se cae sentada. Más abajo, la niebla y el borde oscuro del bosque.
+COMPOSICIÓN: plano general. El viajero en primer plano a la izquierda, agachado sobre la roca, de espaldas, con un cuaderno abierto sobre la rodilla (a no más de la mitad de la altura).
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Una osa andina (pelaje negro, máscara color crema alrededor de los ojos y en el hocico, mancha crema en el pecho), con una cría igual en pequeño.
+LUZ Y COLOR: dorada y pálida de amanecer entre nubes, suave.
+LO QUE CARGA LA EMOCIÓN: la cría que se cae sentada: ver algo salvaje que no te necesita. Gratitud.
+NO INCLUIR: colchoneta, chaqueta marrón.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 35. `momento-fin-rescate` (carta: final: el rescate)
+```
+ILUSTRACIÓN «momento-fin-rescate»: el páramo se encoge.
+ESCENA: vista desde la puerta abierta de un helicóptero en vuelo, sin letras ni insignias. El viajero sentado de espaldas, envuelto en una manta térmica dorada, mira hacia abajo; la bufanda roja asoma bajo la manta. Abajo, el páramo se encoge: la laguna como una moneda, los frailejones como puntos, la columna de humo ya delgada.
+COMPOSICIÓN: plano medio. El viajero a la izquierda; el paisaje ocupa el resto.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta).
+LUZ Y COLOR: de tarde clara, nubes abajo, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: mirar hacia abajo: alivio y despedida. El páramo se queda.
+NO INCLUIR: letras, insignias, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 36. `momento-fin-pie` (carta: final: de regreso a pie)
+```
+ILUSTRACIÓN «momento-fin-pie»: volver al mundo de las personas.
+ESCENA: anochecer en una carretera de montaña al pie del páramo. Un camión de leche viejo, sin letras, detenido en la orilla con las luces encendidas. El conductor, un campesino de sombrero y ruana, le pone su chaqueta sobre los hombros al viajero, embarrado hasta las rodillas.
+COMPOSICIÓN: plano general medio. El camión a la derecha. Las dos personas al centro, de cuerpo entero. Arriba, la silueta oscura del páramo contra el cielo.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Un conductor campesino de sombrero y ruana café.
+LUZ Y COLOR: azul de anochecer con la luz cálida de los faros.
+LO QUE CARGA LA EMOCIÓN: la chaqueta ajena sobre los hombros.
+NO INCLUIR: letras, colchoneta, rostros detallados.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 37. `momento-fin-moto` (carta: final: la moto)
+```
+ILUSTRACIÓN «momento-fin-moto»: lo que arreglaste te saca de ahí.
+ESCENA: una trocha de tierra y barro que baja del páramo entre frailejones. El viajero en su moto de trabajo, bajando despacio, con los pies casi en el suelo y la bufanda roja al viento. La moto está remendada: un alambre amarra una pieza; la luz delantera ilumina la niebla.
+COMPOSICIÓN: plano general. El viajero y la moto de espaldas, en el centro, a media distancia. Atrás, el páramo se cierra en niebla; adelante, entre nubes, el valle.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: de mañana, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: el alambre que sostiene la pieza.
+NO INCLUIR: colchoneta, letras, chaqueta marrón.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 38. `momento-fin-mineros` (carta: final: con los mineros)
+```
+ILUSTRACIÓN «momento-fin-mineros»: salir con algo roto detrás.
+ESCENA: un camión viejo cargado de costales baja por la trocha embarrada, visto desde atrás. En la carrocería, sentados entre los costales, el viajero, don Rubén, Yesenia y Wilson. Nadie habla. Atrás y arriba, la laguna entera color café, con la orilla pelada y las carpas azules abandonadas.
+COMPOSICIÓN: plano general. El camión en el centro y abajo; la laguna arriba.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta). Don Rubén (minero de unos cincuenta y cinco años, bigote canoso, sombrero de paja gastado, chaqueta café oliva gastada sobre camisa clara, pantalón gris embarrado, botas de caucho negras). Yesenia (mujer de unos cuarenta años, pañoleta azul en la cabeza, saco de lana gris, delantal color crema manchado, falda larga gris oscura, botas de caucho negras). Wilson (muchacho de diecinueve años, flaco, pelo negro crespo y sin gorra, buzo azul grisáceo, pantalón verde oliva con barro, botas de caucho negras).
+LUZ Y COLOR: gris y apagada, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la laguna café que queda atrás.
+NO INCLUIR: letras, rostros detallados, colchoneta.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 39. `momento-fin-quedarse` (carta: final: quedarse)
+```
+ILUSTRACIÓN «momento-fin-quedarse»: quedarse a cuidar.
+ESCENA: años después, el mismo frailejonal en un día claro. El viajero, con la ropa gastada y remendada y la bufanda roja desteñida, mide un frailejón gigante con una cinta métrica, con una libreta en la otra mano. Varios frailejones alrededor llevan una etiqueta de alambre con un número sin letras legibles. A su lado, el perro, ya viejo, con el hocico canoso, echado. Al fondo, la laguna limpia, negra y quieta.
+COMPOSICIÓN: plano general medio. El viajero y el frailejón a la izquierda; el perro abajo a la derecha.
+PERSONAJES: El viajero (adulto de complexión media, gorro de lana negro, bufanda larga rojo ladrillo con flecos, chaqueta gruesa gris carbón, pantalón gris oscuro, botas de cuero marrón oscuro, mochila pequeña de cuero marrón con solapa y SIN colchoneta), años después. El perro (criollo flaco, pelo corto color canela con pecho, patas y hocico color crema, una oreja doblada, collar de cabuya), viejo. Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: suave de mañana clara, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la cinta métrica: continuar el trabajo de otra persona.
+NO INCLUIR: colchoneta, letras legibles.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 40. `momento-fin-cuaderno` (carta: final: cuando el viajero muere)
+```
+ILUSTRACIÓN «momento-fin-cuaderno»: lo que queda para el siguiente.
+ESCENA: amanecer gris en el pajonal cubierto de escarcha. Solo un cuaderno de campo envuelto en bolsa plástica, apoyado contra una mochila pequeña de cuero marrón caída, y la bufanda roja amarrada a un frailejón cercano como señal, moviéndose con el viento. No se ve a ninguna persona. Al fondo, la niebla empieza a levantarse; muy alto en el cielo, un cóndor planea en círculos.
+COMPOSICIÓN: plano general medio. El cuaderno y la mochila al centro; el frailejón con la bufanda a la derecha.
+PERSONAJES: Ninguna persona. Un cóndor andino lejano. Frailejones (roseta plateada de hojas alargadas, gruesas y afelpadas de BORDE LISO, falda de hojas secas marrón oscuro en el tronco, varas con flores amarillo ocre).
+LUZ Y COLOR: fría que se aclara un poco arriba, paleta de la referencia.
+LO QUE CARGA LA EMOCIÓN: la bufanda amarrada como señal: no es un final, es una entrega.
+NO INCLUIR: cuerpos, huesos, personas.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 41. `momento-valle-limpio` (carta: epílogo: el valle con el agua sana)
+```
+ILUSTRACIÓN «momento-valle-limpio»: el valle al pie del páramo, años después.
+ESCENA: vista amplia desde una ladera: arriba, el páramo con frailejones y niebla; de él baja un río claro y caudaloso con espuma blanca en las piedras, que atraviesa potreros verdes, pasa junto a un tanque de acueducto pequeño y blanco sin letras y llega a un pueblo de casas de techo de teja con una iglesia. Gente diminuta en la plaza.
+COMPOSICIÓN: plano general muy abierto. El río serpentea de arriba hacia abajo por el centro. Esta composición se repetirá idéntica en dos imágenes más.
+PERSONAJES: Solo gente diminuta, sin detalle.
+LUZ Y COLOR: de mañana limpia, paleta de la referencia con más verdes.
+LO QUE CARGA LA EMOCIÓN: el agua de arriba sostiene la vida de abajo.
+NO INCLUIR: letras, carteles.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 42. `momento-valle-delgado` (epílogo: el agua disminuida)
+```
+ILUSTRACIÓN «momento-valle-delgado». Mantén EXACTAMENTE la composición de la imagen anterior: mismo valle, mismo pueblo, mismo punto de vista, mismo encuadre. Ahora el río baja más delgado, con piedras a la vista en los bordes; los potreros están verde amarillento; en el páramo de arriba se ven manchas oscuras de turbera rota entre los frailejones. Luz de tarde un poco más pálida.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
+```
+
+### 43. `momento-valle-turbio` (epílogo: el agua perdida)
+```
+ILUSTRACIÓN «momento-valle-turbio». Mantén EXACTAMENTE la composición de la imagen anterior: mismo valle, mismo pueblo, mismo punto de vista, mismo encuadre. Ahora el cauce está casi seco, con un hilo de agua turbia color café entre piedras grandes; los potreros están amarillos; arriba, donde estaban los frailejones, hay potrero raso y surcos de cultivo. En la plaza del pueblo, una fila de gente diminuta con baldes junto a un carrotanque sin letras. Luz polvorienta y cansada.
+Estilo idéntico a la referencia adjunta (gouache plano por capas, pocas formas grandes, textura de papel, sin contornos negros) y personajes idénticos a la hoja de personajes adjunta: rostros sin rasgos dibujados, solo el tono de la piel con una sombra suave. Nada de realismo ni 3D. Personas a no más de la mitad de la altura de la imagen. Sin texto ni letras. Formato vertical 4:5, lo importante en los dos tercios superiores.
 ```

@@ -21,13 +21,15 @@ const W = {};
 // amb: luz ambiente sobre todo lo pintado · fog: color de la niebla · glow: resplandor del horizonte
 // sun: posición del sol (o la luna) · night: mezcla con el cielo nocturno · haze: bruma de distancia
 const LUZ = [
-  { nombre:'madrugada', amb:[.68,.67,.82], fog:[.74,.72,.8],  glowCol:[1,.6,.36],  glow:.9,  sun:[300,250], night:.25, sky:[.78,.76,.9],  haze:.38, sat:.92, exp:1.0 },
+  { nombre:'madrugada', amb:[.8,.81,.88], fog:[.78,.79,.84], glowCol:[1,.78,.6],  glow:.32, sun:[300,250], night:.2,  sky:[.86,.87,.93], haze:.3,  sat:.96, exp:1.0 },
   { nombre:'mañana',    amb:[1,1,1],       fog:[.88,.9,.9],   glowCol:[1,.95,.86], glow:.22, sun:[318,95],  night:0,   sky:[1,1,1],       haze:.24, sat:1.0, exp:1.02 },
   { nombre:'mediodía',  amb:[1.05,1.05,1.04], fog:[.93,.94,.93], glowCol:[1,1,1],  glow:.14, sun:[200,50],  night:0,   sky:[1.04,1.04,1.04], haze:.3, sat:.95, exp:1.03 },
-  { nombre:'tarde',     amb:[1,.72,.56],   fog:[.9,.7,.6],    glowCol:[1,.52,.26], glow:1.0, sun:[92,255],  night:.1,  sky:[1,.76,.68],   haze:.42, sat:1.06, exp:1.0 },
+  { nombre:'tarde',     amb:[1,.9,.8],     fog:[.9,.84,.79],  glowCol:[1,.78,.55], glow:.38, sun:[92,255],  night:.08, sky:[1,.92,.86],   haze:.3,  sat:1.0, exp:1.0 },
   { nombre:'noche',     amb:[.17,.21,.34], fog:[.2,.24,.36],  glowCol:[.45,.55,.85], glow:.12, sun:[318,52], night:1,  sky:[1,1,1],       haze:.32, sat:.85, exp:1.0 }
 ];
 const lerp=(a,b,k)=>a+(b-a)*k;
+// acercamiento de la cámara al viajero cuando se ve el mundo (no las pinturas)
+const CERCA=1.75;
 function mezclarLuz(a,b,k){ const o={}; for(const key in a){ const va=a[key], vb=b[key];
   o[key]=Array.isArray(va)?va.map((v,i)=>lerp(v,vb[i],k)):(typeof va==='number'?lerp(va,vb,k):vb); } return o; }
 
@@ -202,11 +204,11 @@ void main(){
   vec3 b=vec3(0.);
   for(int i=0;i<10;i++){ float a=float(i)*.6283; vec2 d=vec2(cos(a),sin(a));
     b+=max(texture(uScene,uv+d*8./uRes).rgb-.78,0.)+max(texture(uScene,uv+d*18./uRes).rgb-.78,0.)*.6; }
-  c+=b/10.*.7;
+  c+=b/10.*.25;
   c*=uExp;
   float L=dot(c,vec3(.299,.587,.114)); c=mix(vec3(L),c,uSat);
-  c+=(hash(gl_FragCoord.xy+fract(uTime)*100.)-.5)*.03;
-  vec2 v=uv-.5; c*=1.-dot(v,v)*.55;
+  c+=(hash(gl_FragCoord.xy+fract(uTime)*100.)-.5)*.012;
+  vec2 v=uv-.5; c*=1.-dot(v,v)*.4;
   o=vec4(c,1.);
 }`;
 
@@ -538,7 +540,10 @@ function escena(cfg,m,inmediato){
   if(!W.luz) return;
   W.paseo=null;
   if(inmediato){ aplicar(cfg,m); W.luzDe=W.luzA=LUZ[m]; W.luzK=1; return; }
-  W.luzDe=W.luz; W.luzA=LUZ[m]; W.luzK=0; W.flashDir=1; W.pendiente=[cfg,m];
+  W.luzDe=W.luz; W.luzA=LUZ[m]; W.luzK=W.m===m?1:0;
+  // la misma pintura de fondo: se cambia en el sitio y la luz pasa despacio al nuevo momento (sin parpadeo)
+  if(W.cfg && (W.cfg.ilustracion||null)===(cfg.ilustracion||null)){ aplicar(cfg,m); return; }
+  W.luzK=0; W.flashDir=1; W.flashVel=.6; W.pendiente=[cfg,m];
 }
 // cambio de zona: el viajero sale caminando hacia la derecha mientras sube la niebla
 // y, ya en la zona nueva, entra caminando desde la izquierda hasta su lugar
@@ -598,11 +603,18 @@ function dibujar(dt){
   const flicker=W.fuego*(.82+.18*Math.sin(T*23)*Math.sin(T*7.3)+.08*Math.random())*fuegoNoche;
   const frioCam=Math.max(0,Math.min(1,(36-s.calor)/16));
   const focoVale=W.foco&&!(W.focoCarta&&W.cfg.ilustracion&&opcional(W.cfg.ilustracion));   // si la ilustración pintada llegó, manda ella: sin acercamiento
-  W.focoK+=((focoVale?1:0)-W.focoK)*Math.min(1,dt*1.8);
-  const fz=1+(W.focoZ-1)*W.focoK;
-  const zoom=(1+.01*Math.sin(T*.21)+W.punch*.022+W.intro*W.flash*.1)*fz;
-  // acercamiento: el punto enfocado se lleva hacia el centro de la escena
-  const fx=-(W.focoP[0]-200)*zoom*W.focoK, fy=-(W.focoP[1]-300)*zoom*W.focoK;
+  const iluOn=!!(W.cfg.ilustracion&&opcional(W.cfg.ilustracion));
+  // a dónde mira la cámara: el detalle de la carta, o el viajero de cerca; en una pintura, el cuadro entero
+  let tP=[200,300], tZ=1;
+  if(focoVale){ tP=W.focoP; tZ=W.focoZ; }
+  else if(!iluOn){ const ps=W.paseo?{x:W.paseo.x,y:POSTURAS.camina.y}:posturaAqui(W.cfg.postura); tZ=CERCA; tP=[ps.x, ps.y-38]; }
+  tP=[Math.max(200/tZ,Math.min(400-200/tZ,tP[0])), Math.max(300/tZ,Math.min(500-200/tZ,tP[1]))];
+  const kc=Math.min(1,dt*(W.cam0?1.6:99)); W.cam0=true;
+  W.camP=W.camP||[200,300]; W.camZ=W.camZ||1;
+  W.camP=[lerp(W.camP[0],tP[0],kc),lerp(W.camP[1],tP[1],kc)]; W.camZ=lerp(W.camZ,tZ,kc);
+  const zoom=(1+.01*Math.sin(T*.21)+W.punch*.03+W.intro*W.flash*.1)*W.camZ;
+  // el punto enfocado se lleva hacia el centro de la escena
+  const fx=-(W.camP[0]-200)*zoom, fy=-(W.camP[1]-300)*zoom;
   const cam=[Math.sin(T*.07)*5+(Math.random()-.5)*frioCam*.8+fx, Math.sin(T*.05)*2+(Math.random()-.5)*frioCam*.5+fy, zoom];
   const espesor=Math.max(W.thickBase*(1-W.open*.9), W.flash*.97);
   const fpos=W.fuego>.01?FOGATA:[-999,-999];

@@ -212,7 +212,9 @@ function pintarEscena(transicion){
   if(motorOk){
     // al cambiar de zona, el viajero camina de una a otra a través de la niebla
     if(transicion && zonaVista && zonaVista!==S().zona && !S().fin) Motor.viajar(v.cfg,v.m); else Motor.escena(v.cfg,v.m,!transicion);
-    zonaVista=S().zona; $('lugar').textContent=v.lugar; }
+    zonaVista=S().zona; $('lugar').textContent=v.lugar;
+    // en un final la pintura ya dice dónde estás: la etiqueta de zona y clima sobra
+    $('lugar').hidden=!!S().fin; }
   Sonido.ambiente(v.cfg.fuego>0?'fuego':v.cfg.niebla>.5?'niebla':'normal');
 }
 $('sonido').onclick=()=>{ const on=Sonido.alternar(); $('sonido').setAttribute('aria-pressed',on); $('sonido').textContent=on?'Silenciar':'Activar sonido'; };

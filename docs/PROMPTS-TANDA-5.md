@@ -12,6 +12,8 @@ Vamos a pintar las ilustraciones de los momentos grandes del juego PÁRAMO. Toda
 Formato vertical 4:5. Lo importante va en los dos tercios superiores: el tercio inferior puede ser suelo, pajonal o agua.
 Excepción a la regla 4: estas ilustraciones pueden tener noche, amanecer, atardecer o luz de fuego cuando el prompt lo diga.
 EL VIAJERO (idéntico en todas): adulto de complexión media, gorro de lana negro, bufanda roja con flecos, chaqueta gruesa marrón, pantalón oscuro, botas de cuero marrón, mochila marrón con una colchoneta enrollada. Rostro casi nunca visible: de espaldas, de perfil o en sombra.
+FRAILEJONES: hojas alargadas como lenguas gruesas y afelpadas, de BORDE LISO, sin dientes ni sierra (no como hojas de palma ni de cannabis).
+FUEGO: en el páramo no hay árboles; las fogatas arden con ramitas delgadas y retorcidas de arbusto y hojas secas de frailejón, nunca con troncos ni leños cortados.
 Sin texto, sin letras, sin logos, sin marcos. Personas con rostro simple, humano y digno, sin caricatura. Nadie más viste de rojo.
 Te pediré una imagen por mensaje.
 ```

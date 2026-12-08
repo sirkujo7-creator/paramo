@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Páramo · motor</title>
+<title>Páramo</title>
 <style>
   :root{
     --pizarra:#1f2a31; --pizarra2:#2b3940; --niebla:#d9dcd3; --musgo:#6b7a52;
@@ -14,7 +14,7 @@
     font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
     -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
   .app{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative;
-    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 72px) env(safe-area-inset-left)}
   .cabecera{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
   .cabecera h1{font-size:20px;font-weight:normal;letter-spacing:.02em}
   .sonido{background:transparent;border:1px solid #475861;color:var(--niebla);border-radius:20px;padding:6px 12px;
@@ -39,7 +39,7 @@
   .dia i{display:inline-block;width:18px;height:3px;border-radius:2px;background:#3d4c53}
   .dia i.hecho{background:#7d8a83}.dia i.ahora{background:var(--oro)}
   /* escena */
-  .escena{position:relative;margin:0 10px;border-radius:10px;overflow:hidden;aspect-ratio:4/5;max-height:56vh;background:#1b2228}
+  .escena{position:relative;width:calc(100% - 20px);max-width:calc(56vh * .8);margin:0 auto;border-radius:10px;overflow:hidden;aspect-ratio:4/5;max-height:56vh;background:#1b2228}
     .capa svg{width:100%;height:100%;display:block}
   .capa.entra{animation:entra 1.1s ease forwards}
   @keyframes entra{from{opacity:0}to{opacity:1}}
@@ -116,6 +116,49 @@
   .inventario button.mini{font-family:system-ui,sans-serif;font-size:12px;padding:6px 10px;border-radius:8px;border:0;background:var(--tinta);color:var(--papel);cursor:pointer}
   .inventario button.mini:disabled{opacity:.35;cursor:default}
   .nota{text-align:center;font-family:system-ui,sans-serif;font-size:11px;color:#77847e;padding:8px 18px 18px;line-height:1.4}
+
+  /* ================= portada y presentación ================= */
+  .portada,.cine{position:fixed;inset:0;z-index:40;background:#0e1317;overflow:hidden;color:var(--papel)}
+  .portada[hidden],.cine[hidden]{display:none}
+  .portada .fondo,.cine img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .portada .fondo{animation:deriva 46s ease-in-out infinite alternate;transform-origin:60% 40%}
+  @keyframes deriva{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.16) translate(-3%,-2%)}}
+  .bruma{position:absolute;left:-60%;width:220%;height:46%;pointer-events:none;opacity:.55;
+    background:radial-gradient(ellipse 22% 38% at 20% 50%,rgba(225,228,222,.55),transparent 70%),
+               radial-gradient(ellipse 26% 32% at 55% 60%,rgba(225,228,222,.45),transparent 70%),
+               radial-gradient(ellipse 20% 40% at 85% 45%,rgba(225,228,222,.5),transparent 70%);
+    filter:blur(8px);animation:bruma 38s linear infinite}
+  .bruma.b1{top:48%}.bruma.b2{top:22%;opacity:.3;animation-duration:61s;animation-direction:reverse}
+  @keyframes bruma{from{transform:translateX(0)}to{transform:translateX(27%)}}
+  .velo{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(14,19,23,.55) 0%,rgba(14,19,23,0) 26%,rgba(14,19,23,0) 48%,rgba(14,19,23,.88) 78%,rgba(14,19,23,.97) 100%)}
+  .portada .contenido{position:absolute;left:0;right:0;bottom:0;max-width:460px;margin:0 auto;
+    padding:0 26px calc(env(safe-area-inset-bottom) + 40px);display:flex;flex-direction:column;gap:10px}
+  .portada h1{font-weight:normal;font-size:clamp(54px,17vw,76px);letter-spacing:.05em;line-height:1;
+    text-shadow:0 2px 24px rgba(0,0,0,.6);animation:aparece 2.4s ease both}
+  .portada .lema{font-style:italic;font-size:16px;color:#d6d2c4;margin:0 0 18px 3px;animation:aparece 2.4s .6s ease both}
+  @keyframes aparece{from{opacity:0;filter:blur(6px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+  .portada .botones{display:flex;flex-direction:column;gap:9px;animation:aparece 1.6s 1.3s ease both}
+  .portada button{font-family:system-ui,-apple-system,sans-serif;font-size:15px;border-radius:10px;padding:13px 16px;cursor:pointer;
+    background:rgba(236,230,214,.1);color:var(--papel);border:1px solid rgba(236,230,214,.38);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .portada button.principal{background:var(--papel);color:var(--tinta);border-color:var(--papel);font-size:16px;font-weight:600}
+  .portada button small{display:block;font-weight:normal;font-size:12px;opacity:.7;margin-top:2px}
+  .portada .fila{display:flex;gap:9px}.portada .fila button{flex:1;font-size:13.5px;padding:11px 8px}
+  .portada .discreto{background:none;border:0;font-size:12px;color:#8d9893;padding:6px;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .portada .ayuda{background:rgba(14,19,23,.82);border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.5;color:#e4e0d4}
+  .portada .ayuda p+p{margin-top:8px}
+  .cine img{opacity:0;transition:opacity 1.6s ease}
+  .cine img.ver{opacity:1}
+  .cine .texto{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);max-width:460px;margin:0 auto;padding:0 28px;
+    font-size:21px;line-height:1.45;text-shadow:0 2px 14px rgba(0,0,0,.8);opacity:0;transition:opacity 1.4s ease}
+  .cine .texto.ver{opacity:1}
+  .cine .saltar{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);font-family:system-ui,sans-serif;font-size:13px;
+    background:rgba(14,19,23,.5);color:var(--papel);border:1px solid rgba(236,230,214,.35);border-radius:20px;padding:6px 14px;cursor:pointer}
+  .cine .puntos{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 30px);display:flex;gap:7px;justify-content:center}
+  .cine .puntos i{width:6px;height:6px;border-radius:50%;background:rgba(236,230,214,.3)}.cine .puntos i.on{background:var(--papel)}
+  .cine .negro{position:absolute;inset:0;background:#0e1317;opacity:0;transition:opacity 1.2s;pointer-events:none}
+  .cine .negro.ver{opacity:1}
+  .menu-btn{margin-right:8px}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
     .chispa,.racha,.vaho circle,.humo{opacity:0!important}
@@ -126,7 +169,7 @@
 <div class="app">
   <div class="cabecera">
     <h1>Páramo</h1>
-    <button class="sonido" id="sonido" aria-pressed="false">Activar sonido</button>
+    <div><button class="sonido menu-btn" id="aMenu">Menú</button><button class="sonido" id="sonido" aria-pressed="false">Activar sonido</button></div>
   </div>
   <div class="barras" id="barras"></div>
   <div class="dia" id="dia"></div>
@@ -152,6 +195,20 @@
   <p class="nota">Cada viajero hereda el cuaderno, las cosas y la huella del anterior. Lo que aprendes se queda.</p>
 </div>
 
+
+<div class="portada" id="portada" hidden>
+  <img class="fondo" src="arte/capas/momento-portada.webp" onerror="this.onerror=null;this.src='arte/capas/momento-estrellas.webp'" alt="">
+  <div class="bruma b2"></div><div class="bruma b1"></div><div class="velo"></div>
+  <div class="contenido" id="portadaContenido"></div>
+</div>
+<div class="cine" id="cine" hidden>
+  <img id="cineA" alt=""><img id="cineB" alt="">
+  <div class="bruma b1"></div><div class="velo"></div>
+  <p class="texto" id="cineTexto"></p>
+  <div class="puntos" id="cinePuntos"></div>
+  <button class="saltar" id="cineSaltar">Saltar</button>
+  <div class="negro" id="cineNegro"></div>
+</div>
 <script src="js/atlas.js"></script>
 <script src="js/esqueleto.js"></script>
 <script src="js/motor.js"></script>
@@ -396,7 +453,7 @@ function finPartida(){
     <p class="cadena">La cadena sabe ${Object.keys(C.sabe).length} cosas. Páginas de Aurora leídas: ${C.paginas.length}.</p>
     <button class="btn" id="otra">Siguiente viajero</button></div>`;
   panel(html);
-  $('otra').onclick=()=>{ Juego.nuevo(); pintarBarras(); pintarDia(); inicio(); pintarEscena(true); };
+  $('otra').onclick=()=>{ Juego.nuevo(); pintarBarras(); pintarDia(); pintarEscena(true); comenzarViajero(); };
 }
 
 // una pieza del atlas como imagen HTML (fondo CSS recortado), de alto dado en px
@@ -428,8 +485,90 @@ $('bIzq').onmouseenter=()=>vistaPrevia('izq'); $('bDer').onmouseenter=()=>vistaP
 $('bIzq').onmouseleave=$('bDer').onmouseleave=()=>vistaPrevia(null);
 carta.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') elegir('izq'); if(e.key==='ArrowRight') elegir('der'); });
 
+
+/* ================= portada ================= */
+const VISTO_INTRO='paramo.intro';
+const recien=()=>S().dia===1 && S().m===0 && !S().carta && !S().hoy.length && !S().fin;
+function portada(){
+  const p=$('portada'), hay=Juego.C.historia.length>0 || !recien();
+  const prin = recien()
+    ? `<button class="principal" id="pEmpezar">${S().viajero===1?'Empezar':'Siguiente viajero'}<small>${S().viajero===1?'Una moto apagada a 3.800 metros':'Viajero '+S().viajero+' · hereda lo que dejó el anterior'}</small></button>`
+    : `<button class="principal" id="pSeguir">Continuar<small>Viajero ${S().viajero} · día ${S().dia} · ${S().cerrado?'noche':Juego.momentoNombre().toLowerCase()}</small></button>`;
+  $('portadaContenido').innerHTML=`<h1>Páramo</h1><p class="lema">Sobrevivir con lo que sabes. Dejar lo que aprendes.</p>
+    <div class="botones">${prin}
+      <div class="fila"><button id="pAyuda">Cómo se juega</button><button id="pIntro">Ver la introducción</button></div>
+      <div id="pTexto"></div>
+      ${hay?'<button class="discreto" id="pBorrar">Borrar todo y empezar de cero</button>':''}
+    </div>`;
+  p.hidden=false;
+  if($('pEmpezar')) $('pEmpezar').onclick=()=>{ cerrarPortada(); comenzarViajero(); };
+  if($('pSeguir')) $('pSeguir').onclick=()=>{ cerrarPortada(); continuar(); };
+  $('pIntro').onclick=()=>{ cerrarPortada(); presentacion(INTRO, ()=>{ recien()?inicio():continuar(); }); };
+  $('pAyuda').onclick=()=>{ const t=$('pTexto'); t.innerHTML=t.innerHTML?'':`<div class="ayuda">
+      <p>Cada carta es una situación. Deslízala a la izquierda o a la derecha para decidir, o usa los botones de abajo.</p>
+      <p>Cuida cuatro cosas: <b>cuerpo</b>, <b>agua y comida</b>, <b>calor</b> y <b>mente</b>. Si una llega a cero, el viajero muere.</p>
+      <p>Cada día real se juega un día del páramo. Si mueres, el siguiente viajero encuentra tu cuaderno y tus cosas: lo que aprendiste se queda.</p>
+      <p>Todo lo que el juego enseña sobre supervivencia viene de fuentes verificables, citadas en cada carta.</p></div>`; };
+  if($('pBorrar')) $('pBorrar').onclick=()=>{
+    if(!confirm('Se borran todos los viajeros, el cuaderno y la huella. ¿Seguro?')) return;
+    try{ localStorage.removeItem('paramo.partida'); localStorage.removeItem('paramo.cadena'); localStorage.removeItem(VISTO_INTRO); }catch(e){}
+    location.reload(); };
+}
+function cerrarPortada(){ $('portada').hidden=true; }
+function continuar(){ if(S().fin) finPartida(); else pintarCarta(false); }
+$('aMenu').onclick=portada;
+
+/* ================= presentación: cuadros pintados con cámara lenta ================= */
+// cada cuadro: su pintura (y una de reemplazo mientras llega), el texto y el movimiento de cámara
+const INTRO=[
+  { img:'momento-intro-trocha', alt:'momento-risco', t:'Iban a cerrar la vía a las seis. Tomaste la trocha del páramo para llegar antes.',
+    de:'scale(1.18) translate(3%,2%)', a:'scale(1.04) translate(-2%,-1%)' },
+  { img:'momento-intro-apagon', alt:'momento-moto', t:'A 3.800 metros, en la turbera, el motor tosió dos veces y se quedó callado.',
+    de:'scale(1.05) translate(0,-2%)', a:'scale(1.2) translate(-3%,1%)' },
+  { img:'momento-intro-senal', alt:'momento-estrellas', t:'Sin señal. Nadie sabe que viniste por aquí.',
+    de:'scale(1.22) translate(0,3%)', a:'scale(1.06) translate(0,-1%)' },
+  { img:'momento-intro-noche', alt:'momento-helada', t:'La noche bajó de golpe, y el frío con ella.',
+    de:'scale(1.04)', a:'scale(1.16) translate(2%,-2%)' }
+];
+const DURA=7200;
+function presentacion(cuadros, alFinal){
+  const c=$('cine'), A=$('cineA'), B=$('cineB'), tx=$('cineTexto'), negro=$('cineNegro');
+  let i=-1, frente=A, reloj=null, cerrado=false;
+  $('cinePuntos').innerHTML=cuadros.length>1?cuadros.map(()=>'<i></i>').join(''):'';
+  c.hidden=false; negro.classList.remove('ver'); A.className=''; B.className=''; tx.className='texto';
+  const fin=()=>{ if(cerrado) return; cerrado=true; clearTimeout(reloj); negro.classList.add('ver');
+    setTimeout(()=>{ c.hidden=true; negro.classList.remove('ver'); alFinal&&alFinal(); },1200); };
+  const paso=()=>{
+    clearTimeout(reloj); i++;
+    if(i>=cuadros.length) return fin();
+    const q=cuadros[i], img=frente===A?B:A;
+    img.onerror=()=>{ img.onerror=null; img.src='arte/capas/'+q.alt+'.webp'; };
+    img.src='arte/capas/'+q.img+'.webp';
+    img.style.transition='opacity 1.6s ease'; img.style.transform=q.de;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      img.style.transition=`opacity 1.6s ease, transform ${DURA+1800}ms linear`; img.style.transform=q.a;
+      img.classList.add('ver'); frente.classList.remove('ver'); frente=img;
+    }));
+    tx.classList.remove('ver');
+    setTimeout(()=>{ tx.textContent=q.t; tx.classList.add('ver'); },700);
+    [...$('cinePuntos').children].forEach((p,j)=>p.classList.toggle('on',j===i));
+    reloj=setTimeout(paso,DURA);
+  };
+  c.onclick=e=>{ if(e.target.id==='cineSaltar') return; paso(); };
+  $('cineSaltar').onclick=e=>{ e.stopPropagation(); fin(); };
+  paso();
+}
+// el primer viajero ve la presentación entera; los siguientes, solo la noche que los encuentra
+function comenzarViajero(){
+  let visto=false; try{ visto=!!localStorage.getItem(VISTO_INTRO); localStorage.setItem(VISTO_INTRO,'1'); }catch(e){}
+  const cuadros = visto ? [Object.assign({}, INTRO[3], { t:`Viajero ${S().viajero}. Otra moto apagada, otra noche en la turbera.` })] : INTRO;
+  presentacion(cuadros, inicio);
+}
+
 pintarBarras(); pintarDia();
-if(S().fin) finPartida(); else if(S().dia===1 && S().m===0 && !S().carta && !S().hoy.length) inicio(); else pintarCarta(false);
+// detrás de la portada ya queda listo el estado actual
+if(S().fin) finPartida(); else if(recien()) inicio(); else pintarCarta(false);
+if(!/[?&]prueba/.test(location.search)) portada();
 </script>
 </body>
 </html>

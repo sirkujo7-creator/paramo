@@ -261,6 +261,8 @@ Una ilustración completa, en formato vertical 4:5, que llena la escena cuando o
 
 **Quinta tanda (8 de diciembre de 2026):** 33 momentos más, con prompts completos en `docs/PROMPTS-TANDA-5.md`, ya conectados a sus cartas, a los finales (`momento-fin-*`) y al epílogo del valle (`momento-valle-limpio`, `-delgado`, `-turbio`).
 
+**Sexta tanda (8 de diciembre de 2026):** portada del menú (`momento-portada`), los cuatro cuadros de la presentación (`momento-intro-trocha`, `-apagon`, `-senal`, `-noche`) y `momento-moto` rehecha, en `docs/PROMPTS-TANDA-6.md`. Los cuadros de la presentación se mueven con cámara lenta y llevan el texto abajo: lo importante va arriba y al centro.
+
 ### L. Animaciones por cuadros
 
 Cada hoja: 6 cuadros en una fila, mismo tamaño, pies sobre la misma línea, misma ropa que la hoja base.

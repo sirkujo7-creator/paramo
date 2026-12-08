@@ -363,6 +363,8 @@ function vista(){
   const fuegoAqui = w.fuego>0 && w.fuegoZona===S.zona;
   const cfg=Object.assign({}, z.vista, Mundo.vista(w), { desnudos:S.huella, fuego:fuegoAqui?Math.min(1,.35+w.fuego*.65):0 },
     fuegoAqui?{fogata:true, postura:'sentado'}:{}, c&&c.escena?c.escena:{});
+  // con ilustración pintada, el clima del mundo no se pinta encima: solo lo que la carta pida
+  if(c&&c.escena&&c.escena.ilustracion) ['lluvia','niebla','viento','rafagas','nubes'].forEach(k=>{ if(!(k in c.escena)) delete cfg[k]; });
   // el cuerpo se ve: de pie con frío tirita; con los pies dañados cojea
   const activo=e=>S.estados[e]&&S.estados[e].activo;
   if(cfg.postura==='pie' && S.calor<=25) cfg.postura='tiritar';

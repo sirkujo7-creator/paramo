@@ -613,7 +613,7 @@ const CARTAS = [
   der:{ t:'Correr a buscar abrigo', fx:{cuerpo:-10, calor:-4}, prueba:{ p:.6, bien:{ c:'Encuentras un frailejón grande y te metes bajo sus hojas.' }, mal:{ flag:'herida', estado:'infeccion', c:'Resbalas en el granizo y te abres la mano contra una piedra.' } } } },
 
 { id:'clima-rayos', zonas:['turbera','frailejonal','laguna','risco'], momentos:[2,3], requiere:{clima:'granizo'}, peso:2.5, unaVez:true, tema:'frio',
-  escena:{ postura:'tiritar', ilustracion:'momento-tormenta' },
+  escena:{ postura:'tiritar', ilustracion:'momento-tormenta', lluvia:2 },
   texto:'El granizo afloja y empieza lo otro. Un relámpago cae en la cresta de enfrente y el trueno llega casi al mismo tiempo: lo sientes en el pecho. En todo el páramo abierto, lo único más alto que tú es un frailejón solitario a cien pasos.',
   izq:{ t:'Bajar a la hondonada, lejos del frailejón y del agua', fx:{calor:-8, cuerpo:-6, mente:-4},
         c:'Bajas medio corriendo, resbalando en el granizo. Te agachas en lo más hondo, sobre la mochila, con los pies juntos. Los rayos caen en las crestas durante media hora. Ninguno baja hasta ti.' },
@@ -1218,7 +1218,7 @@ const CARTAS = [
 
 /* recuerdos en los lugares donde estuvo Aurora: solo aparecen si la cadena sabe lo que pasó ahí */
 { id:'recuerdo-puerta', zonas:['laguna'], momentos:[4], noche:[0,1], requiere:{secreto:'ruben-puerta'}, peso:2, unaVez:true, tema:'acompanante',
-  escena:{ postura:'sentado', niebla:.4, ilustracion:'momento-aurora-tormenta', personas:[{n:'aurora-golpea',x:300,y:360,sinIlustracion:true}] },
+  escena:{ postura:'sentado', lluvia:1, ilustracion:'momento-aurora-tormenta', personas:[{n:'aurora-golpea',x:300,y:360,sinIlustracion:true}] },
   texto:'Hay tormenta en la laguna. Por un momento ves, frente a la carpa grande, una figura con chaqueta verde que golpea la lona con los nudillos. Nadie abre. La figura espera, se da la vuelta y se va hacia el risco.',
   izq:{ t:'Llamarla', fx:{mente:-8},
         c:'Tu voz se pierde en la lluvia. No hay nadie frente a la carpa. Nunca lo hubo.' },

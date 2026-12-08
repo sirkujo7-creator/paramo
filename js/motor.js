@@ -447,7 +447,7 @@ function particulas(dt,wind,cab,frio,luz){
   const c=W.cfg;
   const frioAmb=(luz.night*.8+(W.m===0?.7:0)+(c.viento>.5?.4:0)+frio);
   tVaho+=dt; if(tVaho>3.8) tVaho=0;
-  if(frioAmb>.2 && tVaho<.5 && Math.random()<.5)
+  if(frioAmb>.2 && tVaho<.5 && Math.random()<.5 && !(c.ilustracion&&opcional(c.ilustracion)))
     emitir({x:cab[0]+2,y:cab[1]+2,vx:4+wind*14,vy:-3-Math.random()*2,life:2+Math.random(),s0:1.6,s1:8,rgb:[.95,.95,.93],a:.3*Math.min(1,frioAmb),soft:.15,add:0});
   if(W.fuego>.05&&!(W.cfg.ilustracion&&opcional(W.cfg.ilustracion))){
     const fx=FOGATA[0], fy=FOGATA[1]-2;
@@ -655,8 +655,8 @@ function dibujar(dt){
     dibujarMalla(pj.malla, comun, L);
     sprites(todos.slice(n));
   } else sprites(todos);
-  // niebla cercana
-  { const pn=prog.niebla; gl.useProgram(pn); comun(pn);
+  // niebla cercana (no sobre una ilustración pintada: ya trae su propia niebla)
+  if(!ilu){ const pn=prog.niebla; gl.useProgram(pn); comun(pn);
     set(pn,'uY',0); set(pn,'uAncho',1); set(pn,'uDens',0); set(pn,'uPar',1); set(pn,'uThick',espesor); set(pn,'uOpen',W.cfg.abrir?W.open:0);
     set(pn,'uFogCol',L.fog); set(pn,'uGlowCol',L.glowCol); set(pn,'uGlow',L.glow); set(pn,'uSun',L.sun);
     gl.bindVertexArray(prog.vq.niebla); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
@@ -672,7 +672,7 @@ function dibujar(dt){
   gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,cw,ch);
   p=prog.post; gl.useProgram(p); comun(p);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,fboTex); gl.uniform1i(p.loc('uScene'),0);
-  set(p,'uSat',L.sat); set(p,'uExp',L.exp);
+  set(p,'uSat',ilu?1:L.sat); set(p,'uExp',ilu?1:L.exp);   // la pintura trae su color: sin corrección por hora
   gl.bindVertexArray(prog.vq.post); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 function start(){ if(running) return; running=true; last=performance.now(); requestAnimationFrame(cuadro); }

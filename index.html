@@ -99,6 +99,14 @@
   .mesa.abierta .consecuencia{bottom:-56px}
   /* el texto largo se arrastra con el dedo (sin desplazamiento nativo: sobre el WebGL deja recuadros vacíos) */
   .rollo{display:flex;flex-direction:column;will-change:transform}
+  /* «Lo que salva» plegado: una línea que invita a abrir; el dato completo al tocar */
+  .salva.plegable summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;
+    font-family:system-ui,sans-serif;font-size:12.5px;font-weight:600;color:#55623f}
+  .salva.plegable summary::-webkit-details-marker{display:none}
+  .salva.plegable summary::after{content:"Leer";margin-left:auto;font-weight:normal;font-size:11.5px;color:#8a7f6a;
+    border:1px solid #cfc6ae;border-radius:12px;padding:2px 9px}
+  .salva.plegable[open] summary{margin-bottom:4px}
+  .salva.plegable[open] summary::after{content:"Cerrar"}
   .consecuencia.mas::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42px;pointer-events:none;
     border-radius:0 0 16px 16px;background:linear-gradient(rgba(236,230,214,0),var(--papel))}
   .consecuencia.ver{display:flex;animation:panelEntra .45s ease}
@@ -365,6 +373,7 @@ function moverRollo(d){
   cons.addEventListener('pointerup',soltar); cons.addEventListener('pointercancel',soltar);
   // un arrastre no es un toque: que no active el botón que quedó debajo del dedo
   cons.addEventListener('click',e=>{ if(arrastra){ e.stopPropagation(); e.preventDefault(); arrastra=false; } },true);
+  cons.addEventListener('toggle',()=>moverRollo(0),true);
   cons.addEventListener('wheel',e=>{ e.preventDefault(); moverRollo(e.deltaY); },{passive:false});
   window.addEventListener('resize',()=>moverRollo(0));
 })();
@@ -427,7 +436,7 @@ function mostrarConsecuencia(r){
     ${paso?`<p class="paso">${r.noche?'La noche':'Pasa el tiempo'}: ${paso}</p>`:''}
     ${r.notas&&r.notas.length?`<p class="notas">${r.notas.join(' ')}</p>`:''}
     ${r.secretos&&r.secretos.length?`<p class="notas">Esto queda escrito en el cuaderno para los que vengan.</p>`:''}
-    ${r.salva?`<div class="salva"><strong>Lo que salva</strong>${r.salva}<small>Fuente: ${r.fuente}</small></div>`:''}
+    ${r.salva?`<details class="salva plegable"><summary>Lo que salva</summary>${r.salva}<small>Fuente: ${r.fuente}</small></details>`:''}
     <button class="btn" id="seguir">${r.fin?'…':r.finDia?'Cerrar el día':r.sigue?'Continuar':'Seguir'}</button>`);
   if(motorOk){ Motor.reaccion(); Motor.refrescar(); }
   golpear(Object.assign({}, r.fx));

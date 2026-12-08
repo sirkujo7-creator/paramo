@@ -582,7 +582,8 @@ function viajar(cfg,m){
 }
 // cambia el fuego sin transición (lo usa la escena táctil del fuego)
 function fuego(v){ if(W.cfg){ W.fuegoObj=v; if(v>0&&!W.cfg.fogata){ W.cfg.fogata=true; construirMundo(); } } }
-function reaccion(){ W.punch=1; }
+// la cámara acusa el golpe de una decisión (k: 0 a ~1.4)
+function reaccion(k){ W.punch=Math.max(W.punch,k==null?1:k); }
 // cambia la postura del personaje sin transición (escenas táctiles)
 function postura(p){ if(W.cfg) W.cfg.postura=p; }
 // el viajero hace lo que decidiste: pasa a la postura de la acción con un fundido corto
@@ -645,7 +646,7 @@ function dibujar(dt){
   const kc=Math.min(1,dt*(W.cam0?1.6:99)); W.cam0=true;
   W.camP=W.camP||[200,300]; W.camZ=W.camZ||1;
   W.camP=[lerp(W.camP[0],tP[0],kc),lerp(W.camP[1],tP[1],kc)]; W.camZ=lerp(W.camZ,tZ,kc);
-  const zoom=(1+.01*Math.sin(T*.21)+W.punch*.03+W.intro*W.flash*.1)*W.camZ;
+  const zoom=(1+.01*Math.sin(T*.21)+W.punch*.055+W.intro*W.flash*.1)*W.camZ;
   // el punto enfocado se lleva hacia el centro de la escena
   const fx=-(W.camP[0]-200)*zoom, fy=-(W.camP[1]-300)*zoom;
   const cam=[Math.sin(T*.07)*5+(Math.random()-.5)*frioCam*.8+fx, Math.sin(T*.05)*2+(Math.random()-.5)*frioCam*.5+fy, zoom];

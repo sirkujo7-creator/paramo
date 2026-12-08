@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Páramo</title>
+<meta name="theme-color" content="#0c1114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Páramo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="arte/icono-180.png">
 <style>
   @font-face{font-family:Alegreya;font-display:swap;src:url(fuentes/alegreya-latin-400-normal.woff2) format("woff2")}
   @font-face{font-family:Alegreya;font-weight:500;font-display:swap;src:url(fuentes/alegreya-latin-500-normal.woff2) format("woff2")}
@@ -46,6 +53,15 @@
     opacity:0;transform:scale(.3);transition:.18s}
   .dot.on{opacity:1;transform:scale(1)}
   .dot.big.on{transform:scale(1.5)}
+  .barra .nivel{transition:transform 1.1s cubic-bezier(.3,1.25,.5,1)}
+  .barra.sube svg{animation:sube 1.2s ease-out}
+  .barra.baja svg{animation:baja .7s ease-out}
+  @keyframes sube{0%{filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}25%{transform:scale(1.28);filter:drop-shadow(0 0 14px rgba(190,240,200,.95))}100%{transform:none}}
+  @keyframes baja{0%,100%{transform:none}15%{transform:translateX(-4px) scale(1.18);filter:drop-shadow(0 0 14px rgba(255,90,60,.95))}35%{transform:translateX(4px) scale(1.12)}55%{transform:translateX(-3px)}75%{transform:translateX(2px)}}
+  .flota{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font:700 17px var(--sans);pointer-events:none;white-space:nowrap;
+    text-shadow:0 1px 8px rgba(0,0,0,.9);animation:flota 2.2s cubic-bezier(.2,.8,.3,1) forwards}
+  .flota.mas{color:#bff0c9}.flota.menos{color:#ff9c86}.flota.fuerte{font-size:23px}
+  @keyframes flota{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
   .barra.golpe svg{animation:golpe .5s}
   .barra.peligro svg{animation:pulso 1.3s ease-in-out infinite}
   @keyframes golpe{30%{transform:scale(1.25)}}
@@ -77,16 +93,21 @@
   .impacto.bien{background:radial-gradient(ellipse at center,transparent 40%,rgba(224,178,94,.55) 100%)}
   .impacto.sed{background:radial-gradient(ellipse at center,transparent 35%,rgba(120,90,40,.6) 100%)}
   .impacto.mente{background:radial-gradient(ellipse at center,transparent 30%,rgba(40,30,70,.75) 100%)}
-  .impacto.ver{animation:golpeVer 1.6s ease-out forwards}
-  @keyframes golpeVer{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+  .impacto.ver{animation:golpeVer 1.8s ease-out forwards}
+  @keyframes golpeVer{0%{opacity:0}12%{opacity:var(--k,1)}100%{opacity:0}}
+  .oscuro{position:absolute;inset:0;z-index:3;pointer-events:none;background:#000;opacity:0}
+  .oscuro.ver{animation:oscuro .7s ease-out}
+  @keyframes oscuro{0%{opacity:0}8%{opacity:.55}100%{opacity:0}}
   .app.tiembla{animation:tiembla .45s}
+  .app.tiembla2{animation:tiembla2 .8s}
+  @keyframes tiembla2{10%{transform:translate(-11px,4px)}20%{transform:translate(10px,-6px)}32%{transform:translate(-8px,3px)}45%{transform:translate(7px,-2px)}60%{transform:translate(-4px,2px)}75%{transform:translate(3px,0)}}
   @keyframes tiembla{20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
   canvas.motor{position:absolute;inset:0;width:100%;height:100%;display:block}
   .sinmotor{position:absolute;inset:auto 16px 50%;text-align:center;font:14px var(--sans);z-index:2}
 
   /* ===== la mesa: un mazo de vidrio escarchado ===== */
   .mesa{position:absolute;inset:0;z-index:4;pointer-events:none}
-  .mazo{position:absolute;left:max(18px,calc(50% - 200px));right:max(18px,calc(50% - 200px));bottom:calc(env(safe-area-inset-bottom) + 48px);
+  .mazo{position:absolute;left:max(18px,calc(50% - 200px));right:max(18px,calc(50% - 200px));bottom:calc(env(safe-area-inset-bottom)*.5 + 36px);
     pointer-events:auto;transition:transform .45s cubic-bezier(.3,1,.4,1)}
   .mazo.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 56px))}
   .trasera{position:absolute;inset:0;border-radius:24px;background:rgba(18,26,31,.5);border:1px solid rgba(232,194,122,.2);
@@ -144,7 +165,7 @@
   .mochila svg{width:17px;height:17px}
   .mochila.lleno{border-color:var(--oro);color:var(--oro)}
   /* pistas bajo el mazo: las dos salidas, sin botones */
-  .pistas{position:absolute;left:max(14px,calc(50% - 210px));right:max(14px,calc(50% - 210px));bottom:calc(env(safe-area-inset-bottom) + 12px);
+  .pistas{position:absolute;left:max(14px,calc(50% - 210px));right:max(14px,calc(50% - 210px));bottom:calc(env(safe-area-inset-bottom)*.5 + 8px);
     display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 14px var(--sans);color:rgba(238,241,238,.6);transition:opacity .3s;pointer-events:none}
   .pistas span{display:flex;align-items:center;gap:6px;max-width:44%;line-height:1.15;transition:.15s}
   .pistas span:last-child{justify-content:flex-end;text-align:right}
@@ -282,7 +303,7 @@
   <div class="barras" id="barras"></div>
 
   <div class="escena" id="escena"><div class="lugar" id="lugar" aria-hidden="true"></div>
-    <div class="hora" id="hora" aria-hidden="true"></div><div class="impacto" id="impacto" aria-hidden="true"></div></div>
+    <div class="hora" id="hora" aria-hidden="true"></div><div class="impacto" id="impacto" aria-hidden="true"></div><div class="oscuro" id="oscuro" aria-hidden="true"></div></div>
 
   <div class="mesa" id="mesa">
     <div class="mazo" id="mazo">
@@ -342,19 +363,26 @@ const ICON={
 };
 function pintarBarras(prev){
   $('barras').innerHTML=BARRAS.map(b=>{
-    const v=S()[b.k], h=34*(v/100), low=v<=25;
+    const v=S()[b.k], low=v<=25, va=prev&&prev[b.k]!=null?prev[b.k]:v, h=34*(va/100);
     const col=low?'#f2a27c':b.k==='agua'?'#cfe3ef':'#f1ede2';
     // el icono se llena desde abajo; un filo de luz marca el nivel
     return `<div class="barra${low?' peligro':''}" id="b-${b.k}" aria-label="${b.n} ${v} de 100"><div class="dot" id="d-${b.k}"></div>
-      <svg viewBox="0 0 34 34"><defs><clipPath id="c-${b.k}"><rect x="-2" y="${34-h}" width="38" height="${h+2}"/></clipPath><clipPath id="s-${b.k}"><path d="${ICON[b.k]}" fill-rule="evenodd" clip-rule="evenodd"/></clipPath>
+      <svg viewBox="0 0 34 34"><defs><clipPath id="c-${b.k}"><rect class="nivel" id="n-${b.k}" x="-2" y="0" width="38" height="36" style="transform:translateY(${34-h}px)"/></clipPath><clipPath id="s-${b.k}"><path d="${ICON[b.k]}" fill-rule="evenodd" clip-rule="evenodd"/></clipPath>
       <linearGradient id="g-${b.k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${col}"/></linearGradient></defs>
       <path d="${ICON[b.k]}" fill="rgba(10,14,17,.5)" stroke="rgba(238,241,238,.55)" stroke-width=".8" fill-rule="evenodd"/>
       <path d="${ICON[b.k]}" fill="url(#g-${b.k})" fill-rule="evenodd" clip-path="url(#c-${b.k})"/>
-      <g clip-path="url(#s-${b.k})"><line x1="0" x2="34" y1="${34-h}" y2="${34-h}" stroke="${low?'#f2a27c':'#e8c27a'}" stroke-width="1"/></g></svg><span>${NOMBRE_BARRA[b.k]}</span></div>`;
+      <g clip-path="url(#s-${b.k})"><line class="nivel" id="l-${b.k}" x1="0" x2="34" y1="0" y2="0" style="transform:translateY(${34-h}px)" stroke="${low?'#f2a27c':'#e8c27a'}" stroke-width="1"/></g></svg><span>${NOMBRE_BARRA[b.k]}</span></div>`;
   }).join('');
   // la escarcha de la carta crece cuando baja el calor
   $('mazo').style.setProperty('--frio', Math.max(.08,Math.min(.95,(72-S().calor)/55)).toFixed(2));
-  if(prev) BARRAS.forEach(b=>{ if(prev[b.k]!=null && prev[b.k]!==S()[b.k]) $('b-'+b.k).classList.add('golpe'); });
+  // el cambio se ve: el nivel sube o baja, el número flota, el icono brilla o tiembla
+  if(prev) requestAnimationFrame(()=>requestAnimationFrame(()=>BARRAS.forEach(b=>{
+    const a=prev[b.k], v=S()[b.k]; if(a==null||a===v) return; const d=v-a, y=`translateY(${34-34*v/100}px)`;
+    $('n-'+b.k).style.transform=y; $('l-'+b.k).style.transform=y;
+    const el=$('b-'+b.k); el.classList.add(d>0?'sube':'baja');
+    el.insertAdjacentHTML('beforeend',`<i class="flota ${d>0?'mas':'menos'}${Math.abs(d)>=15?' fuerte':''}">${d>0?'+':'−'}${Math.abs(d)}</i>`); })));
+  // el corazón se oye cuando algo está en peligro
+  Sonido.latido(!S().fin && BARRAS.some(b=>S()[b.k]<=25));
   pintarMochila();
 }
 function pintarDia(){
@@ -393,7 +421,12 @@ function pintarEscena(transicion){
     zonaVista=S().zona; lugarVisto=v.lugar; $('lugar').textContent=''; }
   Sonido.ambiente(v.cfg.fuego>0?'fuego':v.cfg.niebla>.5?'niebla':'normal');
 }
-$('sonido').onclick=()=>{ const on=Sonido.alternar(); $('sonido').setAttribute('aria-pressed',on); $('sonido').setAttribute('aria-label',on?'Silenciar':'Activar sonido'); };
+const PREF_SONIDO='paramo.sonido';
+function marcarSonido(on){ $('sonido').setAttribute('aria-pressed',on); $('sonido').setAttribute('aria-label',on?'Silenciar':'Activar sonido'); }
+$('sonido').onclick=()=>{ const on=Sonido.alternar(); marcarSonido(on); try{ localStorage.setItem(PREF_SONIDO,on?'1':'0'); }catch(e){}
+  if(on) Sonido.latido(!S().fin && BARRAS.some(b=>S()[b.k]<=25)); else Sonido.latido(false); };
+// el sonido arranca con el primer toque de jugar (los navegadores lo exigen), salvo que lo hayan silenciado
+function sonidoAlEmpezar(){ let p=null; try{ p=localStorage.getItem(PREF_SONIDO); }catch(e){} if(p!=='0') marcarSonido(Sonido.encender()); }
 $('mochila').onclick=()=>abrirMochila();
 // el paso del tiempo se anuncia sobre la escena: cada momento nuevo del día se escribe y se desvanece
 let momentoVisto=null;
@@ -407,10 +440,15 @@ function anunciarMomento(){
 function golpear(fx){
   const e=Object.entries(fx||{}).filter(([k,v])=>v); if(!e.length) return;
   const [k,v]=e.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
-  if(Math.abs(v)<10) return;
-  const g=$('impacto'), tipo=v>0?'bien':k==='calor'?'frio':k==='agua'?'sed':k==='mente'?'mente':'dano';
-  g.className='impacto '+tipo; void g.offsetWidth; g.classList.add('ver');
-  if(v<=-15){ const es=document.querySelector('.app'); es.classList.remove('tiembla'); void es.offsetWidth; es.classList.add('tiembla'); if(navigator.vibrate) navigator.vibrate(v<=-25?[40,60,40]:30); }
+  if(Math.abs(v)<4) return;
+  const fuerza=Math.min(1,Math.abs(v)/25);
+  const tipo=v>0?(k==='agua'?'agua':'bien'):k==='calor'?'frio':k==='agua'?'sed':k==='mente'?'mente':'dano';
+  const g=$('impacto'); g.className='impacto '+(tipo==='agua'?'bien':tipo); g.style.setProperty('--k',(.35+.65*fuerza).toFixed(2)); void g.offsetWidth; g.classList.add('ver');
+  Sonido.impacto(tipo,fuerza);
+  if(motorOk) Motor.reaccion(.4+fuerza);
+  if(v<=-8){ const es=document.querySelector('.app'), c=v<=-18?'tiembla2':'tiembla'; es.classList.remove('tiembla','tiembla2'); void es.offsetWidth; es.classList.add(c);
+    if(navigator.vibrate) navigator.vibrate(v<=-25?[50,60,50]:v<=-15?40:20); }
+  if(v<=-18){ const o=$('oscuro'); o.classList.remove('ver'); void o.offsetWidth; o.classList.add('ver'); }
 }
 
 /* ---------- panel de texto bajo la escena ---------- */
@@ -529,7 +567,7 @@ function pintarCarta(transicion){
   // la carta llega guardada: primero se mira la escena; después aparece el sello con lo que pasa
   mazo.classList.add('oculta','espera'); $('mesa').classList.add('oculta'); limpio(true);
   $('titular').innerHTML=`${TITULAR[c.tema]||'Algo pasa'}<small>toca para ver</small>`;
-  clearTimeout(tSello); tSello=setTimeout(()=>mazo.classList.remove('espera'), transicion?2400:1300);
+  clearTimeout(tSello); tSello=setTimeout(()=>{ mazo.classList.remove('espera'); Sonido.aviso(); }, transicion?2400:1300);
   anunciarMomento();
   const tx=Juego.rellenar(c.texto);
   $('quien').textContent=rotuloLugar(); $('texto').textContent=tx; carta.classList.toggle('larga',tx.length>220);
@@ -551,7 +589,7 @@ function elegir(lado){
   pistas(null);
   // el instante de la decisión: sin interfaz, el viajero actúa, la pantalla acusa el golpe
   setTimeout(()=>{ $('mesa').classList.add('vacia'); limpio(true);
-    if(motorOk){ if(acc) Motor.accion(acc); Motor.reaccion(); }
+    if(motorOk && acc) Motor.accion(acc);
     if(!r.escena){ pintarBarras(r.antes); golpear(Object.assign({}, r.fx)); }
   },300);
   const fuerte=Object.values(r.fx||{}).some(v=>Math.abs(v)>=10);
@@ -671,6 +709,7 @@ function cerrado(){
 /* ---------- finales ---------- */
 function finPartida(){
   const f=S().fin, C=Juego.C;
+  Sonido.latido(false); Sonido.final(f.tipo==='muerte');
   pintarBarras(); pintarDia(); pintarEscena(true);
   const h=S().huella, ep=h<=2?EPILOGO.baja:h<=5?EPILOGO.media:EPILOGO.alta;
   let html;
@@ -751,8 +790,8 @@ function portada(){
       ${hay?'<button class="discreto" id="pBorrar">Borrar todo y empezar de cero</button>':''}
     </div>`;
   p.hidden=false;
-  if($('pEmpezar')) $('pEmpezar').onclick=()=>{ cerrarPortada(); comenzarViajero(); };
-  if($('pSeguir')) $('pSeguir').onclick=()=>{ cerrarPortada(); continuar(); };
+  if($('pEmpezar')) $('pEmpezar').onclick=()=>{ sonidoAlEmpezar(); cerrarPortada(); comenzarViajero(); };
+  if($('pSeguir')) $('pSeguir').onclick=()=>{ sonidoAlEmpezar(); cerrarPortada(); continuar(); };
   $('pIntro').onclick=()=>{ cerrarPortada(); presentacion(INTRO, ()=>{ recien()?inicio():continuar(); }); };
   $('pAyuda').onclick=()=>{ const t=$('pTexto'); t.innerHTML=t.innerHTML?'':`<div class="ayuda">
       <p>Cada carta es una situación. Deslízala a la izquierda o a la derecha para decidir, o usa los botones de abajo.</p>

@@ -307,3 +307,16 @@ Además del suelo de cada zona (segunda tanda), cada zona lleva un **primer plan
 - Lo que está tendido en el suelo y se dibujó visto desde arriba (huellas) se aplasta con `aplasta` (.55 ≈ visto en perspectiva): `cosas:[{ n:'huella-oso', x, y, alto:.28, aplasta:.55 }]`.
 - `foco:[x, y, zoom]` en la escena de una carta acerca la cámara a un detalle (huellas ×3,2; animales ×1,7). La carta siguiente sin `foco` la suelta.
 - Por profundidad: a y < 360 las figuras quedan detrás de los frailejones del fondo; los animales van entre y 370 y 410.
+
+## Interfaz: «niebla» (8 de diciembre de 2026)
+
+Elegida por el dueño entre tres maquetas (`maqueta/`). Reglas:
+
+- La escena ocupa toda la pantalla; la cabecera y las barras flotan encima con sombra.
+- La carta es vidrio oscuro esmerilado con filo dorado, curvas de nivel grabadas y escarcha en las esquinas que crece cuando baja el calor.
+- Solo se decide deslizando (sin botones). Las dos salidas se escriben tenues bajo el mazo; al arrastrar, la opción aparece grande en la carta y un punto marca qué barra toca.
+- El sello dorado sobre la carta muestra el tema (agua, fuego, frío, animal, persona…) y es un botón: esconde la carta para mirar la escena.
+- Las consecuencias también son cartas: se deslizan para seguir.
+- Indicadores: cada icono se llena o se vacía; bajo 25 se pinta anaranjado y late.
+- Letras libres (OFL), en `fuentes/`: Alegreya (texto), Alegreya Sans (rótulos), Cormorant Garamond (títulos).
+- Colores: niebla `#eef1ee`, oro `#e8c27a`, vidrio `rgba(16,23,28,.66)`, alerta `#f2a27c`.

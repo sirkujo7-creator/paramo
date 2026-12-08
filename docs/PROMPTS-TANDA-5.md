@@ -4,7 +4,7 @@
 
 Todas las ilustraciones ya están conectadas a su carta: basta con generarlas.
 
-**Avance:** hechas y subidas todas menos la 20 (Aurora en la tormenta).
+**Avance:** hechas y subidas las 43.
 
 ## Paso 0: el primer mensaje (una sola vez)
 

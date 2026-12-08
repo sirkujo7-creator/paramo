@@ -4,7 +4,7 @@
 
 Todas las ilustraciones ya están conectadas a su carta: basta con generarlas.
 
-**Avance:** hechas y subidas la 1 a la 15. Siguen la 16 a la 20 (Parte A) y luego la Parte B.
+**Avance:** hechas y subidas la 1 a la 19. Sigue la 20 (Parte A) y luego la Parte B.
 
 ## Paso 0: el primer mensaje (una sola vez)
 

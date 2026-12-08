@@ -12,7 +12,7 @@ const Motor = (() => {
 'use strict';
 const HZ = 330;                       // horizonte aproximado del suelo pintado
 const RUTA = 'arte/';
-let gl, cv, host, prog = {}, buf = {}, tex = {}, fbo, fboTex, cw = 0, ch = 0, cover = [1, 0, 0], quality = 1;
+let gl, cv, host, prog = {}, buf = {}, tex = {}, fbo, fboTex, fotoFbo, fotoTex, cw = 0, ch = 0, cover = [1, 0, 0], quality = 1;
 let T = 0, last = 0, running = false, nMed = 0, accMed = 0, medido = false;
 let estado = () => ({ calor: 50, mente: 50, huella: 0 });
 const W = {};
@@ -197,13 +197,15 @@ precision highp float; in vec2 vUV; in vec4 vK; in float vSoft; out vec4 o;
 void main(){ float d=length(vUV*2.-1.); float a=(1.-smoothstep(vSoft,1.,d))*vK.a; o=vec4(vK.rgb*a,a); }`;
 
 const FS_POST = COMUN + `
-uniform sampler2D uScene; uniform float uSat, uExp; out vec4 o;
+uniform sampler2D uScene, uFoto; uniform float uSat, uExp, uFundido; out vec4 o;
+// durante un cambio de escena, la imagen anterior se disuelve sobre la nueva
+vec3 S(vec2 uv){ vec3 c=texture(uScene,uv).rgb; return uFundido>.001 ? mix(c,texture(uFoto,uv).rgb,uFundido) : c; }
 void main(){
   vec2 uv=gl_FragCoord.xy/uRes;
-  vec3 c=texture(uScene,uv).rgb;
+  vec3 c=S(uv);
   vec3 b=vec3(0.);
   for(int i=0;i<10;i++){ float a=float(i)*.6283; vec2 d=vec2(cos(a),sin(a));
-    b+=max(texture(uScene,uv+d*8./uRes).rgb-.78,0.)+max(texture(uScene,uv+d*18./uRes).rgb-.78,0.)*.6; }
+    b+=max(S(uv+d*8./uRes)-.78,0.)+max(S(uv+d*18./uRes)-.78,0.)*.6; }
   c+=b/10.*.25;
   c*=uExp;
   float L=dot(c,vec3(.299,.587,.114)); c=mix(vec3(L),c,uSat);
@@ -223,7 +225,7 @@ function set(p,n,v){ const l=p.loc(n); if(l===null) return;
 function vao(f){ const v=gl.createVertexArray(); gl.bindVertexArray(v); f(); gl.bindVertexArray(null); return v; }
 function attr(p,nombre,b,tam,paso,desp,div){ const l=gl.getAttribLocation(p,nombre); if(l<0) return;
   gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,tam,gl.FLOAT,false,paso*4,desp*4); gl.vertexAttribDivisor(l,div||0); }
-function cargarImagen(ruta){ return new Promise((ok,mal)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>mal(new Error('No se pudo cargar '+ruta)); im.src=ruta; }); }
+function cargarImagen(ruta){ return new Promise((ok,mal)=>{ const im=new Image(); im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).then(()=>ok(im),()=>ok(im)); }; im.onerror=()=>mal(new Error('No se pudo cargar '+ruta)); im.src=ruta; }); }
 // capas que pueden no existir todavía (suelos por zona, ilustraciones): se piden la primera vez
 // que una escena las nombra; mientras no carguen, o si faltan, se usa el respaldo.
 const OPCIONALES={};
@@ -231,7 +233,9 @@ const OPCIONALES={};
 function opcional(nombre){
   if(!nombre) return null;
   if(!(nombre in OPCIONALES)){ OPCIONALES[nombre]=undefined;
-    cargarImagen(RUTA+'capas/'+nombre+(nombre.startsWith('momento-')?'.webp':'.png')).then(im=>{ OPCIONALES[nombre]=textura(im); if(W.cfg) construirMundo(); }, ()=>OPCIONALES[nombre]=null); }
+    cargarImagen(RUTA+'capas/'+nombre+(nombre.startsWith('momento-')?'.webp':'.png')).then(im=>{ OPCIONALES[nombre]=textura(im);
+      if(W.cfg&&W.cfg.ilustracion===nombre&&!W.pendiente){ tomarFoto(1.4); W.cam0=false; }
+      if(W.cfg) construirMundo(); }, ()=>OPCIONALES[nombre]=null); }
   return OPCIONALES[nombre]||null;
 }
 function textura(img){
@@ -518,6 +522,13 @@ function redimensionar(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   fbo=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fboTex,0);
+  // la foto del último cuadro, para disolver una escena en la siguiente
+  if(fotoFbo){ gl.deleteFramebuffer(fotoFbo); gl.deleteTexture(fotoTex); }
+  fotoTex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,fotoTex); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  fotoFbo=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,fotoFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fotoTex,0);
+  W.fundido=0;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 }
 
@@ -539,19 +550,34 @@ function aplicar(cfg,m){
 function escena(cfg,m,inmediato){
   if(!W.luz) return;
   W.paseo=null;
-  if(inmediato){ aplicar(cfg,m); W.luzDe=W.luzA=LUZ[m]; W.luzK=1; return; }
+  if(inmediato){ W.clave=JSON.stringify(cfg); aplicar(cfg,m); W.luzDe=W.luzA=LUZ[m]; W.luzK=1; return; }
   W.luzDe=W.luz; W.luzA=LUZ[m]; W.luzK=W.m===m?1:0;
-  // la misma pintura de fondo: se cambia en el sitio y la luz pasa despacio al nuevo momento (sin parpadeo)
-  if(W.cfg && (W.cfg.ilustracion||null)===(cfg.ilustracion||null)){ aplicar(cfg,m); return; }
-  W.luzK=0; W.flashDir=1; W.flashVel=.6; W.pendiente=[cfg,m];
+  // la misma escena: solo la luz pasa despacio al nuevo momento
+  const clave=JSON.stringify(cfg);
+  if(W.cfg && clave===W.clave){ W.m=m; return; }
+  W.clave=clave;
+  // otra pintura: se espera a que esté cargada y se disuelve la anterior sobre la nueva, sin golpe de niebla
+  if(cfg.ilustracion) opcional(cfg.ilustracion);
+  W.luzK=0; W.pendiente=[cfg,m]; W.espera=0;
 }
+// copia el último cuadro y lo deja disolverse en «dura» segundos
+function tomarFoto(dura){
+  if(!fotoFbo||!cw) return;
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fotoFbo);
+  gl.blitFramebuffer(0,0,cw,ch,0,0,cw,ch,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+  W.fundido=1; W.fundidoVel=dura||1.8;
+}
+// ¿ya llegó la pintura que pide la escena pendiente? (o falló, o se esperó demasiado)
+function lista(cfg){ const n=cfg.ilustracion; return !n || OPCIONALES[n]!==undefined || W.espera>4; }
+function cambiar(){ const misma=W.cfg&&(W.cfg.ilustracion||null)===(W.pendiente[0].ilustracion||null); tomarFoto(misma?1.1:1.8); aplicar(...W.pendiente); W.pendiente=null; W.cam0=false; }
 // cambio de zona: el viajero sale caminando hacia la derecha mientras sube la niebla
 // y, ya en la zona nueva, entra caminando desde la izquierda hasta su lugar
 function viajar(cfg,m){
   if(!W.luz||!W.cfg) return escena(cfg,m,true);
   const ps=POSTURAS[W.cfg.postura]||POSTURAS.pie, fin=POSTURAS[cfg.postura]||POSTURAS.pie;
   escena(cfg,m,false);
-  W.flashVel=1.5;
+  W.flashDir=1; W.flashVel=1.5;
   W.paseo={ fase:0, x:ps.x, hasta:fin.x };
 }
 // cambia el fuego sin transición (lo usa la escena táctil del fuego)
@@ -559,6 +585,10 @@ function fuego(v){ if(W.cfg){ W.fuegoObj=v; if(v>0&&!W.cfg.fogata){ W.cfg.fogata
 function reaccion(){ W.punch=1; }
 // cambia la postura del personaje sin transición (escenas táctiles)
 function postura(p){ if(W.cfg) W.cfg.postura=p; }
+// el viajero hace lo que decidiste: pasa a la postura de la acción con un fundido corto
+function accion(p){ if(!W.cfg||!p||W.cfg.postura===p||W.pendiente) return; tomarFoto(.7); W.cfg.postura=p; construirMundo(); W.cam0=false; }
+// pide una pintura antes de que haga falta (se decodifica y se sube mientras se lee)
+function precargar(n){ if(n) opcional(n); }
 // solo para pruebas: fija el reloj del motor (null = tiempo real)
 function fijarTiempo(t){ W.tiempoFijo=t; }
 // acerca la cámara a la fogata o a la moto mientras se juega una escena táctil (null = soltar)
@@ -583,7 +613,10 @@ function actualizar(dt){
   if(W.luzK<1) W.luzK=Math.min(1,W.luzK+dt/4.2);
   const e=W.luzK<.5?2*W.luzK*W.luzK:1-Math.pow(-2*W.luzK+2,2)/2;
   W.luz=mezclarLuz(W.luzDe,W.luzA,e);
-  if(W.flashDir>0){ W.flash=Math.min(1,W.flash+dt/(W.flashVel||.9)); if(W.flash>=1){ if(W.pendiente){ aplicar(...W.pendiente); W.pendiente=null; }
+  W.espera=(W.espera||0)+dt;
+  if(W.fundido>0) W.fundido=Math.max(0,W.fundido-dt/(W.fundidoVel||1.8));
+  if(W.flashDir<=0 && W.pendiente && lista(W.pendiente[0])) cambiar();
+  if(W.flashDir>0){ W.flash=Math.min(1,W.flash+dt/(W.flashVel||.9)); if(W.flash>=1 && (!W.pendiente||lista(W.pendiente[0]))){ if(W.pendiente) cambiar();
     W.flashDir=-1; W.flashVel=0; if(W.paseo){ W.paseo.fase=1; W.paseo.hasta=posturaAqui(W.cfg.postura).x; W.paseo.x=W.paseo.hasta-130; } } }
   if(W.paseo){ const v=velCamina(POSTURAS.camina);
     if(W.paseo.fase===0) W.paseo.x+=v*dt;
@@ -685,8 +718,10 @@ function dibujar(dt){
   p=prog.post; gl.useProgram(p); comun(p);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,fboTex); gl.uniform1i(p.loc('uScene'),0);
   set(p,'uSat',ilu?1:L.sat); set(p,'uExp',ilu?1:L.exp);   // la pintura trae su color: sin corrección por hora
+  const f=W.fundido||0; set(p,'uFundido',f*f*(3-2*f));
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,fotoTex); gl.uniform1i(p.loc('uFoto'),1); gl.activeTexture(gl.TEXTURE0);
   gl.bindVertexArray(prog.vq.post); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 function start(){ if(running) return; running=true; last=performance.now(); requestAnimationFrame(cuadro); }
-return { init, start, escena, viajar, fuego, enfocar, postura, fijarTiempo, reaccion, refrescar };
+return { init, start, escena, viajar, fuego, enfocar, postura, accion, precargar, fijarTiempo, reaccion, refrescar };
 })();

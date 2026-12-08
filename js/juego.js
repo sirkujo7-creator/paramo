@@ -375,6 +375,9 @@ function vista(){
     fuegoAqui?{fogata:true, postura:'sentado'}:{}, c&&c.escena?c.escena:{});
   // con ilustración pintada, el clima del mundo no se pinta encima: solo lo que la carta pida
   if(c&&c.escena&&c.escena.ilustracion) ['lluvia','niebla','viento','rafagas','nubes'].forEach(k=>{ if(!(k in c.escena)) delete cfg[k]; });
+  // mientras se decide, el viajero está de pie, vivo, mirando; la acción de la carta (agacharse a beber,
+  // reparar, escribir) la hace cuando decides, no antes
+  if(c && !S.fin && {agachado:1,reparar:1,escribir:1,soplar:1}[cfg.postura]){ cfg.accion=cfg.postura; cfg.postura=cfg.fogata?'sentado':'pie'; }
   // el cuerpo se ve: de pie con frío tirita; con los pies dañados cojea
   const activo=e=>S.estados[e]&&S.estados[e].activo;
   if(cfg.postura==='pie' && S.calor<=25) cfg.postura='tiritar';

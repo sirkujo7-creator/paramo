@@ -1266,3 +1266,20 @@ const CARTAS = [
         c:'Guardas la hoja en el cuaderno. Alguien abajo tiene que saber que Aurora estuvo aquí.' } }
 
 ];
+
+// Pinturas ya hechas que también sirven para otras cartas de la misma persona o el mismo lugar,
+// mientras llegan las propias (docs/PROMPTS-TANDA-7.md). Una carta con pintura propia no se toca.
+const PINTURA_PRESTADA = {
+  'abelardo-ruta':'momento-abelardo', 'abelardo-se-va':'momento-abelardo', 'abelardo-lazo':'momento-abelardo',
+  'abelardo-aurora':'momento-abelardo-fuego',
+  'matilde-vuelve':'momento-matilde', 'matilde-informe':'momento-cartas', 'matilde-decidir':'momento-cruz',
+  'mineros-wilson':'momento-wilson', 'mineros-wilson-habla':'momento-wilson', 'mineros-wilson-irse':'momento-wilson', 'mineros-pieza':'momento-wilson',
+  'mineros-patron-frente':'momento-patron', 'mineros-patron-carpa':'momento-patron',
+  'mineros-yesenia-olla':'momento-yesenia', 'mineros-ruben-confiesa':'campamento-noche', 'mineros-decidir':'momento-laguna-cafe',
+  'acompanante-presencia':'momento-acompanante', 'acompanante-niebla':'momento-acompanante',
+  'noche-generica':'momento-helada', 'risco-bajar':'momento-descenso', 'osa-cruza':'momento-osa', 'jauria-perro':'momento-jauria',
+  'aurora-crecer':'momento-cuaderno', 'aurora-esponja':'momento-cuaderno', 'aurora-agua-valle':'momento-cuaderno', 'aurora-helada':'momento-cuaderno',
+  'aurora-sol':'momento-cuaderno', 'aurora-abelardo':'momento-cuaderno', 'aurora-motobombas':'momento-cuaderno', 'aurora-fosforos':'momento-cuaderno',
+  'aurora-temblor':'momento-cuaderno', 'aurora-filtro':'momento-cuaderno', 'aurora-tobillo':'momento-cuaderno'
+};
+CARTAS.forEach(c=>{ const p=PINTURA_PRESTADA[c.id]; if(p && !(c.escena&&c.escena.ilustracion)) c.escena=Object.assign({}, c.escena, { ilustracion:p }); });

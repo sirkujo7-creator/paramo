@@ -497,10 +497,10 @@ const SELLO={
 };
 const TEMA_SELLO={agua:'agua',fuego:'fuego',frio:'frio',noche:'noche',perro:'pata',oso:'pata',jauria:'pata',
   historia:'persona',mineros:'persona',abelardo:'persona',acompanante:'persona',rescate:'persona',
-  orientacion:'brujula',salida:'brujula',estado:'peligro',peligro:'peligro',moto:'moto',comida:'comida'};
+  orientacion:'brujula',salida:'brujula',estado:'peligro',peligro:'peligro',cansancio:'frio',moto:'moto',comida:'comida'};
 const TITULAR={agua:'El agua',fuego:'El fuego',frio:'El frío',noche:'La noche',perro:'El perro',oso:'El oso',jauria:'Los perros',
   historia:'Alguien',mineros:'Los mineros',abelardo:'Don Abelardo',acompanante:'Quien te acompaña',rescate:'Una señal',
-  orientacion:'El camino',salida:'La salida',estado:'Tu cuerpo',peligro:'Peligro',moto:'La moto',comida:'La comida',contemplar:'El páramo'};
+  orientacion:'El camino',salida:'La salida',estado:'Tu cuerpo',cansancio:'El cansancio',peligro:'Peligro',moto:'La moto',comida:'La comida',contemplar:'El páramo'};
 function sello(n){ $('selloIco').innerHTML=SELLO[n]||SELLO.rombo; }
 // las dos salidas de la carta, escritas bajo el mazo (no son botones: se desliza)
 function pistas(izq,der){ $('pistas').innerHTML = izq==null ? '' :

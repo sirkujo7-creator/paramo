@@ -68,6 +68,7 @@ function cumple(req){
       case 'noSabe':    if(lista.some(s=>C.sabe[s])) return false; break;
       case 'clima':     if(!lista.includes(S.mundo.clima)) return false; break;
       case 'temporada': if(S.mundo.temporada!==v) return false; break;
+      case 'zona':      if(!lista.includes(S.zona)) return false; break;
       case 'estado':    if(!lista.every(e=>S.estados[e]&&S.estados[e].activo)) return false; break;
       case 'sinEstado': if(lista.some(e=>S.estados[e])) return false; break;
       case 'diaMin':    if(S.dia<v) return false; break;
@@ -115,6 +116,7 @@ function pesoMundo(c){
   if(t==='orientacion' && S.mundo.clima==='niebla') p*=2.5;
   if(t==='agua' && S.agua<40) p*= S.agua<20 ? 5 : 2.5;   // con sed, se busca agua: en el páramo casi siempre hay
   if(t==='fuego' && S.calor<35) p*=2;
+  if(t==='cansancio') p*= S.cuerpo<25 ? 5 : 2.5;          // agotado, el cuerpo pide parar
   if(t==='historia') p*=1.3;
   if(c.hilo) p*= (S.hilos[c.hilo]||0)>0 ? 4 : 2.2;      // un paso pendiente pide salir; un hilo empezado empuja más
   if(t==='abelardo' && S.huella>3) p*=.3;
@@ -138,7 +140,10 @@ function siguiente(){
   if(S.carta) return porId(S.carta);
   if(typeof Estados!=='undefined') Estados.vencer(S);           // los estados ocultos que vencen piden su carta
   // los ecos que vencen pasan primero: vuelve lo que hiciste
-  S.ecos=S.ecos.filter(e=>{ if(e.t>ahora()) return true; S.forzadas.unshift(e.carta); return false; });
+  // un eco que pide un lugar (la laguna, donde están los mineros) espera hasta que vuelvas; tras dos días se pierde
+  S.ecos=S.ecos.filter(e=>{ if(e.t>ahora()) return true; const c=porId(e.carta);
+    if(c && !cumple(c.requiere)) return ahora()-e.t<10;
+    S.forzadas.unshift(e.carta); return false; });
   while(S.forzadas.length){ const id=S.forzadas.shift(); const c=porId(id);
     if(c && cumple(c.requiere)){ S.carta=id; S.eco=S.origenes[id]||null; delete S.origenes[id]; guardar(); return c; } }
   for(let vuelta=0; vuelta<6; vuelta++){

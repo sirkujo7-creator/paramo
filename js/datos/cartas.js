@@ -528,7 +528,7 @@ const CARTAS = [
 { id:'abelardo-encuentro', zonas:['*'], momentos:[1,2,3], requiere:{flag:'abelardo-rastro', huellaMax:3}, peso:4, unaVez:true, tema:'abelardo',
   escena:{ ilustracion:'momento-abelardo', postura:'pie', niebla:.5 , personas:[{n:'abelardo-ruana',sinIlustracion:true,x:252,y:388,flip:true,anda:{desde:440,cuadros:'abelardo-camina',fps:6}},{n:'mula-castana',sinIlustracion:true,x:322,y:396,flip:true,anda:{desde:520,cuadros:'mula-camina',avance:1.1,fps:6}}] },
   texto:'De la niebla sale un hombre viejo de ruana, con sombrero y dos mulas cargadas. Te mira de arriba abajo. «¿Usté de dónde salió?»',
-  izq:{ t:'Contarle todo', fx:{mente:12, agua:15, calor:8}, flag:'abelardo', fosforos:4, confianza:{abelardo:1},
+  izq:{ t:'Contarle todo', fx:{mente:12, agua:15, calor:8}, flag:'abelardo', fosforos:4, confianza:{abelardo:1}, eco:{carta:'eco-abelardo-panela', en:6},
         c:'Escucha sin interrumpir. Te pasa una botella de aguapanela todavía tibia y una caja de fósforos envuelta en plástico. «Abelardo», dice, y te da la mano.' },
   der:{ t:'Pedirle que te saque de aquí', fx:{mente:6, agua:10}, flag:'abelardo',
         c:'«Las mulas van cargadas», dice. «Pero le digo por dónde.» Te da aguapanela de su botella.' } },
@@ -684,7 +684,7 @@ const CARTAS = [
   der:{ t:'Arrancar la falda de un frailejón', fx:{cuerpo:-2}, mundo:{leña:2, frailejones:-1}, huella:1,
         c:'Las hojas secas salen a puñados. El tronco queda pelado, gris, como una vela apagada.' } },
 
-{ id:'descanso', zonas:['*'], momentos:[1,2,3], requiere:{cuerpoMax:45}, peso:1.5, tema:'frio',
+{ id:'descanso', zonas:['*'], momentos:[1,2,3], requiere:{cuerpoMax:45}, peso:1.5, tema:'cansancio',
   escena:{ postura:'sentado' },
   texto:'Las piernas te tiemblan solas. Cada paso cuesta el doble que ayer.',
   izq:{ t:'Descansar al abrigo del viento', fx:{cuerpo:9, calor:-3, agua:-3},
@@ -968,9 +968,9 @@ const CARTAS = [
 { id:'mineros-wilson-habla', forzada:true, zonas:['laguna'], tema:'mineros',
   escena:{ postura:'sentado', personas:[{n:'wilson-cigarrillo',x:140,y:390,flip:true}] },
   texto:'Wilson fuma rápido. «Desde hace un año. Primero de noche, ahora todo el día. Don Rubén dice que es el frío.» Tiene diecinueve años y le manda la plata a su mamá.',
-  izq:{ t:'Decirle que es el mercurio', fx:{mente:-3}, avanza:'mineros', confianza:{wilson:1}, secreto:'wilson-tiembla', aprende:'mercurio-temblor',
+  izq:{ t:'Decirle que es el mercurio', fx:{mente:-3}, avanza:'mineros', confianza:{wilson:1}, secreto:'wilson-tiembla', aprende:'mercurio-temblor', eco:{carta:'eco-wilson-bolsas', en:5},
         c:'Te mira las manos a ti, como comparando. «¿Y se quita?», pregunta. No sabes qué decirle.' },
-  der:{ t:'Decirle que seguro es el frío', fx:{mente:3}, avanza:'mineros',
+  der:{ t:'Decirle que seguro es el frío', fx:{mente:3}, avanza:'mineros', eco:{carta:'eco-wilson-frio', en:6},
         c:'Asiente, aliviado. Tira la colilla al agua café y vuelve al trabajo.' },
   salva:'El vapor de mercurio daña el sistema nervioso: temblores, insomnio, pérdida de memoria y problemas de coordinación. En mineros de oro artesanales, el temblor es uno de los síntomas típicos de la intoxicación crónica. Si la persona se aleja pronto del mercurio, el temblor suele mejorar en meses; tras años de exposición no se sabe si se va del todo.',
   fuente:'OMS, El mercurio y la salud; revisión sistemática sobre mercurio en mineros artesanales de oro (IJERPH, 2022); reportes clínicos de trabajadores expuestos a vapor de mercurio y revisión sistemática sobre su persistencia (2018)' },
@@ -1011,7 +1011,7 @@ const CARTAS = [
   escena:{ postura:'pie', niebla:.4, personas:[{n:'calla-bloquea',x:306,y:382,anda:{desde:450,cuadros:'calla-camina',fps:6}},{n:'habla-cigarrillo',x:104,y:378,anda:{desde:-50,cuadros:'habla-camina',fps:6,espera:.6}}] },
   texto:'Son dos, jóvenes, con chaquetas oscuras. Te miran de arriba abajo. «¿Y este quién es?», le preguntan a Rubén.',
   izq:{ t:'Decir que eres su sobrino', fx:{mente:-4}, avanza:'mineros', confianza:{ruben:2},
-        prueba:{ p:.55, bien:{ c:'Rubén asiente sin pestañear. Los hombres pierden el interés, cuentan la batea y se van.' },
+        prueba:{ p:.55, bien:{ eco:{carta:'eco-sobrino', en:4}, c:'Rubén asiente sin pestañear. Los hombres pierden el interés, cuentan la batea y se van.' },
                         mal:{ fx:{cuerpo:-12}, c:'Uno de ellos no se lo cree. El golpe te llega en la boca del estómago. Rubén no se mueve, y eso también duele.' } } },
   der:{ t:'Decir la verdad: estás varado', fx:{mente:-6}, avanza:'mineros', confianza:{ruben:-1, wilson:1}, quita:['celular'], deuda:{ cobra:'mineros-cobro', en:2 },
         c:'Te quitan el celular. «Aquí todo se paga», dice uno, y le apunta a Rubén con la barbilla: «Usted responde por él».' } },
@@ -1321,7 +1321,42 @@ const CARTAS = [
   izq:{ t:'Quedarte con él hasta que pase', fx:{agua:-6, calor:-4, mente:4},
         c:'Te sientas a su lado y le pasas la mano por el lomo hasta que el temblor afloja. Tarda horas. Al final se duerme contra tu pierna.' },
   der:{ t:'Seguir: no puedes hacer nada', fx:{mente:-8},
-        c:'Caminas. Durante un buen rato oyes cómo te sigue, lejos, parando a cada tanto.' } }
+        c:'Caminas. Durante un buen rato oyes cómo te sigue, lejos, parando a cada tanto.' } },
+
+/* --- ecos de las personas: lo que les dijiste también vuelve --- */
+{ id:'eco-sobrino', forzada:true, zonas:['laguna'], requiere:{zona:'laguna'}, tema:'mineros',
+  escena:{ ilustracion:'momento-laguna-cafe', postura:'pie', niebla:.3 },
+  texto:'Rubén te ve llegar y te pone una pala en las manos. «Los sobrinos trabajan», dice, sin mirarte. «Si no, los de arriba van a preguntar por qué mi sobrino no hace nada.»',
+  izq:{ t:'Trabajar en la canaleta', fx:{cuerpo:-12, agua:8, mente:-2}, huella:1, confianza:{ruben:1},
+        c:'Paleas barro café hasta que no sientes los hombros. Al mediodía Yesenia te pasa un plato de arroz sin decir nada. La mentira se paga con las manos.' },
+  der:{ t:'Negarte: no eres su sobrino', fx:{mente:-6}, confianza:{ruben:-2, wilson:1},
+        c:'Rubén se pone pálido. «Entonces váyase lejos», dice en voz baja, «antes de que suban y yo tenga que explicar.» Wilson te mira desde la canaleta.' } },
+
+{ id:'eco-wilson-bolsas', forzada:true, zonas:['laguna'], requiere:{zona:'laguna'}, tema:'mineros',
+  escena:{ postura:'pie' },
+  texto:'Wilson te alcanza en la orilla. Se envolvió las manos en bolsas plásticas, amarradas con caucho en las muñecas. «Por lo que usted me dijo», dice, y te las muestra. Todavía le tiemblan.',
+  izq:{ t:'Decirle que el daño entra por la boca', fx:{mente:-4}, confianza:{wilson:1},
+        c:'Le explicas que el humo de la amalgama quemada es lo que se respira. Se queda mirando las bolsas. «Entonces lo que hay es que irse», dice, y no sabe si es una pregunta.' },
+  der:{ t:'No quitarle la esperanza', fx:{mente:-6},
+        c:'Le dices que está bien, que algo es algo. Se va contento a quemar la amalgama, con las bolsas puestas, respirando el humo.' },
+  salva:'El mercurio se evapora con facilidad, y su vapor se respira: por eso quemar la amalgama en la minería artesanal de oro es tan peligroso. El daño va al sistema nervioso. Los guantes no protegen de lo que se inhala.',
+  fuente:'OMS, nota descriptiva El mercurio y la salud' },
+
+{ id:'eco-wilson-frio', forzada:true, zonas:['laguna'], requiere:{zona:'laguna'}, tema:'mineros',
+  escena:{ postura:'pie' },
+  texto:'Wilson está sentado junto a la canaleta, con la batea volcada en el barro. Se le cayó de las manos. «Usted me dijo que era el frío», dice. «Pero hoy no hace tanto frío.»',
+  izq:{ t:'Decirle ahora la verdad', fx:{mente:-8}, confianza:{wilson:1}, secreto:'wilson-tiembla',
+        c:'Le dices que es el mercurio. Que lo sabías. Te escucha con la cara quieta y las manos temblando sobre las rodillas. No te dice nada. Tampoco se va.' },
+  der:{ t:'Ayudarle a recoger la batea', fx:{cuerpo:-3, mente:-4},
+        c:'Recoges la batea y se la pones en las manos. Las cierra despacio, como si le costara acordarse de cómo.' } },
+
+{ id:'eco-abelardo-panela', forzada:true, zonas:['*'], tema:'abelardo',
+  escena:{ postura:'agachado' },
+  texto:'Sobre una piedra plana, junto al camino, hay un bulto envuelto en hojas de frailejón seco y amarrado con fique. Adentro: media panela y un papel doblado. «Pal frío. A.»',
+  izq:{ t:'Comerte un pedazo ya', fx:{agua:10, cuerpo:8, calor:4, mente:8},
+        c:'La panela se te deshace en la boca. Es lo más dulce que has probado en tu vida. Guardas el papel en el bolsillo de adentro.' },
+  der:{ t:'Racionarla: un pedacito cada rato', fx:{agua:6, cuerpo:5, mente:12},
+        c:'Partes un pedazo del tamaño de una uña y la envuelves otra vez. Saber que te queda calienta casi tanto como comerla.' } }
 
 ];
 
@@ -1338,6 +1373,9 @@ const PINTURA_PRESTADA = {
   'noche-generica':'momento-helada', 'risco-bajar':'momento-descenso', 'osa-cruza':'momento-osa', 'jauria-perro':'momento-jauria',
   'aurora-crecer':'momento-cuaderno', 'aurora-esponja':'momento-cuaderno', 'aurora-agua-valle':'momento-cuaderno', 'aurora-helada':'momento-cuaderno',
   'aurora-sol':'momento-cuaderno', 'aurora-abelardo':'momento-cuaderno', 'aurora-motobombas':'momento-cuaderno', 'aurora-fosforos':'momento-cuaderno',
-  'aurora-temblor':'momento-cuaderno', 'aurora-filtro':'momento-cuaderno', 'aurora-tobillo':'momento-cuaderno'
+  'aurora-temblor':'momento-cuaderno', 'aurora-filtro':'momento-cuaderno', 'aurora-tobillo':'momento-cuaderno',
+  // ecos: hasta que lleguen sus pinturas (docs/PROMPTS-TANDA-8.md)
+  'eco-wilson-bolsas':'momento-mercurio', 'eco-wilson-frio':'momento-wilson', 'eco-carne-olor':'momento-jauria',
+  'eco-frailejon-escarcha':'momento-helada', 'eco-cama-seca':'momento-helada'
 };
 CARTAS.forEach(c=>{ const p=PINTURA_PRESTADA[c.id]; if(p && !(c.escena&&c.escena.ilustracion)) c.escena=Object.assign({}, c.escena, { ilustracion:p }); });

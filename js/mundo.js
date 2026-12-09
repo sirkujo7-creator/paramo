@@ -86,9 +86,10 @@ function noche(S, zona, f=1, ultima=true){
   if(S.flags.perro) perdida -= 5;
   if(S.objetos.includes('lona')) perdida -= 5;
   fx.calor = -Math.max(4, Math.round(perdida));
-  // dormir aislado del suelo o bajo techo de roca repone algo; en el suelo pelado, se pierde
-  fx.cuerpo = (cama || ZONAS[zona].refugio>=.5) ? 6 : -2;
-  if(fuegoAqui) fx.cuerpo += 3;
+  // dormir repone el cansancio: aislado del suelo o bajo roca se duerme de verdad; en el suelo pelado,
+  // solo si el frío deja dormir (tiritando no se descansa)
+  fx.cuerpo = (cama || ZONAS[zona].refugio>=.5) ? 14 : (S.calor>30 ? 5 : -3);
+  if(fuegoAqui) fx.cuerpo += 4;
   fx.mente = fuegoAqui ? 4 : -6;
   // la hora más fría llega cerca del alba (NWS): la última parte pesa más
   const peso = f>=1 ? 1 : (ultima ? .42 : .29);

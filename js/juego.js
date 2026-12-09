@@ -35,7 +35,7 @@ function nuevo(){
   C.n++;
   S = { viajero:C.n, cuerpo:65, agua:42, calor:56, mente:62, dia:1, m:0, zona:'turbera',
         flags:{}, huella:C.huella, usadas:{}, hoy:[], carta:null, forzadas:[], estados:{},
-        objetos:mochila(), materiales:{}, usos:{}, hilos:{}, confianza:{}, rumores:[], deudas:[], noche:0, fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(), registro:[] };
+        objetos:mochila(), materiales:{}, usos:{}, hilos:{}, confianza:{}, rumores:[], deudas:[], ecos:[], origenes:{}, eco:null, noche:0, fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(), registro:[] };
   S.forzadas.push('turbera-agua-turbia');
   for(const p of RECUERDAN) if(C.confianza[p]) S.confianza[p]=C.confianza[p];           // la primera mañana siempre empieza con la sed
   if(C.restos) S.flags['restos-'+C.restos.zona]=true;
@@ -46,7 +46,7 @@ function cargar(){
   C = leer(CLAVE_CADENA) || cadenaNueva();
   S = leer(CLAVE_PARTIDA);
   if(!S || S.fin) return nuevo();
-  Object.assign(S, Object.assign({ hilos:{}, confianza:{}, rumores:[], deudas:[], noche:0, materiales:{}, usos:{} }, S));
+  Object.assign(S, Object.assign({ hilos:{}, confianza:{}, rumores:[], deudas:[], ecos:[], origenes:{}, eco:null, noche:0, materiales:{}, usos:{} }, S));
   C.secretos=C.secretos||{}; C.confianza=C.confianza||{};
   return S;
 }
@@ -130,15 +130,20 @@ function elegirCarta(){
   return lista[lista.length-1];
 }
 const porId = id => CARTAS.find(c=>c.id===id);
+// el reloj en momentos (cinco por día: cuatro de luz y la noche)
+const ahora = () => S.dia*5 + Math.min(S.m,4);
 // prepara la carta del momento actual; null si la partida terminó o el día se cerró
 function siguiente(){
   if(S.fin || S.cerrado) return null;
   if(S.carta) return porId(S.carta);
   if(typeof Estados!=='undefined') Estados.vencer(S);           // los estados ocultos que vencen piden su carta
-  while(S.forzadas.length){ const id=S.forzadas.shift(); const c=porId(id); if(c && cumple(c.requiere)){ S.carta=id; guardar(); return c; } }
+  // los ecos que vencen pasan primero: vuelve lo que hiciste
+  S.ecos=S.ecos.filter(e=>{ if(e.t>ahora()) return true; S.forzadas.unshift(e.carta); return false; });
+  while(S.forzadas.length){ const id=S.forzadas.shift(); const c=porId(id);
+    if(c && cumple(c.requiere)){ S.carta=id; S.eco=S.origenes[id]||null; delete S.origenes[id]; guardar(); return c; } }
   for(let vuelta=0; vuelta<6; vuelta++){
     const c=elegirCarta();
-    if(c){ S.carta=c.id; guardar(); return c; }
+    if(c){ S.carta=c.id; S.eco=null; guardar(); return c; }
     if(S.m>=4) break;
     pasoDelTiempo([]);                                           // un momento sin carta: pasa el tiempo
   }
@@ -230,6 +235,8 @@ function aplicar(o, out){
   if(o.secreto) [].concat(o.secreto).forEach(x=>{ if(!C.secretos[x]){ C.secretos[x]=true; out.secretos=(out.secretos||[]).concat(x); } });
   if(o.rumor) [].concat(o.rumor).forEach(r=>S.rumores.push({ dia:S.dia+(r.en??1), persona:r.persona, confianza:r.confianza||0, texto:r.texto||'' }));
   if(o.deuda) S.deudas.push({ dia:S.dia+(o.deuda.en??2), carta:o.deuda.cobra });
+  // eco: lo que hiciste vuelve unos momentos después, como una carta propia
+  if(o.eco) [].concat(o.eco).forEach(e=>S.ecos.push({ carta:e.carta, t:ahora()+(e.en??3) }));
   if(o.sigue) out.sigue=o.sigue;
   if(o.pagina && !C.paginas.includes(o.pagina)) C.paginas.push(o.pagina);
   if(o.ir && ZONAS[o.ir]) S.zona=o.ir;
@@ -275,11 +282,18 @@ function elegir(lado){
   const antes={}; BARRAS.forEach(k=>antes[k]=S[k]);
   const out={ c:[], fx:{}, notas:[], paso:{} };
   if(c.pagina && !C.paginas.includes(c.pagina)) C.paginas.push(c.pagina);
+  const etq=etiqueta(c,lado), estAntes=Object.keys(S.estados), nDeudas=S.deudas.length, nEcos=S.ecos.length;
   resolver(opcion(c,lado), out);
+  // lo que esta decisión deja pendiente recuerda de dónde viene
+  const origen={ dia:S.dia, momento:momentoNombre(), t:etq }, nuevas=[];
+  if(typeof Estados!=='undefined') Object.keys(S.estados).filter(k=>!estAntes.includes(k)&&!S.estados[k].activo).forEach(k=>nuevas.push(...Estados.cartasDe(k)));
+  S.deudas.slice(nDeudas).forEach(d=>nuevas.push(d.carta));
+  S.ecos.slice(nEcos).forEach(e=>nuevas.push(e.carta));
+  nuevas.forEach(id=>{ if(!S.origenes[id]) S.origenes[id]=origen; });
   if(c.aprende && c.salva) aprender(c.aprende);
   S.usadas[c.id]=true; S.hoy.push(c.id); S.carta=null;
   S.registro.push({dia:S.dia, m:S.m, id:c.id, lado});
-  const res={ c:out.c.join(' '), fx:out.fx, salva:c.salva, fuente:c.fuente, antes, notas:out.notas, escena:out.escena||null, secretos:out.secretos||[] };
+  const res={ c:out.c.join(' '), fx:out.fx, salva:c.salva, fuente:c.fuente, antes, notas:out.notas, escena:out.escena||null, secretos:out.secretos||[], eco:nuevas.length>0 };
   if(out.final){ terminar(out.final); res.fin=S.fin; return res; }
   if(out.muerte){ morir(out.muerte); res.fin=S.fin; return res; }
   if(out.escena){ guardar(); return res; }           // la escena táctil decide antes de que pase el tiempo

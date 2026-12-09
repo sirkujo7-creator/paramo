@@ -8,6 +8,7 @@
    escena:   lo que el motor muestra (postura, fuego, niebla, abrir…)
    opción:   { t, tEngaño, requiere, sino, fx, flag, huella, mundo, da,
                quita, fosforos, estado, cura, ir, prueba, final, muerte, c }
+   eco:      { carta, en } la carta vuelve «en» momentos después y recuerda la decisión
    salva + fuente: solo con dato verificado (docs/FUENTES.md). Sin fuente, no hay salva.
    Textos: {viajero}, {anterior}, {causaAnterior}, {clima} se rellenan.
    ===================================================================== */
@@ -42,7 +43,7 @@ const CARTAS = [
 { id:'turbera-frailejon-hojas', zonas:['turbera','frailejonal'], momentos:[1,2], peso:2, unaVez:true, tema:'fuego',
   escena:{ postura:'sentado', fogata:true, fuego:.25, viento:.6, rafagas:.5, rachas:true },
   texto:'El viento sube por la ladera. Las brasas apenas humean. Al lado, un frailejón conserva su falda de hojas secas.',
-  izq:{ t:'Arrancar sus hojas secas', fx:{calor:22}, huella:1, mundo:{frailejones:-1, fuego:.7},
+  izq:{ t:'Arrancar sus hojas secas', fx:{calor:22}, huella:1, mundo:{frailejones:-1, fuego:.7}, eco:{carta:'eco-frailejon-escarcha', en:4},
         c:'Las hojas prenden rápido y el calor te vuelve a las manos. El frailejón queda con el tronco desnudo.' },
   der:{ t:'Caminar para calentarte', fx:{cuerpo:-8, calor:8, agua:-5},
         c:'Das vueltas hasta que el cuerpo responde. Gastas fuerza y agua, pero el frailejón sigue entero.' },
@@ -62,7 +63,7 @@ const CARTAS = [
 { id:'turbera-pozo', zonas:['turbera'], momentos:[1,2,3], requiere:{diaMin:2}, peso:1.5, unaVez:true, tema:'agua',
   escena:{ postura:'agachado' },
   texto:'El charco de siempre está cada vez más turbio. Si cavas un pozo en la turbera, el agua que brota sale más clara.',
-  izq:{ t:'Cavar el pozo', fx:{agua:15, cuerpo:-6}, huella:1, mundo:{turbera:-1},
+  izq:{ t:'Cavar el pozo', fx:{agua:15, cuerpo:-6}, huella:1, mundo:{turbera:-1}, eco:{carta:'eco-pozo-zanja', en:5},
         c:'Arrancas el musgo a puñados. El hueco se llena de agua casi transparente. Alrededor, la turbera queda rota.' },
   der:{ t:'Recoger del charco', fx:{agua:8}, estado:'diarrea',
         c:'Llenas el jarro con lo que hay. Sabe a tierra.' } },
@@ -70,9 +71,9 @@ const CARTAS = [
 { id:'turbera-cama-pajonal', zonas:['turbera','laguna','frailejonal'], momentos:[3], peso:2, unaVez:true, tema:'frio',
   escena:{ postura:'agachado' },
   texto:'Va a caer la noche. El suelo está tan frío que, sentado un minuto, ya no sientes las nalgas. Alrededor hay pajonal de sobra.',
-  izq:{ t:'Cortar pajonal para una cama', fx:{cuerpo:-6, calor:-2}, flag:'aislado', requiere:{objeto:'navaja'},
+  izq:{ t:'Cortar pajonal para una cama', fx:{cuerpo:-6, calor:-2}, flag:'aislado', requiere:{objeto:'navaja'}, eco:{carta:'eco-cama-seca', en:2},
         c:'Con la navaja cortas macollas hasta hacer un colchón de un palmo. Te acuestas encima y el frío ya no sube.',
-        sino:{ t:'Arrancar pajonal a mano', fx:{cuerpo:-10, calor:-3}, flag:'aislado', c:'Las hojas cortan como papel. Te sangran los dedos, pero juntas un colchón delgado.' } },
+        sino:{ t:'Arrancar pajonal a mano', fx:{cuerpo:-10, calor:-3}, flag:'aislado', eco:{carta:'eco-cama-seca', en:2}, c:'Las hojas cortan como papel. Te sangran los dedos, pero juntas un colchón delgado.' } },
   der:{ t:'Guardar fuerzas', fx:{cuerpo:2},
         c:'Te sientas sobre la mochila. No alcanza para todo el cuerpo.' },
   salva:'El suelo helado roba calor por conducción, mucho más rápido que el aire. Aislarse del suelo con una capa gruesa, con aire atrapado, es parte central de cualquier protección contra el frío.',
@@ -237,7 +238,7 @@ const CARTAS = [
   texto:'Una pareja de patos se desliza en la laguna, sin miedo. Están a unos metros. Tienes hambre desde ayer.',
   izq:{ t:'Intentar atrapar uno', fx:{cuerpo:-8, calor:-8, mente:-4}, huella:1, flag:'mojado',
         c:'Te lanzas al agua hasta las rodillas. Los patos se van volando sin prisa. Te quedas empapado y con las manos vacías.' },
-  der:{ t:'Mirarlos', fx:{mente:8},
+  der:{ t:'Mirarlos', fx:{mente:8}, eco:{carta:'eco-patos-vuelven', en:4},
         c:'Se sumergen, salen, se sacuden. Por un rato no piensas en nada más.' } },
 
 { id:'encrucijada-laguna', zonas:['laguna'], momentos:[1,2,3], peso:1.5, tema:'orientacion',
@@ -358,8 +359,8 @@ const CARTAS = [
 { id:'perro-chocolate', zonas:['*'], requiere:{flag:'perro', objeto:'chocolatina'}, peso:3, unaVez:true, tema:'perro',
   escena:{ postura:'sentado' , personas:[{n:'perro-sentado',x:250,y:396,flip:true}] },
   texto:'Sacas la chocolatina, la última. El perro la mira y luego te mira a ti. Babea.',
-  izq:{ t:'Dársela entera', quita:['chocolatina'], flag:'perro-enfermo', fx:{mente:6},
-        c:'Se la traga en dos bocados. Horas después vomita detrás de una piedra y tiembla.' },
+  izq:{ t:'Dársela entera', quita:['chocolatina'], flag:'perro-enfermo', fx:{mente:6}, eco:{carta:'eco-perro-chocolate', en:2},
+        c:'Se la traga en dos bocados y te lame los dedos. Por ahora mueve la cola.' },
   der:{ t:'Comértela tú', quita:['chocolatina'], fx:{agua:10, cuerpo:5, mente:-2},
         c:'Te la comes despacio, de espaldas al perro.' },
   salva:'El chocolate es tóxico para los perros por la teobromina, que eliminan muy despacio. Los primeros síntomas, vómito, diarrea, sed e inquietud, suelen aparecer entre 6 y 12 horas después.',
@@ -445,7 +446,7 @@ const CARTAS = [
   escena:{ postura:'agachado', ilustracion:'momento-venado', foco:[128,446,3.2], cosas:[{n:'huella-venado',x:104,y:456,alto:.2,aplasta:.55,sinIlustracion:true},{n:'huella-perro',x:146,y:446,alto:.2,aplasta:.55,sinIlustracion:true},{n:'huella-perro',x:122,y:436,alto:.2,aplasta:.55,flip:true,sinIlustracion:true}] },
   texto:'Entre el pajonal, un venado muerto, abierto por la panza. Todavía no huele. Alrededor, el barro está lleno de huellas de perro, muchas, encima de las del venado.',
   izq:{ t:'Cortar un pedazo de la pierna', requiere:{objeto:'navaja'}, fx:{cuerpo:10, mente:-4},
-        prueba:{ p:.7, bien:{ c:'Cortas con la navaja a tirones, mirando atrás a cada rato. Te vas con la carne envuelta en la camiseta.' },
+        prueba:{ p:.7, bien:{ eco:{carta:'eco-carne-olor', en:3}, c:'Cortas con la navaja a tirones, mirando atrás a cada rato. Te vas con la carne envuelta en la camiseta.' },
                  mal:{ sigue:'jauria-mordida', c:'Estás cortando cuando oyes el jadeo. Vuelven por lo suyo, y no te dan tiempo de levantarte.' } },
         sino:{ t:'Arrancar carne con las manos', fx:{mente:-6, cuerpo:-2}, c:'El cuero no cede. Tiras hasta que te duelen los dedos y no sacas nada. Te vas con las manos oliendo a muerto.' } },
   der:{ t:'Irte rápido de ahí', fx:{mente:-3},
@@ -1263,7 +1264,64 @@ const CARTAS = [
   izq:{ t:'Quedarte a terminarlo', final:'quedarse',
         c:'Don Abelardo asiente. «Yo subo cada quince días», dice. «Le traigo panela.»' },
   der:{ t:'Bajar y contarlo', fx:{mente:20}, flag:'ruta-abelardo',
-        c:'Guardas la hoja en el cuaderno. Alguien abajo tiene que saber que Aurora estuvo aquí.' } }
+        c:'Guardas la hoja en el cuaderno. Alguien abajo tiene que saber que Aurora estuvo aquí.' } },
+
+
+/* =========================== LO QUE VUELVE (ecos) ===========================
+   Cartas que solo llegan por una decisión anterior (opción con eco:{carta, en}).
+   La interfaz recuerda el día, el momento y lo que elegiste. */
+{ id:'eco-frailejon-escarcha', forzada:true, zonas:['*'], tema:'frio',
+  escena:{ postura:'pie' },
+  texto:'Pasas junto al frailejón que pelaste. Donde estaba su falda de hojas secas, la helada de la noche dejó el tronco blanco de escarcha. Los de al lado, con su falda entera, amanecieron sin escarcha en el tronco.',
+  izq:{ t:'Taparle el tronco con pajonal', fx:{cuerpo:-5, calor:-3, mente:6}, huella:-1,
+        c:'Atas manojos de pajonal alrededor del tronco con tiras de hierba. No es su falda. Es lo que hay.' },
+  der:{ t:'Seguir', fx:{mente:-5},
+        c:'Te alejas. Ya no puedes devolverle lo que quemaste en diez minutos.' },
+  salva:'El frailejón no suelta sus hojas muertas: las deja pegadas al tronco como un abrigo que lo protege del frío de la noche. Crece de 1 a 4 cm por año: esa falda tardó décadas en formarse.',
+  fuente:'Espeletia: descripción botánica; Revista Caldasia (hojas marcescentes); estudio de lesiones en frailejones de Cundinamarca', aprende:'frailejon-falda' },
+
+{ id:'eco-pozo-zanja', forzada:true, zonas:['*'], tema:'agua',
+  escena:{ postura:'agachado' },
+  texto:'Vuelves al pozo que cavaste en la turbera. Ya no es un pozo: el agua abrió una zanja por donde corre ladera abajo. El musgo de los bordes se ve pálido. El charco de al lado está un palmo más bajo.',
+  izq:{ t:'Taponar la zanja con musgo y barro', fx:{cuerpo:-8, calor:-4}, huella:-1, mundo:{turbera:1},
+        c:'Metes las manos hasta los codos en el barro helado. Cuando terminas, el agua vuelve a quedarse quieta.' },
+  der:{ t:'Aprovecharla: beber del chorro', fx:{agua:10}, huella:1, mundo:{turbera:-1},
+        c:'El agua sale clara y fácil. Mientras bebes, oyes cómo sigue corriendo hacia abajo.' },
+  salva:'Una zanja en una turbera la drena: el agua que la esponja debía guardar se va más rápido hacia los arroyos. Para restaurar una turbera drenada se tapan las zanjas y los canales hasta que el agua vuelva a estar cerca de la superficie.',
+  fuente:'Convención de Ramsar, ficha Restauración de humedales: turberas; Ramsar, Nota informativa 11, restauración práctica de turberas', aprende:'turbera-zanja' },
+
+{ id:'eco-carne-olor', forzada:true, zonas:['*'], tema:'jauria',
+  escena:{ postura:'pie', niebla:.35 },
+  texto:'Oyes jadeos en el pajonal, cerca, y luego otros, más allá. La camiseta en la que envolviste la carne del venado huele desde lejos. Ellos también la huelen.',
+  izq:{ t:'Tirarles la carne lejos', fx:{cuerpo:-6, mente:-4},
+        c:'La lanzas con toda la fuerza que te queda. Los jadeos se van detrás. Te quedas con hambre y con la camiseta oliendo a muerto.' },
+  der:{ t:'Quedártela y hacer ruido', fx:{mente:-6},
+        prueba:{ p:.55, bien:{ c:'Golpeas el jarro contra una piedra y gritas hasta quedar ronco. Los jadeos se alejan. Por ahora.' },
+                 mal:{ sigue:'jauria-mordida', c:'El ruido no los espanta: los trae. El primero sale del pajonal directo a tu mano.' } } } },
+
+{ id:'eco-cama-seca', forzada:true, zonas:['*'], tema:'frio',
+  escena:{ postura:'sentado' },
+  texto:'Despiertas sobre el colchón de pajonal. Afuera todo está blanco de helada, pero por debajo la espalda está seca y tibia: el frío del suelo no subió.',
+  izq:{ t:'Quedarte un rato más', fx:{cuerpo:8, calor:4},
+        c:'Te encoges sobre el pajonal y cierras los ojos. Por primera vez el cuerpo descansa de verdad.' },
+  der:{ t:'Levantarte ya', fx:{mente:6, calor:-2},
+        c:'Te levantas con las manos rígidas, pero con la cabeza clara. La noche no te ganó.' } },
+
+{ id:'eco-patos-vuelven', forzada:true, zonas:['*'], tema:'contemplar',
+  escena:{ postura:'sentado' },
+  texto:'Los patos que dejaste tranquilos están otra vez en el agua, más cerca. Uno sale y se sacude sobre una piedra, a dos pasos de tus botas.',
+  izq:{ t:'Quedarte quieto', fx:{mente:10},
+        c:'Te mira de lado, sin miedo. Por un rato eres parte del páramo y no un intruso en él.' },
+  der:{ t:'Seguir tu camino', fx:{mente:4},
+        c:'Te levantas despacio para no espantarlo. Ni se mueve.' } },
+
+{ id:'eco-perro-chocolate', forzada:true, zonas:['*'], requiere:{flag:'perro'}, tema:'perro',
+  escena:{ postura:'agachado', personas:[{n:'perro-enfermo',x:250,y:404}] },
+  texto:'El perro no se está quieto. Va y viene, jadea, bebe del charco una y otra vez. Detrás de una piedra vomita algo marrón. Tiembla.',
+  izq:{ t:'Quedarte con él hasta que pase', fx:{agua:-6, calor:-4, mente:4},
+        c:'Te sientas a su lado y le pasas la mano por el lomo hasta que el temblor afloja. Tarda horas. Al final se duerme contra tu pierna.' },
+  der:{ t:'Seguir: no puedes hacer nada', fx:{mente:-8},
+        c:'Caminas. Durante un buen rato oyes cómo te sigue, lejos, parando a cada tanto.' } }
 
 ];
 

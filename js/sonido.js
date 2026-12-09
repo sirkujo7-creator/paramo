@@ -93,7 +93,11 @@ window.Sonido=(()=>{
     ({dano:golpe, frio:helada, mente:nube, sed:seco, bien:alivio, agua:()=>{ gota(); alivio(k*.6); }}[tipo]||golpe)(k);
   }
   // el sello aparece: una nota grave y quieta, de aviso
-  function aviso(){ if(!ctx||!on) return; const t=ctx.currentTime; tono(196,'triangle',t,.07,.04,1.2); tono(293.7,'sine',t+.12,.05,.04,1.1); }
+  function aviso(eco){ if(!ctx||!on) return; const t=ctx.currentTime;
+    if(eco){ // lo que vuelve: la misma nota tres veces, cada vez más lejos, sobre un tono grave
+      tono(73.4,'sine',t,.08,.3,2.4); [0,.38,.76].forEach((d,i)=>tono(220,'triangle',t+d,.07*Math.pow(.5,i),.02,1.1));
+      return; }
+    tono(196,'triangle',t,.07,.04,1.2); tono(293.7,'sine',t+.12,.05,.04,1.1); }
   // latido cuando una barra está en peligro (sigue hasta que se apague)
   let latidoT=0;
   function latido(activo){

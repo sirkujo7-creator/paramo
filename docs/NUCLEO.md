@@ -69,6 +69,7 @@ Variables mínimas: `temperatura` (según momento y clima), `clima` (despejado, 
 - El clima cambia entre momentos con probabilidades que dependen del momento y de la temporada.
 - La temperatura baja la barra de Calor cada momento si no hay refugio o fuego; de noche baja mucho más.
 - Acciones con efecto diferido: talar o arrancar frailejones reduce el agua días después; dañar la turbera también.
+- **Lo que vuelve (ecos):** una opción con `eco:{carta, en}` agenda una carta para «en» momentos después (cinco por día). Toda carta que llega por una decisión anterior (eco, deuda o estado del cuerpo) se anuncia con «Lo que hiciste vuelve» y muestra el día, el momento y la opción elegida; la consecuencia que la agenda avisa «Esto no se queda aquí». Ecos actuales: frailejón pelado, pozo en la turbera, carne del venado, cama de pajonal, patos, chocolate del perro.
 - La `huella` modifica el peso de ciertas cartas y elige el epílogo.
 - El motor recibe del mundo: clima (niebla, lluvia), viento y momento.
 

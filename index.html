@@ -134,6 +134,16 @@
   .rotulo-sup{display:flex;justify-content:center;gap:10px;align-items:center;font:500 10px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--oro);margin-bottom:10px;text-align:center}
   .rotulo-sup::before,.rotulo-sup::after{content:"";flex:none;width:20px;height:1px;background:linear-gradient(90deg,transparent,var(--oro))}
   .rotulo-sup::after{transform:scaleX(-1)}
+  /* lo que vuelve: la carta recuerda la decisión que la trajo */
+  .eco-origen:empty{display:none}
+  .eco-origen{margin:-2px auto 12px;padding:7px 12px 8px;max-width:88%;text-align:center;border:1px solid rgba(232,194,122,.35);border-radius:10px;
+    background:rgba(232,194,122,.07);font:600 10px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--oro);animation:ecoLlega 1.4s ease-out}
+  .eco-origen span{display:block;margin-top:4px;font:italic 400 15px/1.25 var(--serif);letter-spacing:0;text-transform:none;color:#f3e6c8}
+  @keyframes ecoLlega{0%{opacity:0;transform:scale(1.06);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
+  .carta.eco{box-shadow:0 0 0 1px rgba(232,194,122,.45),0 0 34px rgba(232,194,122,.18),0 18px 40px rgba(0,0,0,.55)}
+  .titular.eco{color:#f3dca6;text-shadow:0 0 18px rgba(232,194,122,.6),0 2px 10px rgba(0,0,0,.9)}
+  .eco-aviso{margin:10px 0 0;font:italic 400 15px var(--serif);color:var(--oro);text-align:center;letter-spacing:.02em}
+  .eco-aviso::before{content:"↺ ";font-style:normal}
   .carta p{font:18px/1.42 var(--serif);text-align:center;text-wrap:pretty;text-shadow:0 1px 2px rgba(0,0,0,.3)}
   .carta.larga p{font-size:16.5px}
   /* la opción, grande en el centro, mientras se arrastra */
@@ -312,7 +322,7 @@
       <button class="mochila" id="mochila" aria-label="Abrir la mochila"></button>
       <div class="trasera t2"></div><div class="trasera"></div>
       <div class="carta vidrio" id="carta" tabindex="0" aria-live="polite">
-        <div class="cuerpo" id="cuerpoCarta"><div class="rotulo-sup" id="quien"></div><p id="texto"></p></div>
+        <div class="cuerpo" id="cuerpoCarta"><div class="eco-origen" id="ecoOrigen"></div><div class="rotulo-sup" id="quien"></div><p id="texto"></p></div>
         <div class="opcion" id="opcion"><small id="opLado"></small><span id="opTxt"></span></div>
       </div>
       <div class="consecuencia vidrio" id="cons" aria-live="polite"></div>
@@ -566,8 +576,11 @@ function pintarCarta(transicion){
   carta.classList.remove('suelta'); carta.style.transform=''; carta.style.opacity=1;
   // la carta llega guardada: primero se mira la escena; después aparece el sello con lo que pasa
   mazo.classList.add('oculta','espera'); $('mesa').classList.add('oculta'); limpio(true);
-  $('titular').innerHTML=`${TITULAR[c.tema]||'Algo pasa'}<small>toca para ver</small>`;
-  clearTimeout(tSello); tSello=setTimeout(()=>{ mazo.classList.remove('espera'); Sonido.aviso(); }, transicion?2400:1300);
+  const eco=S().eco;
+  $('titular').innerHTML=eco?`Lo que hiciste vuelve<small>toca para ver</small>`:`${TITULAR[c.tema]||'Algo pasa'}<small>toca para ver</small>`;
+  $('titular').classList.toggle('eco',!!eco); carta.classList.toggle('eco',!!eco);
+  $('ecoOrigen').innerHTML=eco?`Día ${eco.dia} · ${eco.momento}<span>elegiste «${eco.t}»</span>`:'';
+  clearTimeout(tSello); tSello=setTimeout(()=>{ mazo.classList.remove('espera'); Sonido.aviso(!!eco); }, transicion?2400:1300);
   anunciarMomento();
   const tx=Juego.rellenar(c.texto);
   $('quien').textContent=rotuloLugar(); $('texto').textContent=tx; carta.classList.toggle('larga',tx.length>220);
@@ -604,6 +617,7 @@ function mostrarConsecuencia(r, yaVisto){
   panel(`<p>${r.c||''}</p><div class="efectos">${chips(r.fx)}</div>
     ${paso?`<p class="paso">${r.noche?'La noche':'Pasa el tiempo'}: ${paso}</p>`:''}
     ${r.notas&&r.notas.length?`<p class="notas">${r.notas.join(' ')}</p>`:''}
+    ${r.eco?`<p class="eco-aviso">Esto no se queda aquí.</p>`:''}
     ${r.secretos&&r.secretos.length?`<p class="notas">Esto queda escrito en el cuaderno para los que vengan.</p>`:''}
     ${r.salva?`<details class="salva plegable"><summary>Lo que salva</summary>${r.salva}<small>Fuente: ${r.fuente}</small></details>`:''}`);
   sello(temaVisto);

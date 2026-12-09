@@ -115,7 +115,7 @@ function amanecer(S){
 function dañar(S, tipo, n){
   const w=S.mundo;
   if(tipo==='frailejones'){ w.frailejones=Math.max(0,w.frailejones-n); w.diferidos.push({dia:S.dia+2, tipo:'arroyo'}); }
-  if(tipo==='turbera'){ w.turbera=Math.max(0,w.turbera-n); w.diferidos.push({dia:S.dia+1, tipo:'arroyo'}); }
+  if(tipo==='turbera'){ w.turbera=Math.min(3,Math.max(0,w.turbera-n)); if(n>0) w.diferidos.push({dia:S.dia+1, tipo:'arroyo'}); }   // taponar una zanja repara, no daña
 }
 
 // lo que el motor necesita del clima
@@ -162,6 +162,9 @@ function iniciar(S,tipo){
 }
 function curar(S,tipo){ delete S.estados[tipo]; if(tipo==='pies') delete S.flags['botas-mojadas']; }
 function forzar(S,id){ if(!S.forzadas.includes(id)) S.forzadas.push(id); }
+// las cartas con que un estado se hace sentir (para recordar qué decisión lo causó)
+const SEGUIDAS={ altura:['estado-edema'], infeccion:['estado-infeccion-grave'] };
+function cartasDe(tipo){ return DEF[tipo] ? [DEF[tipo].carta].concat(SEGUIDAS[tipo]||[]) : []; }
 
 // cada momento que pasa
 function paso(S){
@@ -219,5 +222,5 @@ function causa(S,barra){
   if(barra==='cuerpo' && a('pies')) return 'pies';
   return null;
 }
-return { iniciar, curar, paso, noche, vencer, causa };
+return { iniciar, curar, paso, noche, vencer, causa, cartasDe };
 })();

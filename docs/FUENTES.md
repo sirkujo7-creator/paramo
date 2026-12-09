@@ -11,6 +11,7 @@ Cada dato de supervivencia, salud, botánica o mecánica que aparece en una cart
 | *Giardia*: síntomas de 1 a 2 semanas después; duran de 2 a 6 semanas | CDC, *About Giardia Infection* |
 | Los páramos de Colombia dan agua a cerca de 16,8–17 millones de personas (alrededor del 35 %) | Instituto Humboldt, *Biodiversidad 2015*, ficha 407. **No usar el 70 %**: esa cifra la dan PNUD, Parques Nacionales y WWF, no el Humboldt |
 | El musgo *Sphagnum* retiene unas 20–21 veces su peso en agua | Evaluación de la retención de agua en musgos, páramos de Mojanda (AGRIS-FAO); tesis de la Universidad de Concepción sobre *Sphagnum* |
+| Una zanja drena la turbera: el agua sale más rápido hacia los arroyos; para restaurarla se tapan zanjas y canales hasta que el agua vuelva cerca de la superficie | Convención de Ramsar, ficha *Restauración de humedales: turberas*; Ramsar, Nota informativa 11, *Restauración práctica de turberas* |
 | Tratar el agua: recomendación fuerte donde hay agricultura, ganado o actividad humana aguas arriba; en zonas sin animales domésticos y con poca actividad, la recomendación es débil (el riesgo existe pero es menor). Beber sin tratar es un riesgo, no una enfermedad segura | Wilderness Medical Society, *Clinical Practice Guidelines on Water Treatment* (actualización 2024, *Wilderness & Environmental Medicine* 35(1S)) |
 
 ## Frío

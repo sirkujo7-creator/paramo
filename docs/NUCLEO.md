@@ -157,9 +157,9 @@ La música no es constante: suena solo en los momentos clave y el resto es vient
 |---|---|---|
 | `paramo` | De Empezar a la primera carta | Yaraví lento: quena sobre bordón, se repite |
 | `tension` | Osa, jauría, patrón, canaleta, rayos, niebla | Bombo como latido, bordón disonante (mi-fa) |
-| `encuentro` | Don Abelardo, el perro, Matilde, rescate, panela | Charango claro en sol, una vez |
+| `encuentro` | Don Abelardo, el perro, Matilde, rescate, panela | Agridulce: charango solo en mi menor, se abre a sol mayor con dos quenas en terceras y vuelve a menor |
 | `cuaderno` | Páginas de Aurora, restos, recuerdos | Charango solo, despacio |
-| `despedida` | Perro, Abelardo y Wilson se van, la cruz, bajar | La quena baja sola, una vez |
+| `despedida` | Perro, Abelardo y Wilson se van, la cruz, bajar | Lo más triste: lenta, con el do (sexta menor del yaraví), trémolo de charango, una quena lejana que responde y un final sin resolver |
 | `muerte` / `final` | Fin de la partida | Quena que se apaga / huayno con bombo y rasgueo |
 
 Qué carta lleva qué pieza: `MUSICA_CARTA` en `index.html` (las cartas con página de Aurora van solas a `cuaderno`).

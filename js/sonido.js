@@ -143,12 +143,21 @@ window.Sonido=(()=>{
     [o,o2,vib].forEach(x=>{ x.start(t); x.stop(fin+.45); }); sp.start(t);
   }
   // el charango: cuerdas dobles pulsadas, brillantes, que se apagan rápido
-  function charango(bus,n,t,v){
+  function charango(bus,n,t,v,largo){
     const f=hz(n), g=ctx.createGain(); g.gain.value=1; g.connect(bus);
     [1,1.004].forEach(det=>[1,2,3,4,5].forEach(k=>{
       const o=ctx.createOscillator(), a=ctx.createGain(); o.type='sine'; o.frequency.value=f*k*det;
-      const dur=1.6/k+.25; a.gain.setValueAtTime(.0001,t); a.gain.exponentialRampToValueAtTime(v*.5/Math.pow(k,1.3),t+.004); a.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      const dur=(1.6/k+.25)*(largo||1); a.gain.setValueAtTime(.0001,t); a.gain.exponentialRampToValueAtTime(v*.5/Math.pow(k,1.3),t+.004); a.gain.exponentialRampToValueAtTime(.0001,t+dur);
       o.connect(a).connect(g); o.start(t); o.stop(t+dur+.05); }));
+  }
+  // el trémolo del charango: la misma cuerda pulsada muy rápido, sostenida; en lo andino suena a llanto contenido
+  // (un tono con la amplitud batida a 11 Hz: tres nodos por nota en vez de cientos de pulsos)
+  function tremolo(bus,notas,t,d,v){
+    notas.forEach((n,i)=>{ const f=hz(n), o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), am=ctx.createGain(), lfo=ctx.createOscillator(), lg=ctx.createGain();
+      o.type='triangle'; o2.type='sine'; o.frequency.value=f; o2.frequency.value=f*2.003;
+      lfo.type='sawtooth'; lfo.frequency.value=10.5+i*.7; lg.gain.value=.5; am.gain.value=.5; lfo.connect(lg).connect(am.gain);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+d*.35); g.gain.setValueAtTime(v,t+d*.6); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.connect(am); o2.connect(am); am.connect(g).connect(bus); [o,o2,lfo].forEach(x=>{ x.start(t); x.stop(t+d+.05); }); });
   }
   function rasgueo(bus,notas,t,v){ notas.forEach((n,i)=>charango(bus,n,t+i*.018,v*(i?.8:1))); }
   // el bombo: cuero grave y un golpe de madera
@@ -169,7 +178,7 @@ window.Sonido=(()=>{
   }
   // melodía escrita como [nota, tiempos] ('-' es silencio)
   function frase(bus,mel,t,b,v){ let x=0; mel.forEach(([n,d])=>{ if(n!=='-') quena(bus,n,t+x*b,d*b*.96,v); x+=d; }); return x; }
-  function arpegio(bus,acordes,t,b,v,porCompas,figura){ acordes.forEach((ac,i)=>figura.forEach((k,j)=>charango(bus,ac[k%ac.length],t+(i*porCompas+j*porCompas/figura.length)*b,v*(j?.75:1)))); }
+  function arpegio(bus,acordes,t,b,v,porCompas,figura,largo){ acordes.forEach((ac,i)=>figura.forEach((k,j)=>charango(bus,ac[k%ac.length],t+(i*porCompas+j*porCompas/figura.length)*b,v*(j?.75:1),largo))); }
 
   const Em=['E4','G4','B4','E5'], G=['G4','B4','D5','G5'], D=['D4','A4','D5','A4'], Am=['A4','E5','A5','E5'], Bm=['B3','D4','A4','B4'];
   // cada pieza escribe un ciclo desde t y dice cuánto dura (segundos); repite si vuelve es verdad
@@ -189,24 +198,35 @@ window.Sonido=(()=>{
       for(let k=0;k<16;k++){ bombo(bus,t+k*2*b,.5); bombo(bus,t+(k*2+.55)*b,.28); }
       [0,8,16,24].forEach((x,i)=>{ const n=['B5','A5','B5','G5'][i]; quena(bus,n,t+(x+1)*b,3.2*b,.06); });
       return 32*b; } },
-    // alguien aparece: charango claro en sol, una frase de quena
-    encuentro:{ vuelve:false, ciclo(bus,t){ const b=60/72;
-      bordon(bus,['G2','D3'],t,26*b+3,.035);
-      arpegio(bus,[G,Em,D,G, G,Em,D,G],t,b,.06,3,[0,1,2,3,2,1]);
-      frase(bus,[['D5',2],['E5',1],['D5',1],['B4',2],['A4',1],['B4',1],['D5',1],['G4',3],
-        ['B4',2],['A4',1],['G4',1],['E4',2],['D4',1],['E4',1],['G4',1],['G4',3]],t+.02,b,.09);
-      return 24*b; } },
+    // alguien aparece: alivio con tristeza. El charango empieza solo en menor, la música se abre a sol mayor
+    // con dos quenas en terceras (como en el yaraví) y vuelve a menor: cada encuentro trae su historia
+    encuentro:{ vuelve:false, ciclo(bus,t){ const b=1;
+      bordon(bus,['E2','B2'],t,12*b,.03); bordon(bus,['G2','D3'],t+12*b,13*b,.03); bordon(bus,['E2','B2'],t+24*b,18*b,.035);
+      arpegio(bus,[Em,Em,D,Em],t,b,.085,3,[0,1,2],2.2);
+      arpegio(bus,[G,Em,D,G],t+12*b,b,.06,3,[0,1,2,3,2,1],1.5);
+      frase(bus,[['D5',2],['E5',1],['D5',1],['B4',2],['A4',1],['B4',1],['D5',1],['B4',3]],t+12*b,b,.095);
+      frase(bus,[['B4',2],['C5',1],['B4',1],['G4',2],['F#4',1],['G4',1],['B4',1],['G4',3]],t+12*b,b,.06);
+      arpegio(bus,[['C4','E4','G4','C5'],['A3','C4','E4','A4'],Em,Em],t+24*b,b,.07,3,[0,1,2],2);
+      frase(bus,[['G4',1],['A4',1],['B4',1],['A4',2],['G4',1],['E4',2],['D4',1],['E4',4]],t+24*b,b,.09);
+      frase(bus,[['E4',1],['F#4',1],['G4',1],['F#4',2],['E4',1]],t+24*b,b,.055);
+      charango(bus,'E4',t+36*b,.08,3); charango(bus,'B4',t+36.4*b,.05,3);
+      return 42*b; } },
     // las páginas de Aurora: charango solo, despacio
     cuaderno:{ vuelve:true, ciclo(bus,t,vuelta){ const b=60/54;
       arpegio(bus,[Em,G,D,Em, Am,G,Bm,Em],t,b,.12,3,[0,1,2]);
       if(vuelta%2===1) frase(bus,[['-',6],['B4',3],['A4',3],['G4',2],['E4',4],['-',6]],t,b,.08);
       return 24*b; } },
-    // despedida: la quena baja sola
-    despedida:{ vuelve:false, ciclo(bus,t){ const b=60/56;
-      bordon(bus,['E2','B2'],t,30*b,.04);
-      frase(bus,[['E5',2],['D5',1],['B4',3],['A4',2],['G4',1],['E4',3],['G4',2],['A4',1],['B4',2],['D5',1],['B4',1.5],['A4',1.5],['E4',4]],t+b,b,.1);
-      arpegio(bus,[Em,Em,G,Em,Em,D,Em,Em],t,b,.035,3,[0]);
-      return 30*b; } },
+    // despedida: la tristeza más honda. Lenta, con el do (sexta menor, la nota del yaraví) que se apoya y cae al si,
+    // trémolo de charango debajo, una quena lejana que responde cada frase y un final que no resuelve
+    despedida:{ vuelve:false, ciclo(bus,t){ const b=60/44, lejos=(mel,x)=>frase(bus,mel,t+x*b,b,.035);
+      bordon(bus,['E2','G2'],t,44*b,.04);
+      tremolo(bus,['E4','B4'],t,9*b,.022); tremolo(bus,['C4','G4'],t+9*b,6*b,.022); tremolo(bus,['A3','E4'],t+15*b,6*b,.02);
+      tremolo(bus,['E4','B4'],t+21*b,9*b,.022); tremolo(bus,['C4','G4'],t+30*b,6*b,.024); tremolo(bus,['B3','F#4'],t+36*b,8*b,.026);
+      frase(bus,[['-',1],['E5',2],['D5',1],['C5',2],['B4',1],['B4',3]],t,b,.1);            lejos([['C5',1],['B4',2]],10);
+      frase(bus,[['A4',1],['B4',1],['C5',1],['B4',2],['A4',1],['G4',1.5],['A4',1.5]],t+13*b,b,.095); lejos([['G4',1.5],['A4',1.5]],22);
+      frase(bus,[['E5',1.5],['D5',1.5],['C5',1],['B4',1],['A4',1],['G4',2],['F#4',1],['E4',3]],t+25*b,b,.095); lejos([['F#4',1],['E4',2]],37);
+      frase(bus,[['C5',3],['B4',4]],t+38*b,b,.085);
+      return 46*b; } },
     // la muerte: el bordón se apaga y la quena dice lo último
     muerte:{ vuelve:false, ciclo(bus,t){ const b=60/50;
       bordon(bus,['E2','B2'],t,16,.05);

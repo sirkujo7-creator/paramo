@@ -567,10 +567,10 @@ function inicio(){
 /* ---------- cartas ---------- */
 // la música solo entra en los momentos que importan; lo demás es viento y silencio
 const MUSICA_CARTA={
-  tension:['osa-cruza','osa-cria','perro-osa','jauria-acecha','jauria-mordida','eco-carne-olor','mineros-patron-frente','mineros-patron-carpa','mineros-canaleta','clima-rayos','niebla-perdida'],
-  encuentro:['abelardo-encuentro','perro-acerca','matilde-llega','osa-se-va','rescate-llega','eco-abelardo-panela','eco-patos-vuelven'],
-  cuaderno:['restos-viajero','frailejonal-carpa','cuaderno-escribir','matilde-cartas','matilde-informe','recuerdo-piedras','recuerdo-puerta','wilson-la-vio','abelardo-aurora','mineros-yesenia-noche'],
-  despedida:['perro-despedida','perro-hambre','abelardo-se-va','mineros-wilson-irse','aurora-lugar','cruz-matilde','matilde-decidir','risco-bajar','risco-bajar-ruta']
+  tension:['osa-cruza','osa-cria','perro-osa','jauria-acecha','jauria-mordida','eco-carne-olor','mineros-patron-frente','mineros-patron-carpa','mineros-canaleta','clima-rayos','niebla-perdida','eco-yesenia-quema'],
+  encuentro:['abelardo-encuentro','perro-acerca','matilde-llega','osa-se-va','rescate-llega','eco-abelardo-panela','eco-patos-vuelven','eco-matilde-foto','eco-perro-cerca'],
+  cuaderno:['restos-viajero','frailejonal-carpa','cuaderno-escribir','matilde-cartas','matilde-informe','recuerdo-piedras','recuerdo-puerta','wilson-la-vio','abelardo-aurora','mineros-yesenia-noche','eco-hoja-quemada','eco-carta-casa','eco-restos-sueno','eco-ruben-carpa','eco-matilde-mira'],
+  despedida:['perro-despedida','perro-hambre','abelardo-se-va','mineros-wilson-irse','aurora-lugar','cruz-matilde','matilde-decidir','risco-bajar','risco-bajar-ruta','eco-matilde-baja','eco-perro-espantado']
 };
 function musicaDe(c){
   for(const k in MUSICA_CARTA) if(MUSICA_CARTA[k].includes(c.id)) return k;

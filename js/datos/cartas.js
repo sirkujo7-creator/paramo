@@ -100,7 +100,7 @@ const CARTAS = [
   texto:'Entre el pajonal hay una mochila cubierta de escarcha, y más allá, algo que no quieres mirar. En la tapa del cuaderno alguien escribió: «viajero {anterior}».',
   izq:{ t:'Leer su última página', fx:{mente:-6}, flag:'leyo-anterior', da:['restos'],
         c:'La letra se tuerce al final. Murió por {causaAnterior}. Debajo, con otra tinta, alguien subrayó lo que le habría salvado.' },
-  der:{ t:'Tomar sus cosas y no leer', fx:{mente:-10}, da:['restos'],
+  der:{ t:'Tomar sus cosas y no leer', eco:{carta:'eco-restos-sueno', en:4}, fx:{mente:-10}, da:['restos'],
         c:'Revisas la mochila con los ojos clavados en las manos. Lo que te sirve, te lo llevas.' } },
 
 /* =========================== EL FRAILEJONAL =========================== */
@@ -193,7 +193,7 @@ const CARTAS = [
   escena:{ postura:'escribir' },
   texto:'«Me quedan dos fósforos. Gasté tres con la paja mojada. Mañana pruebo primero con lo más fino y seco, y no lo aprieto.» — Aurora',
   izq:{ t:'Seguir leyendo', fx:{mente:5, cuerpo:-2}, c:'La letra ya no es tan redonda. La tinta se corrió con algo de agua.' },
-  der:{ t:'Usar la hoja como yesca', fx:{mente:-6}, flag:'yesca-seca', c:'La ironía no se te escapa.' } },
+  der:{ t:'Usar la hoja como yesca', eco:{carta:'eco-hoja-quemada', en:5}, fx:{mente:-6}, flag:'yesca-seca', c:'La ironía no se te escapa.' } },
 
 { id:'aurora-temblor', zonas:['*'], requiere:{flag:'cuaderno', paginasMin:4}, pagina:'temblor', peso:1.5, tema:'historia',
   escena:{ postura:'escribir', personas:[{n:'aurora-escribe',x:322,y:372}] },
@@ -208,7 +208,7 @@ const CARTAS = [
   texto:'Abres el cuaderno de Aurora en una hoja en blanco. Debajo de «viajero {viajero}» no has escrito nada todavía.',
   izq:{ t:'Escribir lo que aprendiste', fx:{mente:9, cuerpo:-2},
         c:'Escribes despacio: el agua, el frío, el suelo. Si no sales, que al menos esto llegue al siguiente.' },
-  der:{ t:'Escribir una carta a casa', fx:{mente:4},
+  der:{ t:'Escribir una carta a casa', eco:{carta:'eco-carta-casa', en:8}, fx:{mente:4},
         c:'Llenas dos páginas. Al final no sabes a quién dirigirla. Nadie sabe que tomaste esta ruta.' } },
 
 /* =========================== LA LAGUNA =========================== */
@@ -343,7 +343,7 @@ const CARTAS = [
 { id:'perro-lejos', zonas:['*'], momentos:[0,1,2,3], requiere:{diaMin:2, sinFlag:'perro-visto'}, peso:3, unaVez:true, tema:'perro',
   escena:{ postura:'pie' , personas:[{n:'perro-pie',x:330,y:350,flip:true,anda:{desde:440,cuadros:'perro-camina',avance:1.5}}] },
   texto:'A unos cien metros, un perro criollo te mira. Flaco, de orejas caídas, con un collar de cabuya. Cuando das un paso hacia él, retrocede uno.',
-  izq:{ t:'Dejarle algo de tu comida', fx:{agua:-6}, flag:['perro-visto','perro-confia'],
+  izq:{ t:'Dejarle algo de tu comida', eco:{carta:'eco-perro-cerca', en:3}, fx:{agua:-6}, flag:['perro-visto','perro-confia'],
         c:'Pones un pedazo en una piedra y te alejas. Cuando miras de nuevo, la piedra está vacía.' },
   der:{ t:'Ignorarlo', flag:'perro-visto',
         c:'Sigues tu camino. Un rato después lo ves otra vez, siempre a la misma distancia.' } },
@@ -353,7 +353,7 @@ const CARTAS = [
   texto:'El perro se acerca de lado, con la cola baja. Huele tus botas. Tiene una oreja rota y las costillas marcadas.',
   izq:{ t:'Dejar que se quede', fx:{mente:12}, flag:'perro',
         c:'Se echa a tu lado como si siempre hubiera sido así. Le pones nombre sin pensarlo.' },
-  der:{ t:'Espantarlo', fx:{mente:-8},
+  der:{ t:'Espantarlo', eco:{carta:'eco-perro-espantado', en:5}, fx:{mente:-8},
         c:'Le tiras una piedra pequeña. Se va sin quejarse. Eso es lo peor.' } },
 
 { id:'perro-chocolate', zonas:['*'], requiere:{flag:'perro', objeto:'chocolatina'}, peso:3, unaVez:true, tema:'perro',
@@ -379,7 +379,7 @@ const CARTAS = [
   texto:'El perro se levanta de golpe, con el pelo del lomo erizado, y ladra hacia el pajonal oscuro. Algo grande se mueve allá, despacio. Resopla.',
   izq:{ t:'Sujetarlo y hablar en voz alta', fx:{mente:-3, calor:-2}, flag:'oso-cerca',
         c:'Lo agarras del collar de cabuya y hablas fuerte, para que sepa que eres gente. El resoplido se aleja. Al amanecer hay huellas anchas, de cinco dedos, bajando a la quebrada.' },
-  der:{ t:'Soltarlo para que lo espante', fx:{mente:-6},
+  der:{ t:'Soltarlo para que lo espante', eco:{carta:'eco-perro-herido', en:2}, fx:{mente:-6},
         prueba:{ p:.6, bien:{ flag:'oso-cerca', c:'El perro corre ladrando hacia la oscuridad. Vuelve media hora después, temblando, con una oreja rasgada, y se mete debajo de tu chaqueta.' },
                  mal:{ quitaFlag:'perro', flag:'perro-perdido', c:'Los ladridos se alejan pajonal abajo y se cortan de golpe. Lo llamas hasta quedarte ronco. No vuelve.' } } },
   salva:'El oso andino es tímido y casi nunca ataca a personas; cuando lo hace es para defenderse: sorprendido de cerca, acorralado o con crías. Lo prudente es hacerse notar hablando, no correr y dejarle espacio para irse.',
@@ -952,9 +952,9 @@ const CARTAS = [
 { id:'mineros-yesenia-olla', forzada:true, zonas:['laguna'], tema:'mineros',
   escena:{ postura:'sentado', fogata:true, fuego:.9, personas:[{n:'yesenia-sirve',x:300,y:386}] },
   texto:'La mujer te sirve un plato hondo. «Yesenia», dice bajito. El sancocho está hirviendo: papa, yuca, un hueso. Rubén come de pie, mirando la laguna.',
-  izq:{ t:'Comer en silencio', fx:{agua:25, calor:18, mente:6}, fosforos:3, avanza:'mineros', confianza:{yesenia:1},
+  izq:{ t:'Comer en silencio', eco:{carta:'eco-yesenia-arepa', en:5}, fx:{agua:25, calor:18, mente:6}, fosforos:3, avanza:'mineros', confianza:{yesenia:1},
         c:'Es lo mejor que has comido en tu vida. Al irte, Yesenia te mete en el bolsillo un encendedor medio vacío. «Para que no se muera», dice.' },
-  der:{ t:'Preguntarle desde cuándo están aquí', fx:{agua:25, calor:18, mente:3}, fosforos:3, avanza:'mineros', confianza:{yesenia:-1, ruben:-1},
+  der:{ t:'Preguntarle desde cuándo están aquí', eco:{carta:'eco-yesenia-silencio', en:5}, fx:{agua:25, calor:18, mente:3}, fosforos:3, avanza:'mineros', confianza:{yesenia:-1, ruben:-1},
         c:'Yesenia mira a Rubén antes de contestar. «Desde que se acabó la plata de abajo», dice. Rubén deja el plato a medias.' } },
 
 { id:'mineros-wilson', hilo:'mineros', zonas:['laguna'], requiere:{hilo:{mineros:2}}, peso:4, unaVez:true, tema:'mineros',
@@ -990,7 +990,7 @@ const CARTAS = [
   texto:'Es sábado: hay aguardiente y una radio con carranga. Rubén bebe más de la cuenta. «Mi papá subía aquí con Abelardo, arreando. Cuidaban esto como una iglesia», dice, y se ríe sin ganas. «Y míreme.»',
   izq:{ t:'Escucharlo sin juzgar', fx:{mente:5, calor:8}, confianza:{ruben:2}, secreto:'ruben-abelardo', avanza:'mineros',
         c:'Habla hasta tarde: de la tierra que perdió, de la deuda, del patrón que nunca sube. Al final se queda dormido sentado.' },
-  der:{ t:'Recordarle lo que le hace al agua', fx:{mente:-4}, confianza:{ruben:-2, yesenia:1}, avanza:'mineros',
+  der:{ t:'Recordarle lo que le hace al agua', eco:{carta:'eco-ruben-agua', en:6}, fx:{mente:-4}, confianza:{ruben:-2, yesenia:1}, avanza:'mineros',
         c:'Rubén te mira largo. «¿Y usted qué come allá abajo?», dice. Nadie habla más. Yesenia te sirve otro tinto sin que se lo pidas.' } },
 
 { id:'mineros-patron', hilo:'mineros', zonas:['laguna'], momentos:[1,2,3], requiere:{hilo:{mineros:5}, diaMin:3}, peso:6, unaVez:true, tema:'mineros',
@@ -1021,7 +1021,7 @@ const CARTAS = [
   texto:'Yesenia ve el cuaderno de Aurora asomado en tu mochila y se queda quieta. Saca de debajo del delantal un paquete envuelto en plástico: hojas arrancadas y tres frasquitos de agua café con etiquetas.',
   izq:{ t:'Pedirle que te cuente', sigue:'mineros-yesenia-noche', pagina:'muestras', secreto:'yesenia-paginas',
         c:'«La doctora me las dejó la última noche», dice. «Por si acaso. Nunca supe qué hacer con ellas.»' },
-  der:{ t:'No tomarlas: es peligroso para ella', fx:{mente:-3}, avanza:'mineros', confianza:{yesenia:-1},
+  der:{ t:'No tomarlas: es peligroso para ella', eco:{carta:'eco-yesenia-quema', en:4}, fx:{mente:-3}, avanza:'mineros', confianza:{yesenia:-1},
         c:'Yesenia vuelve a guardar el paquete. Parece aliviada y decepcionada a la vez.' } },
 
 { id:'mineros-yesenia-noche', forzada:true, zonas:['laguna'], tema:'mineros',
@@ -1045,9 +1045,9 @@ const CARTAS = [
 { id:'mineros-ruben-confiesa', hilo:'mineros', zonas:['laguna'], momentos:[3,4], requiere:{hiloMin:{mineros:7}, secreto:'ruben-puerta', flag:'cuaderno'}, peso:6, unaVez:true, tema:'mineros',
   escena:{ postura:'sentado', fogata:true, fuego:.6, personas:[{n:'ruben-cabeza',x:312,y:396}], cosas:[{n:'botella',x:286,y:404,upx:.06}] },
   texto:'Rubén ve el cuaderno de Aurora en tus manos. «Usted ya sabe», dice. No es una pregunta. «Le cerré la puerta. Tenía miedo de que el patrón supiera que la doctora andaba midiendo el agua.»',
-  izq:{ t:'Decirle que el frío la mató, no él', fx:{mente:4}, flag:'ruben-perdon', avanza:'mineros', confianza:{ruben:2},
+  izq:{ t:'Decirle que el frío la mató, no él', eco:{carta:'eco-ruben-carpa', en:5}, fx:{mente:4}, flag:'ruben-perdon', avanza:'mineros', confianza:{ruben:2},
         c:'Rubén llora sin ruido, con la cara entre las manos. Después de un rato pone otro leño en el fuego para ti.' },
-  der:{ t:'Decirle que pudo salvarla', fx:{mente:-4}, flag:'ruben-culpa', avanza:'mineros', confianza:{ruben:-2},
+  der:{ t:'Decirle que pudo salvarla', eco:{carta:'eco-ruben-bujia', en:5}, fx:{mente:-4}, flag:'ruben-culpa', avanza:'mineros', confianza:{ruben:-2},
         c:'«Ya lo sé», dice. «Lo sé todas las noches.» Se va a dormir sin terminar el tinto.' } },
 
 { id:'mineros-wilson-irse', hilo:'mineros', zonas:['laguna'], requiere:{hiloMin:{mineros:7}, flag:'wilson-salvado', confianzaMin:{wilson:2}}, peso:6, unaVez:true, tema:'mineros',
@@ -1168,9 +1168,9 @@ const CARTAS = [
 { id:'matilde-llega', hilo:'aurora', zonas:['frailejonal'], momentos:[1,2,3], requiere:{hilo:{aurora:0}, flag:'cuaderno', diaMin:2, sinSecreto:'matilde-conocida'}, peso:4, unaVez:true, tema:'historia',
   escena:{ ilustracion:'momento-matilde', postura:'pie', niebla:.25 , personas:[{n:'matilde-flores',sinIlustracion:true,x:300,y:384,flip:true}] },
   texto:'Junto a lo que queda de la carpa vieja hay una mujer de unos cincuenta años, con un ramo de flores de frailejón amarradas con cabuya. Te ve el cuaderno en la mano y se pone pálida. «Eso es de mi hermana.»',
-  izq:{ t:'Entregarle el cuaderno', fx:{mente:6}, avanza:'aurora', confianza:{matilde:2}, secreto:'matilde-conocida',
+  izq:{ t:'Entregarle el cuaderno', eco:{carta:'eco-matilde-foto', en:6}, fx:{mente:6}, avanza:'aurora', confianza:{matilde:2}, secreto:'matilde-conocida',
         c:'Lo hojea despacio, reconociendo la letra. Te lo devuelve. «Quédeselo usted. Ella lo escribió para el que estuviera aquí arriba. Yo me llamo Matilde.»' },
-  der:{ t:'Guardarlo: lo necesitas para sobrevivir', fx:{mente:-3}, avanza:'aurora', confianza:{matilde:-1}, secreto:'matilde-conocida',
+  der:{ t:'Guardarlo: lo necesitas para sobrevivir', eco:{carta:'eco-matilde-mira', en:5}, fx:{mente:-3}, avanza:'aurora', confianza:{matilde:-1}, secreto:'matilde-conocida',
         c:'Matilde asiente, dura. «Tiene razón. Ella habría dicho lo mismo.» Deja las flores sobre la lona podrida y se queda mirándote un rato largo.' } },
 
 { id:'matilde-vuelve', hilo:'aurora', zonas:['frailejonal'], momentos:[1,2,3], requiere:{hilo:{aurora:0}, flag:'cuaderno', diaMin:2, secreto:'matilde-conocida'}, peso:4, unaVez:true, tema:'historia',
@@ -1240,7 +1240,7 @@ const CARTAS = [
   izq:{ t:'Contarle todo, a todos', fx:{mente:-6}, avanza:'aurora', flag:'matilde-sabe', confianza:{matilde:2},
         rumor:{ persona:'yesenia', confianza:-2, en:2, texto:'Dicen en el campamento que la hermana de la doctora sabe lo de las hojas. Yesenia ya no cocina para nadie.' },
         c:'Le cuentas todo lo que juntaste, pieza por pieza, sin ahorrarle nombres. Matilde no llora. Al final dice: «Nadie la mató». Y luego: «Todos la dejaron morir un poco».' },
-  der:{ t:'Contarle solo lo del informe', fx:{mente:-3}, avanza:'aurora', flag:'matilde-media',
+  der:{ t:'Contarle solo lo del informe', eco:{carta:'eco-matilde-baja', en:3}, fx:{mente:-3}, avanza:'aurora', flag:'matilde-media',
         c:'«Entonces fue el guardaparques», dice Matilde, y algo en su cara se endurece de una forma que no tiene vuelta. Te das cuenta de que le diste un culpable, no la verdad.' } },
 
 { id:'cruz-matilde', hilo:'aurora', zonas:['risco'], requiere:{hilo:{aurora:4}, flag:'matilde-sabe', paginasMin:4}, peso:7, unaVez:true, tema:'historia',
@@ -1357,6 +1357,130 @@ const CARTAS = [
         c:'La panela se te deshace en la boca. Es lo más dulce que has probado en tu vida. Guardas el papel en el bolsillo de adentro.' },
   der:{ t:'Racionarla: un pedacito cada rato', fx:{agua:6, cuerpo:5, mente:12},
         c:'Partes un pedazo del tamaño de una uña y la envuelves otra vez. Saber que te queda calienta casi tanto como comerla.' } }
+,
+
+/* --- más ecos (11 de diciembre de 2026): el perro, Yesenia, Rubén, Matilde, el cuaderno, el que vino antes --- */
+{ id:'eco-perro-cerca', forzada:true, zonas:['*'], requiere:{sinFlag:'perro'}, tema:'perro',
+  escena:{ postura:'sentado' },
+  texto:'El perro al que le dejaste comida está otra vez ahí, más cerca que antes. Se echa a unos diez pasos, con la cabeza sobre las patas, y no te quita los ojos de encima.',
+  izq:{ t:'Dejarle otro pedazo', fx:{agua:-4, mente:8}, flag:'perro-confia',
+        c:'Esta vez se acerca a comerlo mientras lo miras. Te huele la mano. Lleva un collar de cabuya, viejo y deshilachado. Alguien lo quiso.' },
+  der:{ t:'No darle más', fx:{mente:-2},
+        c:'Te mira un rato largo. Cuando te levantas, se levanta también y te sigue de lejos, sin acercarse.' } },
+
+{ id:'eco-perro-espantado', forzada:true, zonas:['*'], requiere:{sinFlag:'perro'}, tema:'perro',
+  escena:{ postura:'pie', niebla:.3 },
+  texto:'Al caer la tarde lo ves en una loma: el perro que espantaste. No se acerca. Se sienta de cara a ti, lejos. Cuando oscurece lo oyes aullar una sola vez, largo.',
+  izq:{ t:'Llamarlo con un silbido',
+        prueba:{ p:.45, bien:{ flag:'perro', fx:{mente:12}, c:'Duda. Baja la loma despacio, con la cola entre las patas, y se echa a dos metros de ti. No más cerca. Pero se queda.' },
+                 mal:{ fx:{mente:-6}, c:'Se levanta y se va al trote, sin mirar atrás. Esa noche el pajonal está más callado que nunca.' } } },
+  der:{ t:'Dejarlo', fx:{mente:-4},
+        c:'Le das la espalda. El aullido te sigue hasta que te duermes.' } },
+
+{ id:'eco-perro-herido', forzada:true, zonas:['*'], requiere:{flag:'perro'}, tema:'perro',
+  escena:{ postura:'agachado', personas:[{n:'perro-enfermo',x:250,y:404}] },
+  texto:'El perro que soltaste contra la osa vuelve horas después, cojeando. Tiene el costado abierto en tres rayas paralelas, del ancho de tus dedos. Tiembla, pero mueve la cola cuando te ve.',
+  izq:{ t:'Lavarle la herida con tu agua', fx:{agua:-10, mente:6},
+        c:'Le echas el agua poco a poco, separando el pelo pegado. Se deja. Cuando terminas, te lame la muñeca.' },
+  der:{ t:'Dejar que se lama solo', fx:{mente:-6},
+        c:'Se echa lejos y se lame el costado toda la tarde. Esa noche no se acerca al fuego.' } },
+
+{ id:'eco-yesenia-arepa', forzada:true, zonas:['laguna'], requiere:{zona:'laguna'}, tema:'mineros',
+  escena:{ postura:'pie' },
+  texto:'Cuando pasas por detrás de la cocina, Yesenia sale sin mirarte y te pone en la mano algo envuelto en una bolsa: una arepa fría y un puñado de sal. «No vuelva de noche, mijo», dice bajito. «De noche suben ellos.»',
+  izq:{ t:'Preguntarle quiénes', fx:{agua:10, cuerpo:6, mente:-2},
+        c:'«Los del patrón», dice, y ya se está yendo. «Usted no me vio.»' },
+  der:{ t:'Asentir y no preguntar', fx:{agua:10, cuerpo:6, mente:4}, confianza:{yesenia:1},
+        c:'Te guardas la arepa en el pecho y te vas. Cuando miras atrás, ella ya está otra vez revolviendo la olla.' } },
+
+{ id:'eco-yesenia-silencio', forzada:true, zonas:['laguna'], requiere:{zona:'laguna'}, tema:'mineros',
+  escena:{ postura:'pie', niebla:.3 },
+  texto:'Yesenia no te mira. Cuando te acercas a la olla, se mete a la cocina. Wilson te cuenta en voz baja que anoche subieron dos hombres a preguntar quién andaba haciendo preguntas.',
+  izq:{ t:'Ir a pedirle perdón', fx:{mente:-3, agua:8}, confianza:{yesenia:1},
+        c:'Le hablas desde la puerta. No contesta. Pero esa tarde, en la piedra de lavar, hay un plato de arroz tapado con otro plato.' },
+  der:{ t:'Irte del campamento por hoy', fx:{mente:-6, cuerpo:-4},
+        c:'Te vas por la orilla, sin despedirte. Sientes que alguien te mira desde la cocina hasta que doblas la loma.' } },
+
+{ id:'eco-yesenia-quema', forzada:true, zonas:['laguna'], requiere:{zona:'laguna'}, tema:'mineros',
+  escena:{ postura:'pie' },
+  texto:'Detrás de la cocina sube un humo negro. Yesenia está agachada frente a una lata, echando hojas al fuego, una por una. Reconoces la letra de Aurora antes de que se enrosque. «Es peligroso, dijo usted», te dice, sin voltear.',
+  izq:{ t:'Meter la mano y sacar una hoja',
+        prueba:{ p:.6, bien:{ fx:{cuerpo:-6, mente:4}, secreto:'yesenia-paginas', c:'Te quemas los dedos. La hoja sale con el borde negro, pero se lee: «muestra 3, agua de la canaleta, color…». Lo demás es ceniza.' },
+                 mal:{ fx:{cuerpo:-8, mente:-6}, c:'Te quemas los dedos y no sacas nada. La última hoja se te deshace en la mano.' } } },
+  der:{ t:'Dejarla terminar', fx:{mente:-10},
+        c:'Miras hasta que no queda nada. Yesenia revuelve la ceniza con un palo, para que no se lea ni una palabra.' } },
+
+{ id:'eco-ruben-agua', forzada:true, zonas:['laguna'], requiere:{zona:'laguna'}, tema:'mineros',
+  escena:{ postura:'pie' },
+  texto:'Rubén te llama a la orilla. Mete la mano en el agua café y la saca chorreando. «¿Usted cree que yo no sé lo que es esto?», dice. «Yo tengo nietos en el valle. Esta agua les llega a ellos.»',
+  izq:{ t:'Preguntarle por qué sigue', fx:{mente:-4}, confianza:{ruben:1},
+        c:'«Porque debo», dice. «Y el que debe no escoge.» Se seca la mano en el pantalón, despacio, como si quisiera quitarse algo más que el agua.' },
+  der:{ t:'No decir nada', fx:{mente:-3},
+        c:'Se quedan los dos mirando el agua. Pasa una hoja de frailejón flotando, café también.' } },
+
+{ id:'eco-ruben-carpa', forzada:true, zonas:['laguna'], requiere:{zona:'laguna'}, tema:'mineros',
+  escena:{ postura:'sentado' },
+  texto:'Rubén está sentado en la orilla, más derecho que antes. «Lo que usted me dijo», empieza, y no termina. Después señala el otro lado de la laguna: «La carpa de la doctora está allá, entre las piedras. Nunca he sido capaz de ir.»',
+  izq:{ t:'Decirle que vaya contigo', fx:{mente:4}, confianza:{ruben:1},
+        c:'Niega despacio. «Yo no. Usted sí.» Te da una bolsa de plástico: «Para que el papel no se moje».' },
+  der:{ t:'Agradecerle y no insistir', fx:{mente:6},
+        c:'Asiente. Por primera vez desde que lo conoces, no está mirando la canaleta.' } },
+
+{ id:'eco-ruben-bujia', forzada:true, zonas:['laguna'], requiere:{zona:'laguna', sinObjeto:'pieza'}, tema:'moto',
+  escena:{ postura:'pie' },
+  texto:'Rubén te espera junto al camino, con los ojos rojos. Te pone en la mano una bujía nueva y una llave. «Ya dejé morir a una por no abrir una puerta», dice. «No voy a dejar que se muera otro por una bujía.»',
+  izq:{ t:'Recibirla', da:['pieza','llave-bujia'], fx:{mente:6},
+        c:'Se da la vuelta antes de que le des las gracias.' },
+  der:{ t:'Decirle que eso no la devuelve', da:['pieza','llave-bujia'], fx:{mente:-6}, confianza:{ruben:-1},
+        c:'«Ya lo sé», dice. Deja la bujía sobre una piedra y se va. La recoges cuando ya no lo ves.' } },
+
+{ id:'eco-matilde-foto', forzada:true, zonas:['*'], tema:'historia',
+  escena:{ postura:'pie' },
+  texto:'Matilde te alcanza en el camino y te devuelve el cuaderno de su hermana. Entre las páginas metió una foto vieja: Aurora a los veinte años, riéndose, con el mismo cuaderno bajo el brazo. «Lo necesita más usted que yo», dice. «Pero cuídelo.»',
+  izq:{ t:'Guardar la foto en el cuaderno', fx:{mente:12},
+        c:'La pones entre las páginas de los frailejones. Cada vez que abras el cuaderno, ella va a estar ahí, riéndose.' },
+  der:{ t:'Devolverle la foto', fx:{mente:5}, confianza:{matilde:1},
+        c:'Ella la mira un rato largo y se la guarda en el pecho. «Gracias», dice. Es lo primero que le oyes decir sin rabia.' } },
+
+{ id:'eco-matilde-mira', forzada:true, zonas:['*'], tema:'historia',
+  escena:{ postura:'escribir' },
+  texto:'Ves a Matilde a lo lejos, sentada en una piedra. Te está mirando escribir en el cuaderno de su hermana. No se acerca. Cuando levantas la vista, ella baja la suya.',
+  izq:{ t:'Ir y leerle una página en voz alta', fx:{mente:6, calor:-3}, confianza:{matilde:2},
+        c:'Le lees la página de los frailejones. A la mitad, ella termina la frase de memoria: su hermana se la había leído por teléfono.' },
+  der:{ t:'Seguir escribiendo', fx:{mente:-4}, confianza:{matilde:-1},
+        c:'Cuando vuelves a mirar, la piedra está vacía.' } },
+
+{ id:'eco-matilde-baja', forzada:true, zonas:['*'], tema:'historia',
+  escena:{ postura:'pie' },
+  texto:'Matilde baja por el camino con el informe en la mano. No se detiene. «Ese guardaparques va a pagar», dice al pasar. «Él solo.» Tú sabes que no fue él solo.',
+  izq:{ t:'Alcanzarla y contarle el resto', fx:{mente:-6, cuerpo:-4}, flag:'matilde-sabe', quitaFlag:'matilde-media', confianza:{matilde:1},
+        c:'Corres hasta que te duele el pecho. Le cuentas lo del campamento, lo de la puerta, lo de Yesenia. Se sienta en el pajonal con el informe en las rodillas. Hoy ya no baja.' },
+  der:{ t:'Dejarla ir', fx:{mente:-8},
+        c:'La ves hacerse pequeña en el camino. Hernán va a perder el trabajo. Los demás van a seguir como siempre.' } },
+
+{ id:'eco-hoja-quemada', forzada:true, zonas:['*'], requiere:{flag:'cuaderno'}, tema:'historia',
+  escena:{ postura:'escribir' },
+  texto:'Lees el cuaderno con la luz que queda. En una página Aurora escribió: «Lo de la hoja anterior es lo más importante de todo. Si alguien encuentra esto, que empiece por ahí.» La hoja anterior es la que quemaste.',
+  izq:{ t:'Intentar recordar lo que decía', fx:{mente:-6},
+        c:'Te acuerdas de una palabra, «canaleta», y de un número que puede ser un 3 o un 8. Nada más.' },
+  der:{ t:'Cerrar el cuaderno', fx:{mente:-10},
+        c:'Lo cierras. Esa hoja te calentó las manos diez minutos.' } },
+
+{ id:'eco-carta-casa', forzada:true, zonas:['*'], requiere:{menteMax:45}, tema:'historia',
+  escena:{ postura:'escribir' },
+  texto:'En el peor momento abres el cuaderno y te encuentras tu propia letra: la carta que escribiste a casa. La lees como si la hubiera escrito otra persona.',
+  izq:{ t:'Leerla en voz alta', fx:{mente:14},
+        c:'Te tiembla la voz en la segunda línea. Al final, sin darte cuenta, estás diciendo los nombres.' },
+  der:{ t:'Agregarle una línea', fx:{mente:10, cuerpo:-2},
+        c:'Escribes: «Todavía estoy aquí». Lo subrayas dos veces.' } },
+
+{ id:'eco-restos-sueno', forzada:true, zonas:['*'], tema:'historia',
+  escena:{ postura:'sentado' },
+  texto:'Sueñas con el viajero {anterior}. Está sentado a tu lado, con su cuaderno cerrado en las rodillas, y te pide que lo leas. Despiertas con frío, con su mochila de almohada.',
+  izq:{ t:'Buscar entre sus cosas', fx:{mente:6, calor:-3}, flag:'leyo-anterior',
+        c:'En un bolsillo hay un papel doblado que no habías visto: lo que hizo cada día, con la letra cada vez más torcida. Lo lees entero. Ahora sabes qué no hacer.' },
+  der:{ t:'Darle la vuelta a la mochila', fx:{mente:-6},
+        c:'La pones del otro lado. El sueño no vuelve, pero tú tampoco duermes.' } }
 
 ];
 
@@ -1376,6 +1500,10 @@ const PINTURA_PRESTADA = {
   'aurora-temblor':'momento-cuaderno', 'aurora-filtro':'momento-cuaderno', 'aurora-tobillo':'momento-cuaderno',
   // ecos: hasta que lleguen sus pinturas (docs/PROMPTS-TANDA-8.md)
   'eco-wilson-bolsas':'momento-mercurio', 'eco-wilson-frio':'momento-wilson', 'eco-carne-olor':'momento-jauria',
-  'eco-frailejon-escarcha':'momento-helada', 'eco-cama-seca':'momento-helada'
+  'eco-frailejon-escarcha':'momento-helada', 'eco-cama-seca':'momento-helada',
+  'eco-yesenia-arepa':'momento-yesenia', 'eco-yesenia-silencio':'campamento-noche', 'eco-ruben-agua':'momento-laguna-cafe',
+  'eco-ruben-carpa':'momento-laguna-cafe', 'eco-ruben-bujia':'campamento-noche', 'eco-matilde-foto':'momento-matilde',
+  'eco-matilde-mira':'momento-matilde', 'eco-matilde-baja':'momento-matilde', 'eco-hoja-quemada':'momento-cuaderno',
+  'eco-carta-casa':'momento-cuaderno', 'eco-restos-sueno':'momento-restos', 'eco-perro-espantado':'momento-perro-noche'
 };
 CARTAS.forEach(c=>{ const p=PINTURA_PRESTADA[c.id]; if(p && !(c.escena&&c.escena.ilustracion)) c.escena=Object.assign({}, c.escena, { ilustracion:p }); });

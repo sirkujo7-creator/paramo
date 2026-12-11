@@ -148,3 +148,18 @@ Primer hilo completo: **los mineros** (19 cartas, 10 pasos), ver `docs/RELACIONE
 
 Segundo hilo: **Aurora y Matilde** (6 pasos y 4 cartas sueltas). Matilde llega al frailejonal, lee las cartas de Aurora y muestra el informe del guardaparques; las piezas de la verdad son secretos de la cadena (`requiere:{secretosMin:n}` cuenta cuántas sabe, lista en `VERDAD` de `js/juego.js`). Don Abelardo cuenta que llegó tarde, Wilson cuenta que la vio subir, y aparecen recuerdos en los lugares donde estuvo Aurora (la carpa de la laguna, las piedras paradas del risco). Al final se decide qué contarle a Matilde: todo, o solo un culpable. Con la verdad entera, ella sube contigo a la cruz. Matilde recuerda a los viajeros anteriores (`matilde-vuelve`).
 
+
+## Música (11 de diciembre de 2026)
+
+La música no es constante: suena solo en los momentos clave y el resto es viento, fuego y efectos. Se sintetiza en `js/sonido.js` (sin archivos): quena, charango con cuerdas dobles, bombo y un bordón grave, sobre la pentatónica de mi menor (mi, sol, la, si, re), que es también la de sol mayor. Cuando suena, el viento baja al 40 %.
+
+| Pieza | Cuándo | Carácter |
+|---|---|---|
+| `paramo` | De Empezar a la primera carta | Yaraví lento: quena sobre bordón, se repite |
+| `tension` | Osa, jauría, patrón, canaleta, rayos, niebla | Bombo como latido, bordón disonante (mi-fa) |
+| `encuentro` | Don Abelardo, el perro, Matilde, rescate, panela | Charango claro en sol, una vez |
+| `cuaderno` | Páginas de Aurora, restos, recuerdos | Charango solo, despacio |
+| `despedida` | Perro, Abelardo y Wilson se van, la cruz, bajar | La quena baja sola, una vez |
+| `muerte` / `final` | Fin de la partida | Quena que se apaga / huayno con bombo y rasgueo |
+
+Qué carta lleva qué pieza: `MUSICA_CARTA` en `index.html` (las cartas con página de Aurora van solas a `cuaderno`).

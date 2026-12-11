@@ -565,6 +565,17 @@ function inicio(){
 }
 
 /* ---------- cartas ---------- */
+// la música solo entra en los momentos que importan; lo demás es viento y silencio
+const MUSICA_CARTA={
+  tension:['osa-cruza','osa-cria','perro-osa','jauria-acecha','jauria-mordida','eco-carne-olor','mineros-patron-frente','mineros-patron-carpa','mineros-canaleta','clima-rayos','niebla-perdida'],
+  encuentro:['abelardo-encuentro','perro-acerca','matilde-llega','osa-se-va','rescate-llega','eco-abelardo-panela','eco-patos-vuelven'],
+  cuaderno:['restos-viajero','frailejonal-carpa','cuaderno-escribir','matilde-cartas','matilde-informe','recuerdo-piedras','recuerdo-puerta','wilson-la-vio','abelardo-aurora','mineros-yesenia-noche'],
+  despedida:['perro-despedida','perro-hambre','abelardo-se-va','mineros-wilson-irse','aurora-lugar','cruz-matilde','matilde-decidir','risco-bajar','risco-bajar-ruta']
+};
+function musicaDe(c){
+  for(const k in MUSICA_CARTA) if(MUSICA_CARTA[k].includes(c.id)) return k;
+  return (c.pagina || /^aurora-/.test(c.id)) ? 'cuaderno' : null;
+}
 function pintarCarta(transicion){
   if(S().fin) return finPartida();
   if(Juego.bloqueado()) { pintarEscena(transicion); pintarDia(); return cerrado(); }
@@ -576,6 +587,7 @@ function pintarCarta(transicion){
   carta.classList.remove('suelta'); carta.style.transform=''; carta.style.opacity=1;
   // la carta llega guardada: primero se mira la escena; después aparece el sello con lo que pasa
   mazo.classList.add('oculta','espera'); $('mesa').classList.add('oculta'); limpio(true);
+  const pieza=musicaDe(c); Sonido.musica(pieza, pieza?2:5);
   const eco=S().eco;
   $('titular').innerHTML=eco?`Lo que hiciste vuelve<small>toca para ver</small>`:`${TITULAR[c.tema]||'Algo pasa'}<small>toca para ver</small>`;
   $('titular').classList.toggle('eco',!!eco); carta.classList.toggle('eco',!!eco);
@@ -804,7 +816,7 @@ function portada(){
       ${hay?'<button class="discreto" id="pBorrar">Borrar todo y empezar de cero</button>':''}
     </div>`;
   p.hidden=false;
-  if($('pEmpezar')) $('pEmpezar').onclick=()=>{ sonidoAlEmpezar(); cerrarPortada(); comenzarViajero(); };
+  if($('pEmpezar')) $('pEmpezar').onclick=()=>{ sonidoAlEmpezar(); Sonido.musica('paramo'); cerrarPortada(); comenzarViajero(); };
   if($('pSeguir')) $('pSeguir').onclick=()=>{ sonidoAlEmpezar(); cerrarPortada(); continuar(); };
   $('pIntro').onclick=()=>{ cerrarPortada(); presentacion(INTRO, ()=>{ recien()?inicio():continuar(); }); };
   $('pAyuda').onclick=()=>{ const t=$('pTexto'); t.innerHTML=t.innerHTML?'':`<div class="ayuda">

@@ -1480,13 +1480,434 @@ const CARTAS = [
   izq:{ t:'Buscar entre sus cosas', fx:{mente:6, calor:-3}, flag:'leyo-anterior',
         c:'En un bolsillo hay un papel doblado que no habías visto: lo que hizo cada día, con la letra cada vez más torcida. Lo lees entero. Ahora sabes qué no hacer.' },
   der:{ t:'Darle la vuelta a la mochila', fx:{mente:-6},
-        c:'La pones del otro lado. El sueño no vuelve, pero tú tampoco duermes.' } }
+        c:'La pones del otro lado. El sueño no vuelve, pero tú tampoco duermes.' } },
 
+/* =====================================================================
+   ARCOS QUE SE SORTEAN (12 de diciembre de 2026). Cada partida trae dos o tres
+   (Juego.sortearArcos): no todas las vidas cruzan a la misma gente. Dentro de un arco
+   los pasos van en orden (hilo) y se dejan respirar («espera», en momentos).
+   ===================================================================== */
+
+/* ---------- LOS GUZMÁN: la papa sube por el páramo ---------- */
+{ id:'guzman-humo', arco:'guzman', hilo:'guzman', espera:0, zonas:['turbera','frailejonal','risco'], momentos:[1,2,3], requiere:{hilo:{guzman:0}, diaMin:1}, peso:3, unaVez:true, tema:'guzman',
+  escena:{ postura:'visera', niebla:.15 },
+  texto:'Abajo, en el borde donde el páramo se vuelve potrero, sube una columna de humo gris. No es una fogata: es una ladera entera que arde despacio. Se oyen perros.',
+  izq:{ t:'Bajar hasta el humo', fx:{cuerpo:-8, agua:-4, mente:4}, avanza:'guzman', flag:'guzman-visto',
+        c:'Una hora de bajada. Hay una casa de tapia con techo de zinc, un perro amarillo que no deja de ladrar y una mujer con delantal que te mira desde la puerta sin soltar la escoba.' },
+  der:{ t:'Mirar desde arriba y seguir', fx:{mente:-2}, avanza:'guzman',
+        c:'Cuentas los surcos nuevos: suben ladera arriba, donde ayer había frailejones. Alguien está ganándole tierra al páramo a punta de fuego.' } },
+
+{ id:'guzman-finca', arco:'guzman', hilo:'guzman', espera:3, zonas:['turbera','frailejonal','risco'], momentos:[1,2,3], requiere:{hilo:{guzman:1}}, peso:3, unaVez:true, tema:'guzman',
+  escena:{ postura:'sentado', fogata:true, fuego:.7 },
+  texto:'Rosalba Guzmán te hace pasar a la cocina de leña, pero no te quita los ojos de encima. Pone una olla de aguapanela. «¿Usted es de los de Corpo, de los del gobierno?»',
+  izq:{ t:'«Soy un viajero varado. Se me apagó la moto»', fx:{agua:15, calor:14, mente:6}, avanza:'guzman', confianza:{guzman:1},
+        c:'Rosalba suelta el aire. Te sirve aguapanela con queso. Desde el cuarto, una muchacha te espía por la cortina. «Mi hija Daniela», dice la mamá, «no le haga caso».' },
+  der:{ t:'«Vine por el humo»', fx:{agua:8, calor:10}, avanza:'guzman', confianza:{guzman:-1},
+        rumor:{ persona:'abelardo', confianza:-1, en:1, texto:'En la vereda se dice que andas preguntando por las quemas.' },
+        c:'La olla queda en el fogón sin servir. «Eso es rastrojo viejo», dice Rosalba. «Mi marido limpia lo que es de uno.» Te da un pocillo, de pie, en la puerta.' } },
+
+{ id:'guzman-cosecha', arco:'guzman', hilo:'guzman', espera:3, zonas:['turbera','frailejonal','risco'], momentos:[1,2], requiere:{hilo:{guzman:2}}, peso:3, unaVez:true, tema:'guzman',
+  escena:{ postura:'agachado' },
+  texto:'Efraín Guzmán tiene las manos como raíces. «La helada viene y la papa está afuera. Si me ayuda a sacar dos surcos, come y se lleva una cobija.» La tierra es negra, de turbera quemada.',
+  izq:{ t:'Sacar papa hasta que oscurezca', fx:{cuerpo:-16, agua:18, calor:12, mente:5}, avanza:'guzman', confianza:{guzman:1}, flag:'aislado', sigue:'guzman-aguardiente',
+        c:'Escarbas con las manos hasta que te sangran las uñas. Efraín no habla. Al final te da papa salada, un plato de caldo y una cobija de lana que huele a humo y a vaca.' },
+  der:{ t:'«No tengo fuerzas, don Efraín»', fx:{mente:-4}, avanza:'guzman',
+        c:'Te mira las manos y luego los surcos. «Aquí todos estamos cansados», dice, y se agacha a seguir solo.' } },
+
+{ id:'guzman-aguardiente', forzada:true, zonas:['*'], tema:'guzman',
+  escena:{ postura:'sentado', fogata:true, fuego:.6 },
+  texto:'Cae la tarde. Efraín saca una botella de aguardiente sin etiqueta y sirve dos copas en tapas de gaseosa. «Pa\'l frío. Allá arriba esto es lo que lo mantiene a uno vivo.»',
+  izq:{ t:'Tomarse un trago', tEngaño:'Tomarse un trago: calienta', fx:{mente:7, calor:-6},
+        c:'Te arde la garganta y el pecho se enciende. Por un rato no sientes el frío. Una hora después, de vuelta en el pajonal, tiemblas más que nunca y no sabes bien hacia dónde ibas.' },
+  der:{ t:'«Mejor otra aguapanela»', fx:{calor:7, agua:5}, confianza:{guzman:-1},
+        c:'Efraín se ríe sin ganas y se toma las dos copas. «Usted no es de por aquí.» Rosalba te sirve la aguapanela con una media sonrisa.' },
+  salva:'El trago da sensación de calor en la piel, pero no calienta: frena el temblor, que es la forma en que el cuerpo produce calor, y embota el juicio. La evidencia sobre cuánto calor se pierde por la piel es contradictoria; ninguna fuente lo recomienda contra el frío.',
+  fuente:'Kalant y Lê (1983), Effects of ethanol on thermoregulation, Pharmacology & Therapeutics; Freund y otros (1994), revisión sobre alcohol y temperatura en el frío, Journal of Wilderness Medicine', aprende:'trago-frio' },
+
+{ id:'guzman-daniela', arco:'guzman', hilo:'guzman', espera:3, zonas:['turbera','frailejonal','risco','laguna'], momentos:[1,2,3], requiere:{hilo:{guzman:3}}, peso:3, unaVez:true, tema:'guzman',
+  escena:{ postura:'pie' },
+  texto:'Daniela Guzmán te alcanza en el camino, sin aliento. Tiene dieciocho años y un sobre doblado en cuatro. «Usted que anda por la laguna… ¿se lo puede dar a Wilson? Sin que mi papá sepa.»',
+  izq:{ t:'Guardar la carta', fx:{mente:4}, avanza:'guzman', flag:'carta-daniela', eco:{carta:'eco-daniela-carta', en:3},
+        c:'Te la mete en el bolsillo del pecho y se va corriendo ladera abajo. El sobre dice «W.» con letra redonda y un corazón tachado.' },
+  der:{ t:'«No me meta en eso»', fx:{mente:-3}, avanza:'guzman', confianza:{guzman:-1},
+        c:'Daniela aprieta el sobre. «Usted tampoco», dice, y no sabes si es un reproche o una pregunta. Lo rompe en pedazos y los suelta al viento.' } },
+
+{ id:'eco-daniela-carta', forzada:true, zonas:['laguna'], requiere:{zona:'laguna'}, tema:'mineros',
+  escena:{ postura:'pie', ilustracion:'momento-wilson' },
+  texto:'Wilson lee la carta de Daniela tres veces, de espaldas al campamento, con las manos temblando más que de costumbre. Cuando termina la dobla con cuidado y la mete dentro de la bota.',
+  izq:{ t:'«¿Qué le va a contestar?»', fx:{mente:5}, confianza:{wilson:2}, flag:'wilson-daniela',
+        c:'«Que me espere», dice. «Que ya casi.» Por primera vez lo ves sonreír. Luego se mira las manos y deja de sonreír.' },
+  der:{ t:'No preguntar nada', fx:{mente:3}, confianza:{wilson:1},
+        c:'Wilson asiente sin mirarte. Esa noche lo oyes silbar bajito un bambuco junto a la carpa, hasta que Rubén lo manda a callar.' } },
+
+{ id:'guzman-quema', arco:'guzman', hilo:'guzman', espera:3, zonas:['turbera','frailejonal'], momentos:[1,2,3], requiere:{hilo:{guzman:4}, clima:['despejado','niebla']}, peso:4, unaVez:true, tema:'guzman',
+  escena:{ postura:'pie', fogata:true, fuego:1, viento:.8, rafagas:.6, rachas:true },
+  texto:'El viento cambia de golpe. La quema de los Guzmán, que bajaba mansa por el rastrojo, se mete al frailejonal. Los frailejones arden como antorchas, de abajo hacia arriba, con un ruido de papel. Efraín grita desde abajo.',
+  izq:{ t:'Correr a cortar el fuego con ellos', fx:{cuerpo:-20, agua:-12, calor:6}, avanza:'guzman', confianza:{guzman:2}, huella:-1, mundo:{frailejones:-1},
+        c:'Arrancas pajonal a manos llenas para abrir una franja sin nada que arda. El humo te ciega. Al atardecer el fuego se ahoga contra la franja. Efraín te da la mano sin decir nada; está negro de hollín y llorando.' },
+  der:{ t:'Alejarte del fuego', fx:{mente:-8}, avanza:'guzman', mundo:{frailejones:-3},
+        c:'Desde la loma ves arder una ladera entera. Al anochecer quedan troncos negros humeando, como gente parada. Mañana el viento traerá la ceniza hasta la laguna.' } },
+
+{ id:'guzman-silencio', arco:'guzman', hilo:'guzman', espera:3, zonas:['turbera','frailejonal','risco'], momentos:[1,2,3], requiere:{hilo:{guzman:5}}, peso:3, unaVez:true, tema:'guzman',
+  escena:{ postura:'pie' },
+  texto:'Rosalba sube a buscarte con un costal de papa. «Mi marido no es mala persona. Pero si viene el guardaparques y usted le cuenta lo de la quema, perdemos la finca. Usted sabe lo que es no tener a dónde volver.»',
+  izq:{ t:'«No vi nada, señora»', fx:{agua:14, mente:-2}, avanza:'guzman', confianza:{guzman:1}, flag:'guzman-callar',
+        c:'Te deja el costal y se persigna. Las papas, cocinadas en las brasas, te duran dos días.' },
+  der:{ t:'«Lo que se quemó no vuelve»', fx:{mente:3}, avanza:'guzman', confianza:{guzman:-2}, flag:'guzman-contar',
+        rumor:{ persona:'hernan', confianza:1, en:1, texto:'Alguien le contó al guardaparques que viste la quema.' },
+        c:'Rosalba se lleva el costal. «Los frailejones no tienen hijos que estudiar», dice, y baja sin despedirse.' } },
+
+{ id:'guzman-caballo', arco:'guzman', zonas:['turbera','frailejonal','risco'], momentos:[0,1], requiere:{hiloMin:{guzman:5}, confianzaMin:{guzman:3}, diaSemana:0}, peso:5, unaVez:true, tema:'salida',
+  escena:{ postura:'pie' },
+  texto:'Domingo de mercado. Efraín baja al pueblo con dos mulas cargadas de papa y un caballo viejo. «Súbase al zaino. En el pueblo hay bus a las dos.»',
+  izq:{ t:'Bajar con los Guzmán', fx:{mente:10}, final:'pie', flag:'guzman-bajar',
+        c:'Bajas por el camino de herradura con las piernas colgando y la cobija de lana sobre los hombros. Daniela camina adelante sin voltear.' },
+  der:{ t:'«Todavía no puedo irme»', fx:{mente:-4},
+        c:'Efraín se encoge de hombros. «El domingo que viene, si sigue vivo.» Las mulas se pierden en la niebla.' } },
+
+/* ---------- HERNÁN, el guardaparques ---------- */
+{ id:'hernan-caseta', arco:'hernan', hilo:'hernan', zonas:['*'], momentos:[1,2,3], requiere:{hilo:{hernan:0}, diaMin:1}, peso:3, unaVez:true, tema:'hernan',
+  escena:{ postura:'pie' },
+  texto:'Un hombre de uniforme verde, con radio al cinto, te sale al paso en el pajonal y te lleva a su caseta de tablas, con un letrero descolorido: «Parque Natural — Prohibido el ingreso sin permiso». Se sienta a comer arroz de un portacomida y te mira como a un problema.',
+  izq:{ t:'Contarle todo: la moto, la trocha, las noches', fx:{mente:6, calor:6}, avanza:'hernan', confianza:{hernan:1},
+        c:'Hernán escucha sin interrumpir, apunta tu nombre en una libreta y te da medio pocillo de tinto. «Usted no debería estar aquí», dice. «Y yo no debería dejarlo ir solo.»' },
+  der:{ t:'Decirle que solo vas de paso', fx:{mente:-2}, avanza:'hernan', confianza:{hernan:-1},
+        c:'«Aquí nadie va de paso», dice Hernán. «El páramo no es un camino.» No te ofrece nada. Pero apunta tu cara en la memoria, lo ves.' } },
+
+{ id:'hernan-radio', arco:'hernan', hilo:'hernan', espera:3, zonas:['*'], momentos:[1,2,3], requiere:{hilo:{hernan:1}}, peso:3, unaVez:true, tema:'hernan',
+  escena:{ postura:'pie' },
+  texto:'Hernán tiene un radio de dos vías con la antena amarrada con cinta. «Solo coge en el filo, y a ratos. Si quiere, subimos y llamo a la base. Pero si llamo, tengo que reportar por dónde entró usted… y qué vio.»',
+  izq:{ t:'«Llame. Que vengan»', fx:{cuerpo:-10, mente:6}, avanza:'hernan',
+        prueba:{ req:{confianzaMin:{hernan:1}}, p:.8,
+                 bien:{ flag:'llamada', c:'En el filo, entre chasquidos, una voz de mujer repite tus coordenadas. «Si despeja, mañana o pasado.» Hernán apaga el radio y se queda mirando el valle.' },
+                 mal:{ fx:{mente:-6}, c:'Hernán sube contigo, prueba media hora y apaga el radio. «No coge», dice. No le crees del todo.' } } },
+  der:{ t:'«Todavía no»', fx:{mente:-3}, avanza:'hernan', confianza:{hernan:1},
+        c:'Hernán asiente despacio, aliviado. «Cuando quiera», dice. Y te das cuenta de que él tampoco quería llamar.' } },
+
+{ id:'hernan-botiquin', arco:'hernan', hilo:'hernan', espera:3, zonas:['*'], momentos:[1,2,3], requiere:{hilo:{hernan:2}}, peso:3, unaVez:true, tema:'hernan',
+  escena:{ postura:'sentado' },
+  texto:'Hernán abre un botiquín de lata con una cruz roja despintada: gasas, isodine, sal de frutas, unas pastillas sin caja. «Muéstreme los pies.»',
+  izq:{ t:'Quitarte las botas', fx:{cuerpo:8, mente:4, calor:-4}, avanza:'hernan', cura:['pies','infeccion'], confianza:{hernan:1},
+        c:'Te lava los pies en una ponchera con agua tibia, sin frotar, y los seca dedo por dedo. «Usted tiene suerte», dice. «Al último que bajé le cortaron tres.»' },
+  der:{ t:'«Estoy bien»', fx:{mente:-2}, avanza:'hernan',
+        c:'Hernán cierra el botiquín. «Eso dicen todos», dice, «hasta que ya no se pueden quitar la bota».' } },
+
+{ id:'hernan-ley', arco:'hernan', hilo:'hernan', espera:3, zonas:['risco','refugio','laguna','turbera'], momentos:[1,2,3], requiere:{hilo:{hernan:3}}, peso:3, unaVez:true, tema:'hernan',
+  escena:{ postura:'pie' },
+  texto:'Hernán señala los surcos que suben por la loma. «La ley dice que esto se protege. Pero yo no puedo sacar a una familia que lleva tres generaciones aquí. Y arriba, en la laguna…» No termina. «¿Usted ha visto algo allá arriba?»',
+  izq:{ t:'Contarle lo que has visto', fx:{mente:4}, avanza:'hernan', confianza:{hernan:1}, flag:'hernan-sabe',
+        rumor:{ persona:'ruben', confianza:-2, en:2, texto:'En el campamento se dice que el guardaparques ya sabe de la mina, y que alguien le contó.' },
+        c:'Hernán escucha con la mandíbula apretada. «Lo sé», dice al final. «Lo sé hace años.» Y se le quiebra algo en la voz.' },
+  der:{ t:'«No he visto nada»', fx:{mente:-3}, avanza:'hernan',
+        c:'«Mejor», dice. «Aquí arriba, ver cosas es peligroso.» Te das cuenta de que te lo dice como un favor.' },
+  salva:'La Ley 1930 de 2018 protege los páramos de Colombia: prohíbe la minería y la maquinaria pesada en el campo. Pero no expulsa a los campesinos: la Corte Constitucional (C-300 de 2021) mantuvo la agricultura de bajo impacto con una transición gradual.',
+  fuente:'Ley 1930 de 2018, arts. 5 y 10; Corte Constitucional, Sentencia C-300 de 2021', aprende:'ley-paramos' },
+
+{ id:'hernan-informe', arco:'hernan', hilo:'hernan', espera:3, zonas:['*'], momentos:[2,3,4], requiere:{hilo:{hernan:4}}, peso:4, unaVez:true, tema:'historia',
+  escena:{ postura:'sentado' },
+  texto:'En la caseta, mientras Hernán sale a buscar agua, ves una carpeta con el nombre de Aurora. Adentro, una hoja con sello: «Causa: accidente por exposición al frío. No se encontraron otros factores». Debajo, a lápiz, borrado a medias: «campamento».',
+  izq:{ t:'Preguntarle cuando vuelva', fx:{mente:-6}, avanza:'hernan', secreto:'informe-falso', confianza:{hernan:-1},
+        c:'Hernán se sienta en la cama y se tapa la cara. «Me dejaron una bala en el buzón», dice. «Una bala sola, sin carta. Yo tengo dos hijos.»' },
+  der:{ t:'Cerrar la carpeta', fx:{mente:-3}, avanza:'hernan',
+        c:'La dejas donde estaba. Cuando Hernán vuelve, mira la carpeta, te mira a ti, y no dice nada. Esa noche no te ofrece tinto.' } },
+
+{ id:'hernan-decide', arco:'hernan', hilo:'hernan', espera:3, zonas:['*'], momentos:[1,2,3], requiere:{hilo:{hernan:5}, secreto:'informe-falso'}, peso:4, unaVez:true, tema:'historia',
+  escena:{ postura:'pie' },
+  texto:'Hernán tiene una hoja en blanco frente a él y un esfero que no escribe. «Si corrijo el informe, me trasladan o algo peor. Si no lo corrijo, la hermana de esa muchacha sigue subiendo cada año a preguntar.»',
+  izq:{ t:'«Corríjalo. Yo firmo como testigo»', fx:{mente:8}, flag:'hernan-corrige', confianza:{hernan:2},
+        c:'Escribe toda la noche. Al amanecer te pide que firmes debajo. Tu letra se ve rara junto a la suya: la de alguien que no es de aquí y que estuvo.' },
+  der:{ t:'«Usted tiene hijos. Cuídelos»', fx:{mente:-6}, flag:'hernan-calla',
+        c:'Hernán guarda la hoja en blanco en la carpeta, junto a la otra. «Gracias», dice, y no sabes si lo dice en serio.' } },
+
+/* ---------- LEONEL, el cazador ---------- */
+{ id:'leonel-alambre', arco:'leonel', hilo:'leonel', zonas:['frailejonal','turbera','laguna'], momentos:[1,2,3], requiere:{hilo:{leonel:0}, diaMin:1}, peso:3, unaVez:true, tema:'leonel',
+  escena:{ postura:'agachado' },
+  texto:'Un venado joven tiene el cuello atrapado en un lazo de alambre amarrado a una estaca. Lleva horas ahí: el alambre le abrió la piel y patalea cada vez más despacio. Alguien puso esta trampa.',
+  izq:{ t:'Cortar el alambre', fx:{cuerpo:-4, mente:8}, avanza:'leonel', flag:'alambre-cortado',
+        prueba:{ req:{objeto:'navaja'}, p:1, bien:{ c:'La navaja tarda en morder el alambre. El venado se suelta, cae, se levanta y desaparece en el pajonal sin mirarte.' },
+                 mal:{ fx:{cuerpo:-6}, c:'Sin navaja, doblas el alambre hasta que se parte. Te abres la palma. El venado se va cojeando.' } } },
+  der:{ t:'Dejarlo: no es tu trampa', fx:{mente:-8}, avanza:'leonel',
+        c:'Te alejas. Durante mucho rato oyes el alambre tensarse contra la estaca, cada vez menos.' } },
+
+{ id:'leonel-encuentro', arco:'leonel', hilo:'leonel', espera:3, zonas:['frailejonal','turbera','laguna'], momentos:[2,3], requiere:{hilo:{leonel:1}}, peso:3, unaVez:true, tema:'leonel',
+  escena:{ postura:'sentado', fogata:true, fuego:.8 },
+  texto:'Un hombre con una escopeta de fisto y botas de caucho asa carne en un fogón de piedras. «Leonel», dice, y te ofrece un pedazo en la punta del cuchillo. «Usted no ha visto por ahí una osa con un osezno, ¿cierto?»',
+  izq:{ t:'Aceptar la carne', fx:{agua:20, calor:10, mente:2}, avanza:'leonel', confianza:{leonel:1},
+        c:'Está dura y sabe a humo. Leonel te mira comer como quien mira una inversión. «Los Guzmán pagan bien por esa osa», dice. «Mató un ternero.»' },
+  der:{ t:'Rechazarla y seguir', fx:{mente:2}, avanza:'leonel', confianza:{leonel:-1},
+        c:'Leonel sonríe con media boca. «Usted verá», dice. «Aquí arriba el orgullo no calienta.»' } },
+
+{ id:'leonel-oferta', arco:'leonel', hilo:'leonel', espera:3, zonas:['frailejonal','turbera','laguna','risco'], momentos:[1,2,3], requiere:{hilo:{leonel:2}}, peso:3, unaVez:true, tema:'leonel',
+  escena:{ postura:'pie' },
+  texto:'Leonel te alcanza en el camino. «Le hago un trato: usted me dice dónde vio huellas de la osa y le doy panela, fósforos y la mitad de lo que me paguen. Usted necesita salir de aquí, y salir cuesta.»',
+  izq:{ t:'Mandarlo para el otro lado', fx:{mente:5}, avanza:'leonel', confianza:{leonel:-2}, flag:'osa-protegida',
+        c:'Le señalas la ladera contraria, la del viento. Leonel se va silbando. No sabes cuánto tarda en darse cuenta.' },
+  der:{ t:'Decirle dónde', fx:{agua:12, mente:-10}, fosforos:3, avanza:'leonel', confianza:{leonel:2}, flag:'osa-delatada',
+        c:'Leonel te deja una panela entera y una caja de fósforos. «Así es la vida», dice. Esa noche no puedes dormir.' },
+  salva:'El oso andino, el único oso de Suramérica, está clasificado como vulnerable por la UICN. Come sobre todo plantas; el conflicto con la gente viene del ganado y los cultivos.',
+  fuente:'UICN, Lista Roja de Especies Amenazadas (Tremarctos ornatus, vulnerable; Vélez-Liendo y García-Rangel, 2017); estudio de dieta del oso andino en la Cordillera Central', aprende:'oso-vulnerable' },
+
+{ id:'leonel-lazo', arco:'leonel', hilo:'leonel', espera:3, zonas:['frailejonal','turbera','laguna'], momentos:[1,2,3], requiere:{hilo:{leonel:3}}, peso:3, unaVez:true, tema:'leonel',
+  escena:{ postura:'agachado' },
+  texto:'Un tirón seco en el tobillo. El pie se te va hacia atrás y caes de cara al pajonal. Un lazo de alambre, escondido entre las macollas, te muerde la bota.',
+  izq:{ t:'Aflojarlo despacio', fx:{cuerpo:-5, mente:-3}, avanza:'leonel',
+        c:'Tardas media hora en abrir el lazo sin cortarte. Cuando por fin sale el pie, ves otros tres lazos más adelante, en el mismo sendero de los animales.' },
+  der:{ t:'Jalar fuerte', fx:{cuerpo:-10}, estado:'torcedura', avanza:'leonel',
+        c:'El alambre aprieta más mientras más jalas. Cuando por fin se suelta, el tobillo ya está hinchado.' } },
+
+{ id:'leonel-noche', arco:'leonel', hilo:'leonel', espera:3, zonas:['*'], momentos:[4], noche:[1], requiere:{hilo:{leonel:4}}, peso:5, unaVez:true, tema:'leonel',
+  escena:{ postura:'sentado' },
+  texto:'Medianoche. Un tiro retumba en la ladera y rebota en el risco. Luego un bramido grave, que no es de vaca. Luego otro tiro. Una linterna se mueve entre los frailejones, y una voz de hombre grita «¡Por aquí bajó!»',
+  izq:{ t:'Gritar y golpear piedras para espantarla', fx:{calor:-6, mente:6}, avanza:'leonel', confianza:{leonel:-3}, flag:'osa-espantada',
+        c:'Gritas hasta quedarte sin voz. La linterna se detiene, gira hacia ti. Abajo, entre los frailejones, algo grande rompe el pajonal hacia el monte. La linterna se apaga. Leonel no te lo va a perdonar.' },
+  der:{ t:'Quedarte quieto en la oscuridad', fx:{mente:-14}, avanza:'leonel', flag:'osa-muerta',
+        c:'Un tercer tiro. Silencio. Al rato, un chillido agudo, de animal pequeño, que dura casi hasta el amanecer.' } },
+
+{ id:'leonel-cria', arco:'leonel', hilo:'leonel', espera:3, zonas:['frailejonal','turbera','laguna'], momentos:[1,2,3], requiere:{hilo:{leonel:5}, flag:'osa-muerta'}, peso:5, unaVez:true, tema:'leonel',
+  escena:{ postura:'agachado' },
+  texto:'En la hondonada hay una mancha de sangre seca y pelo negro. Debajo de un frailejón caído, un osezno del tamaño de un perro pequeño te bufa con la boca abierta. Está solo.',
+  izq:{ t:'Dejarle tu comida y alejarte', fx:{agua:-10, mente:4}, flag:'cria-sola',
+        c:'Le dejas lo que tienes y retrocedes. El osezno no se mueve. No sabes si un animal tan pequeño sobrevive sin su madre en el páramo. Probablemente no.' },
+  der:{ t:'Irte sin mirar atrás', fx:{mente:-10}, flag:'cria-sola',
+        c:'Te vas. El chillido te sigue un buen trecho. Luego el viento lo tapa.' } },
+
+{ id:'leonel-trampa', arco:'leonel', hilo:'leonel', espera:3, zonas:['frailejonal','turbera','laguna'], momentos:[1,2,3], requiere:{hilo:{leonel:5}, sinFlag:'osa-muerta'}, peso:5, unaVez:true, tema:'leonel',
+  escena:{ postura:'agachado' },
+  texto:'Gritos. Leonel está tirado en el pajonal con la pierna atrapada en uno de sus propios lazos, el que puso para la osa: un cable grueso amarrado a un frailejón. Tiene la bota negra de sangre. La escopeta quedó lejos.',
+  izq:{ t:'Soltarlo', fx:{cuerpo:-10, mente:6}, confianza:{leonel:3}, flag:'leonel-salvado',
+        c:'Te cuesta una hora y las manos rotas. Leonel no da las gracias. Recoge la escopeta, la mira, y luego la tira a la laguna. «Que la maten otros», dice, y se va cojeando hacia el valle.' },
+  der:{ t:'Dejarlo ahí', fx:{mente:-16}, flag:'leonel-dejado',
+        c:'Te alejas mientras te insulta, luego mientras te ruega. Al otro día ya no se oye nada. No vuelves a pasar por ahí.' } },
+
+/* ---------- LUCÍA, la otra viajera ---------- */
+{ id:'lucia-humo', arco:'lucia', hilo:'lucia', zonas:['*'], momentos:[2,3], requiere:{hilo:{lucia:0}, diaMin:1}, peso:3, unaVez:true, tema:'lucia',
+  escena:{ postura:'visera' },
+  texto:'Al otro lado de la hondonada sube un hilo de humo. Alguien más está aquí. Junto al humo, una figura sentada con un bulto rojo en el regazo, inmóvil.',
+  izq:{ t:'Acercarte', fx:{cuerpo:-4, calor:8, mente:8}, avanza:'lucia', confianza:{lucia:1},
+        c:'Es una mujer de unos treinta años, con chaqueta azul grisácea y un casco de moto colgado de la mochila. «Lucía», dice. Su moto también se quedó, dos lomas más allá. El bulto rojo es una urna de cerámica envuelta en un saco. «Mi papá. Quería que lo echara en la laguna.»' },
+  der:{ t:'Observarla de lejos', fx:{mente:-3}, avanza:'lucia',
+        c:'La miras un buen rato. No se mueve. Cuando la niebla vuelve a cerrar, ya no estás seguro de haber visto a alguien.' } },
+
+{ id:'lucia-agua', arco:'lucia', hilo:'lucia', espera:3, zonas:['*'], momentos:[1,2,3], requiere:{hilo:{lucia:1}}, peso:3, unaVez:true, tema:'lucia',
+  escena:{ postura:'agachado' },
+  texto:'Lucía está de rodillas en un charco de la turbera, bebiendo con las dos manos. Tiene los labios agrietados y los ojos hundidos. «No aguantaba más», dice sin levantar la cara.',
+  izq:{ t:'Darle de tu agua hervida', fx:{agua:-12, mente:6}, avanza:'lucia', confianza:{lucia:2},
+        c:'Bebe despacio, mirándote por encima del jarro. «Nadie me había dado nada desde que subí», dice. Te devuelve el jarro vacío y una barra de cereal aplastada.' },
+  der:{ t:'Decirle que la hierva, y seguir', fx:{mente:-2}, avanza:'lucia', confianza:{lucia:-1},
+        c:'«¿Con qué?», dice, y sigue bebiendo. Tiene razón. No tiene fósforos, y tú no le ofreces los tuyos.' } },
+
+{ id:'lucia-refugio', arco:'lucia', hilo:'lucia', espera:3, zonas:['refugio','frailejonal','laguna','turbera'], momentos:[4], noche:[0], requiere:{hilo:{lucia:2}}, peso:5, unaVez:true, tema:'lucia',
+  escena:{ postura:'sentado', fogata:true, fuego:.8 },
+  texto:'Lucía tapó la entrada de un hueco entre rocas con plástico y piedras, y prendió brasas adentro. «Venga, aquí sí se está caliente.» Adentro el aire es espeso y huele dulce. A ella le duele la cabeza, dice, del cansancio.',
+  izq:{ t:'Abrir la entrada y sacar las brasas', fx:{calor:-8, mente:4, cuerpo:2}, avanza:'lucia', confianza:{lucia:-1}, flag:'lucia-salvada',
+        c:'Lucía grita que estás loco, que se va a morir de frío. Arrancas el plástico. El aire helado entra como un balde de agua. A la media hora ella vomita afuera, y luego, poco a poco, se le pasa el dolor de cabeza. No te habla el resto de la noche.' },
+  der:{ t:'Meterte y dormir al calor', fx:{calor:16}, avanza:'lucia',
+        prueba:{ p:.55, bien:{ fx:{cuerpo:-12, mente:-8}, c:'Te despiertas en la madrugada con náuseas y un martillo en la cabeza. Sales a gatas. Lucía tarda mucho en despertar cuando la sacudes.' },
+                 mal:{ fx:{cuerpo:-30, mente:-15}, flag:'lucia-muerta', c:'Despiertas tirado afuera, sin saber cómo saliste, vomitando sobre el pajonal. Lucía sigue adentro. No despierta. Tiene las mejillas extrañamente rosadas.' } } },
+  salva:'Un fuego o unas brasas en un lugar cerrado (una carpa, un hueco tapado con plástico) producen monóxido de carbono, que no se ve ni se huele. Da dolor de cabeza, mareo, náuseas y confusión, y quien duerme puede morir sin llegar a sentir nada.',
+  fuente:'CDC, Carbon Monoxide Poisoning Basics; CDC, MMWR: muertes por monóxido de carbono en carpas de campamento', aprende:'monoxido' },
+
+{ id:'lucia-espectro', arco:'lucia', hilo:'lucia', espera:3, zonas:['risco','frailejonal','turbera'], momentos:[1,3], requiere:{hilo:{lucia:3}, sinFlag:'lucia-muerta'}, peso:4, unaVez:true, tema:'lucia',
+  escena:{ postura:'visera', niebla:.7 },
+  texto:'El sol bajo te da en la espalda y frente a ti hay un mar de niebla. En la niebla aparece una figura gigante, oscura, rodeada de un anillo de colores. Levantas el brazo: la figura levanta el brazo. A tu lado, Lucía no dice nada.',
+  izq:{ t:'«Es mi sombra»', fx:{mente:8}, avanza:'lucia', confianza:{lucia:1},
+        c:'Lucía levanta los brazos y junto a la tuya aparece otra figura, cada una con su propio anillo. Se ríe por primera vez. «Mi papá decía que eran los muertos del páramo.»' },
+  der:{ t:'«Hay alguien ahí»', tEngaño:'«Hay alguien ahí. Nos mira»', fx:{mente:-12}, avanza:'lucia',
+        c:'La figura te imita, pero un poco tarde. ¿O no? Cuando giras para preguntarle a Lucía si también la ve, a tu lado no hay nadie. La encuentras un rato después, sentada en una piedra, lejos. Dice que nunca se movió de ahí.' },
+  salva:'El espectro de Brocken es tu propia sombra proyectada sobre la niebla cuando el sol está a tu espalda. Se ve enorme porque la niebla está cerca, y los anillos de colores que la rodean (la «gloria») los forma la luz al pasar entre las gotitas.',
+  fuente:'OMM, Atlas Internacional de Nubes (gloria); MeteoSuiza, Gloria y espectro de Brocken', aprende:'brocken' },
+
+{ id:'lucia-laguna', arco:'lucia', hilo:'lucia', espera:3, zonas:['laguna'], momentos:[1,2,3], requiere:{hilo:{lucia:4}, sinFlag:'lucia-muerta'}, peso:5, unaVez:true, tema:'lucia',
+  escena:{ postura:'pie' },
+  texto:'Lucía llega a la orilla con la urna. Ve la espuma café de la mina, las mangueras, el plástico azul. «Él me la describía azul», dice. «Que uno veía las piedras del fondo.» Se queda con la urna apretada contra el pecho.',
+  izq:{ t:'«Échelas igual. Es su laguna»', fx:{mente:4}, avanza:'lucia', confianza:{lucia:1},
+        c:'Lucía abre la urna y la ceniza cae sobre el agua café, flota un momento, y se hunde. Reza algo que no entiendes. Cuando termina, se ve más liviana.' },
+  der:{ t:'«Busquemos agua que siga limpia»', fx:{cuerpo:-8, mente:8}, avanza:'lucia', confianza:{lucia:2}, flag:'lucia-ojo-agua',
+        c:'Caminan juntos hasta un ojo de agua en la turbera, donde nace el arroyo. Es pequeño y transparente. Lucía echa la ceniza ahí. «Así baja con el agua que está viva», dice.' } },
+
+{ id:'lucia-final', arco:'lucia', hilo:'lucia', espera:4, zonas:['*'], momentos:[0,1], requiere:{hilo:{lucia:5}, sinFlag:'lucia-muerta'}, peso:5, unaVez:true, tema:'lucia',
+  escena:{ postura:'pie', niebla:.5 },
+  texto:'Al amanecer Lucía tiene la mochila puesta. «Me voy a bajar por la quebrada. Si sigo aquí me vuelvo loca.» Afuera, la niebla está espesa. Te mira esperando algo.',
+  izq:{ t:'«Espere a que abra. Juntos»', fx:{mente:6}, confianza:{lucia:2}, flag:'lucia-espera',
+        c:'Lucía suelta la mochila. «Un día», dice. «Un día y me voy.» Esa noche te cuenta de su papá: arriero, como todos los de aquí.' },
+  der:{ t:'«Váyase. Avise abajo que estoy aquí»', fx:{mente:-4}, flag:'lucia-bajo', eco:{carta:'eco-lucia-aviso', en:6},
+        c:'Le das tu nombre y las señas de la turbera. Lucía lo repite tres veces y se pierde en la niebla, quebrada abajo.' } },
+
+{ id:'eco-lucia-aviso', forzada:true, zonas:['*'], tema:'lucia',
+  escena:{ postura:'visera', niebla:.3 },
+  texto:'Al mediodía oyes voces y cascos de mula en el camino de abajo. Dos hombres de la vereda suben con una mula ensillada. «¿Usted es el de la moto? Una muchacha bajó ayer con su nombre escrito en la mano.»',
+  izq:{ t:'Bajar con ellos', prueba:{ req:{cuerpoMin:15}, p:1, bien:{ final:'pie' }, mal:{ fx:{mente:-10}, c:'Intentas subir a la mula y no te sostienes. Los hombres prometen volver con más gente.' } } },
+  der:{ t:'«Todavía no puedo»', fx:{mente:-6},
+        c:'Los hombres se miran. Te dejan una panela y un poco de café molido y bajan sin entender nada.' } },
+
+/* ---------- LA VEREDA: la vida que sigue, según el día ---------- */
+{ id:'vereda-lotero', arco:'vereda', zonas:['turbera','laguna','frailejonal'], momentos:[1,2], requiere:{diaMin:1, diaSemana:[1,2,3,4,5]}, peso:2, unaVez:true, tema:'vereda',
+  escena:{ postura:'pie' },
+  texto:'Por la trocha sube un hombre en mula con un chaleco lleno de billetes de lotería. «¡El de la Cruz Roja, el del Tolima, juega esta noche!» Le sorprende verte, pero no tanto. «Aquí uno se encuentra de todo.»',
+  izq:{ t:'Cambiarle algo por comida', requiere:{objeto:'linterna'}, quita:'linterna', fx:{agua:14, mente:6}, fosforos:3,
+        c:'Te da tres arepas frías, una caja de fósforos y un billete de lotería «de ñapa». El número termina en 13. Lo guardas en el cuaderno sin saber por qué.',
+        sino:{ t:'Pedirle que avise abajo', fx:{mente:4},
+               prueba:{ p:.35, bien:{ deuda:{cobra:'rescate-llega', en:2}, c:'Apunta tus señas en el reverso de un billete. «Yo le digo al inspector.» Se va silbando.' },
+                        mal:{ c:'Apunta tus señas en el reverso de un billete. «Yo le digo al inspector», dice. Lo ves guardar el billete con los demás, para vender.' } } } },
+  der:{ t:'Dejarlo pasar', fx:{mente:-2},
+        c:'El hombre se encoge de hombros y sigue. Su pregón se oye un buen rato, cada vez más arriba.' } },
+
+{ id:'vereda-minga', arco:'vereda', zonas:['turbera','frailejonal','risco'], momentos:[1,2], requiere:{diaMin:1, diaSemana:6}, peso:4, unaVez:true, tema:'vereda',
+  escena:{ postura:'agachado' },
+  texto:'Sábado de minga. Diez personas de la vereda arreglan el camino de herradura que se llevó el agua: palas, piedras, una olla de sancocho en el fogón. Nadie te invita. Nadie te echa.',
+  izq:{ t:'Agarrar una pala', fx:{cuerpo:-14, agua:18, calor:10, mente:12}, flag:'minga',
+        rumor:{ persona:'abelardo', confianza:1, en:1, texto:'En la vereda se comenta que el forastero trabajó en la minga como cualquiera.' },
+        c:'Cargas piedras hasta la tarde. Al final te sirven sancocho en una totuma y alguien te da una palmada en la espalda. Por primera vez en días, alguien te llama por tu nombre.' },
+  der:{ t:'Mirar de lejos', fx:{mente:-4},
+        c:'Los ves trabajar y reírse. El olor del sancocho sube con el humo. Se te hace agua la boca y te da vergüenza.' } },
+
+{ id:'vereda-nino', arco:'vereda', zonas:['turbera','frailejonal','laguna'], momentos:[1,2,3], requiere:{diaMin:2, clima:'niebla'}, peso:4, unaVez:true, tema:'vereda',
+  escena:{ postura:'pie', niebla:.85 },
+  texto:'Gritos en la niebla: «¡Jhonatan! ¡Jhonatan!». Una mujer de la vereda corre por el pajonal con la cara desencajada. Su hijo, de siete años, salió detrás de una ternera hace tres horas.',
+  izq:{ t:'Buscarlo con ellos', fx:{cuerpo:-14, calor:-10},
+        prueba:{ p:.55, bien:{ fx:{mente:18}, rumor:{ persona:'abelardo', confianza:2, en:1, texto:'Toda la vereda sabe que fuiste tú quien encontró al niño.' },
+                               c:'Lo encuentras tú, sentado contra un frailejón, abrazado a él, con los mocos congelados. «Mi abuelo dice que si uno se pierde se queda quieto», dice. Su mamá no te suelta la mano en un buen rato.' },
+                 mal:{ fx:{mente:4}, c:'Lo encuentra un vecino, a una loma de donde buscabas tú. Estaba quieto, abrazado a un frailejón. Vuelves con las piernas destrozadas, pero el niño vive.' } } },
+  der:{ t:'No te quedan fuerzas para buscar', fx:{mente:-14},
+        c:'Los gritos se alejan. Al anochecer cesan. No sabes si lo encontraron. Esa noche cada ruido del pajonal es un niño.' },
+  salva:'A los niños se les enseña que si se pierden se queden quietos, abrazados a un árbol: quien se queda en un sitio es mucho más fácil de encontrar que quien sigue caminando. Vale también para los adultos.',
+  fuente:'Programa Hug-a-Tree and Survive (Asociación Nacional de Búsqueda y Rescate de EE. UU., NASAR; Real Policía Montada de Canadá)', aprende:'quedarse-quieto' },
+
+{ id:'vereda-turistas', arco:'vereda', zonas:['turbera','laguna','frailejonal'], momentos:[1,2,3], requiere:{diaMin:1, diaSemana:[0,6]}, peso:3, unaVez:true, tema:'vereda',
+  escena:{ postura:'pie' },
+  texto:'Dos muchachos de ciudad, en tenis y chaqueta de jean, se toman fotos junto a un frailejón. Uno arranca una hoja para llevarla de recuerdo. Están empapados y ya es tarde. «¿Por dónde es la laguna?»',
+  izq:{ t:'Devolverlos al camino', fx:{cuerpo:-8, mente:8}, huella:-1,
+        prueba:{ p:.5, bien:{ deuda:{cobra:'rescate-llega', en:2}, c:'Los acompañas hasta la trocha. Prometen avisar abajo que hay alguien varado. Uno te deja su gorro de lana y un paquete de galletas.' },
+                 mal:{ fx:{agua:8}, c:'Los acompañas hasta la trocha. Te dejan galletas y un gorro. «Ya mismo avisamos», dicen. No los vuelves a ver.' } } },
+  der:{ t:'Indicarles la laguna y seguir', fx:{mente:-4},
+        c:'Se van ladera arriba, riendo, con la luz de los celulares encendida. Esa noche hiela. No sabes qué fue de ellos.' } },
+
+{ id:'vereda-radio', arco:'vereda', zonas:['laguna','turbera','frailejonal'], momentos:[3,4], requiere:{diaMin:1}, peso:1.5, unaVez:true, tema:'vereda',
+  escena:{ postura:'sentado', fogata:true, fuego:.7 },
+  texto:'Un radio de pilas en el fogón de un arriero: «…la vía al Llano sigue cerrada por el derrumbe del kilómetro 58; las autoridades recomiendan no viajar…». El arriero escupe al fuego. «Así llevan una semana.»',
+  izq:{ t:'Quedarte a escuchar', fx:{mente:7, calor:6},
+        c:'Después de las noticias ponen carranga. El arriero tararea con los ojos cerrados. Por un rato el mundo de abajo existe otra vez.' },
+  der:{ t:'Seguir tu camino', fx:{mente:-2},
+        c:'La voz del locutor te sigue un trecho por el pajonal y luego se la lleva el viento.' } },
+
+{ id:'vereda-novena', arco:'vereda', zonas:['laguna','turbera','frailejonal'], momentos:[3,4], requiere:{mes:12}, peso:6, unaVez:true, tema:'vereda',
+  escena:{ postura:'sentado', fogata:true, fuego:1 },
+  texto:'Diciembre. En una casa del borde rezan la novena de aguinaldos: una pesebrera con musgo del páramo, velas, natilla en una bandeja de lata, buñuelos. Cantan «Tutaina» desafinados. Te ven en la puerta.',
+  izq:{ t:'Entrar y cantar con ellos', fx:{mente:16, calor:12, agua:15},
+        c:'Te dan un buñuelo caliente y un pedazo de natilla. No te sabes la letra, pero la tarareas. Una niña te presta su pandereta. Afuera hiela; adentro huele a canela.' },
+  der:{ t:'Quedarte afuera, mirando', fx:{mente:-6, calor:-4},
+        c:'Ves las velas por la ventana. Piensas en tu casa, en otras novenas. Te vas antes de que nadie salga.' } },
+
+{ id:'vereda-velorio', arco:'vereda', zonas:['turbera','frailejonal','laguna'], momentos:[3,4], requiere:{diaMin:3}, peso:2, unaVez:true, tema:'vereda',
+  escena:{ postura:'sentado', fogata:true, fuego:.8 },
+  texto:'En una casa de la vereda velan a un viejo arriero. El ataúd está sobre dos sillas, rodeado de velas. Hay café, aguardiente, pan, y mujeres que rezan el rosario. Te ofrecen un tinto sin preguntar quién eres.',
+  izq:{ t:'Quedarte al velorio', fx:{mente:8, calor:10, agua:10},
+        c:'Los hombres hablan del muerto: que de niño veía nieve en el cerro todo el año, y que ahora ni en diciembre. «El páramo se está quedando sin techo», decía. Nadie se ríe.' },
+  der:{ t:'Dar el pésame e irte', fx:{mente:2, calor:4},
+        c:'La viuda te aprieta la mano con las dos suyas. Están heladas.' } },
+
+{ id:'vereda-quincena', arco:'vereda', zonas:['laguna'], momentos:[3,4], requiere:{flag:'mineros-visto', diaMes:[14,16]}, peso:5, unaVez:true, tema:'mineros',
+  escena:{ postura:'pie', ilustracion:'campamento-noche' },
+  texto:'Día de pago en el campamento. El sobre del patrón llega con la mitad de lo prometido. Rubén cuenta los billetes dos veces. Wilson no dice nada. Uno de los hombres de abajo saca una navaja «para que nadie se confunda».',
+  izq:{ t:'Meterte entre ellos', fx:{cuerpo:-12, mente:4}, confianza:{ruben:1, wilson:1},
+        prueba:{ p:.6, bien:{ c:'Te pones en medio con las manos abiertas. El hombre de la navaja te mira, se ríe y la guarda. «Otro día», dice.' },
+                 mal:{ estado:'infeccion', fx:{cuerpo:-10}, c:'La navaja te abre el antebrazo antes de que nadie entienda qué pasó. Yesenia te venda con un trapo. El hombre se va sin dejar de reírse.' } } },
+  der:{ t:'Alejarte de la carpa', fx:{mente:-6}, confianza:{wilson:-1},
+        c:'Desde lejos oyes los gritos y luego nada. Al otro día Wilson tiene el labio partido y no te mira.' } },
+
+/* ---------- LO COTIDIANO: el cuerpo y las cosas se gastan ---------- */
+{ id:'cot-cordon', zonas:['*'], momentos:[0,1,2], requiere:{diaMin:2}, peso:1, unaVez:true, tema:'cotidiano',
+  escena:{ postura:'agachado' },
+  texto:'El cordón de la bota izquierda se revienta con un chasquido. La bota floja te baila en el pie y a cada paso entra barro.',
+  izq:{ t:'Amarrarla con lo que tengas', requiere:{objeto:'cuerda'}, fx:{mente:3},
+        c:'Cortas un tramo de cuerda y la amarras en cruz. Aguanta.',
+        sino:{ t:'Trenzar un cordón de pajonal', fx:{cuerpo:-3, mente:4}, c:'Tres hojas de pajonal trenzadas, como te enseñó tu abuela con el fique. Aguanta medio día y hay que volver a hacerlo.' } },
+  der:{ t:'Seguir con la bota floja', fx:{cuerpo:-4}, estado:'pies',
+        c:'Al mediodía tienes la media empapada y una ampolla del tamaño de una moneda.' } },
+
+{ id:'cot-fosforos', zonas:['*'], momentos:[1,2,3], requiere:{clima:['llovizna','granizo'], fosforosMin:2}, peso:2, unaVez:true, tema:'fuego',
+  escena:{ postura:'agachado', lluvia:1 },
+  texto:'Metes la mano en el bolsillo y la caja de fósforos está blanda. El agua se filtró por la chaqueta. Los palitos están húmedos.',
+  izq:{ t:'Secarlos contra el pecho', fx:{calor:-4, mente:3}, fosforos:-1,
+        c:'Los pones dentro de la camiseta, contra la piel, uno por uno. Pierdes uno que se deshace. Los demás, tal vez.' },
+  der:{ t:'Probar uno ya', fx:{mente:-5}, fosforos:-2,
+        c:'El primero se parte. El segundo suelta la cabeza sin prender. Guardas los que quedan con rabia.' } },
+
+{ id:'cot-ratones', zonas:['*'], momentos:[4], noche:[1,2], requiere:{objeto:'chocolatina'}, peso:2, unaVez:true, tema:'noche',
+  escena:{ postura:'dormir' },
+  texto:'Un roer menudo, insistente, junto a tu cabeza. Algo se mueve dentro de la mochila.',
+  izq:{ t:'Levantarte y colgar la mochila de una roca', fx:{calor:-5},
+        c:'Sacudes la mochila: salen dos ratones de páramo, gordos, y desaparecen. La chocolatina tiene una esquina mordida. La cuelgas lejos del suelo.' },
+  der:{ t:'Taparte la cabeza y seguir', quita:'chocolatina', fx:{mente:-4},
+        c:'En la mañana el papel de la chocolatina está hecho trizas. Solo queda el olor.' } },
+
+{ id:'cot-celular', zonas:['*'], momentos:[0,1], requiere:{objeto:'celular', diaMin:1}, peso:1.5, unaVez:true, tema:'cotidiano',
+  escena:{ postura:'pie' },
+  texto:'Anoche el celular tenía 60 % de batería. Esta madrugada, con la escarcha, está muerto. No prende.',
+  izq:{ t:'Calentarlo en la axila', fx:{calor:-2, mente:5},
+        c:'Lo tienes una hora contra el cuerpo. Prende: 52 %. Sigue sin señal. Pero ver la foto de fondo de pantalla te devuelve algo.' },
+  der:{ t:'Darlo por perdido', fx:{mente:-5},
+        c:'Lo guardas en el fondo de la mochila. Un pedazo de vidrio muerto.' },
+  salva:'Los celulares están hechos para funcionar entre 0 y 35 °C. Con más frío la batería dura menos y el teléfono puede apagarse, pero se recupera al calentarse: llevarlo pegado al cuerpo ayuda.',
+  fuente:'Apple, Si tu iPhone o iPad se calienta o se enfría demasiado (soporte técnico)', aprende:'celular-frio' },
+
+{ id:'cot-labios', zonas:['risco','laguna','turbera'], momentos:[2,3], requiere:{clima:'despejado', diaMin:2}, peso:1.5, unaVez:true, tema:'cotidiano',
+  escena:{ postura:'pie' },
+  texto:'Te sangran los labios cuando hablas solo. Tienes la nariz pelada y las orejas te arden, aunque hace frío. El sol aquí arriba muerde.',
+  izq:{ t:'Taparte la cara con la bufanda', fx:{calor:2, mente:2},
+        c:'Respiras tu propio aliento húmedo contra la tela. Se te escarcha la bufanda, pero la cara deja de arder.' },
+  der:{ t:'Untarte barro en la nariz', fx:{mente:-2},
+        c:'El barro se seca y se agrieta en una hora. Pareces una máscara. Algo protege.' },
+  salva:'La radiación ultravioleta aumenta alrededor de un 10 % por cada 1.000 m de altura: en un páramo a 3.800 m te quemas aunque haga frío.',
+  fuente:'OMS, Radiación ultravioleta: preguntas frecuentes', aprende:'sol-altura' },
+
+{ id:'cot-muela', zonas:['*'], momentos:[4], noche:[1], requiere:{diaMin:2}, peso:1, unaVez:true, tema:'noche',
+  escena:{ postura:'sentado' },
+  texto:'Una muela de abajo empieza a latir con el frío. Primero un pinchazo, luego un martillo que te sube hasta el oído. No hay nada que hacer y toda la noche por delante.',
+  izq:{ t:'Morder un trapo y aguantar', fx:{mente:-6, cuerpo:-3},
+        c:'Cuentas hasta mil, varias veces. Al amanecer el dolor afloja, como si también estuviera cansado.' },
+  der:{ t:'Ponerte agua helada en la boca', fx:{mente:-3, calor:-3},
+        c:'El frío duerme el dolor un minuto y luego lo despierta peor. Lo repites toda la noche.' } },
+
+{ id:'cot-despertar', zonas:['*'], momentos:[0], requiere:{diaMin:3}, peso:1, unaVez:true, tema:'cotidiano',
+  escena:{ postura:'dormir' },
+  texto:'Abres los ojos y no sabes dónde estás. Por un segundo crees que estás en tu cama, que la luz gris es la ventana de tu cuarto. Luego el frío te recuerda todo de una vez.',
+  izq:{ t:'Decir en voz alta dónde estás', fx:{mente:5},
+        c:'«Páramo. Día {viajero}… no, día…» Te ríes de ti mismo. Lo dices bien la segunda vez. Ordenar las palabras ordena la cabeza.' },
+  der:{ t:'Cerrar los ojos otra vez', fx:{mente:-4, calor:-3},
+        c:'Intentas volver a la cama de tu cuarto. No vuelves.' } },
+
+{ id:'cot-antojo', zonas:['*'], momentos:[1,2,3], requiere:{diaMin:2, aguaMax:50}, peso:1, unaVez:true, tema:'cotidiano',
+  escena:{ postura:'sentado' },
+  texto:'De pronto lo hueles, aunque no está: una arepa de maíz en el budare, con mantequilla y sal, y un tinto en pocillo de peltre. Se te hace agua la boca hasta dolerte.',
+  izq:{ t:'Pensar en eso con calma', fx:{mente:4, agua:-2},
+        c:'Te sientas y lo imaginas todo, despacio: la arepa, quién la hace, la mesa. Duele un poco, pero también acompaña.' },
+  der:{ t:'Quitártelo de la cabeza', fx:{mente:-3},
+        c:'Te pones de pie de un salto y sigues. El olor te persigue el resto del día.' } },
+
+{ id:'cot-cumpleanos', zonas:['*'], momentos:[0,1], requiere:{diaMin:2}, peso:.4, unaVez:true, tema:'cotidiano',
+  escena:{ postura:'pie' },
+  texto:'Al ver la fecha en el celular caes en la cuenta: hoy cumples años. Nadie lo sabe. En tu casa ya habrían llamado tres veces.',
+  izq:{ t:'Celebrarlo con un fósforo', requiere:{fosforosMin:2}, fosforos:-1, fx:{mente:10},
+        c:'Prendes un fósforo, solo uno, y lo soplas antes de que se apague solo. Pides un deseo. Es fácil saber cuál.',
+        sino:{ t:'Cantarte el cumpleaños', fx:{mente:6}, c:'Te lo cantas bajito, desafinado, completo. El viento se lleva la mitad. Te ríes y lloras al mismo tiempo.' } },
+  der:{ t:'Que sea un día más', fx:{mente:-6},
+        c:'No lo dices en voz alta. El día pasa como los otros, solo que pesa más.' } },
+
+{ id:'cot-piedra', zonas:['*'], momentos:[1,2,3], requiere:{diaMin:1}, peso:1, unaVez:true, tema:'cotidiano',
+  escena:{ postura:'cojear' },
+  texto:'Llevas horas con una molestia en el talón. Cuando por fin te quitas la bota sale una piedrita del tamaño de una lenteja, y debajo, la media roja.',
+  izq:{ t:'Limpiarte y vendar con tela', fx:{cuerpo:-2, mente:2},
+        c:'Te lavas el talón con agua helada y lo envuelves con un pedazo de camiseta. Arde. Pero está limpio.' },
+  der:{ t:'Ponerte la bota y seguir', fx:{cuerpo:-3}, estado:'infeccion',
+        c:'No quieres perder la luz. La herida queda adentro, húmeda y caliente, todo el día.' } }
 ];
 
 // Pinturas ya hechas que también sirven para otras cartas de la misma persona o el mismo lugar,
 // mientras llegan las propias (docs/PROMPTS-TANDA-7.md). Una carta con pintura propia no se toca.
 const PINTURA_PRESTADA = {
+  'eco-daniela-carta':'momento-wilson', 'leonel-encuentro':'momento-venado', 'vereda-quincena':'momento-patron',
+  'lucia-espectro':'momento-acompanante',
   'abelardo-ruta':'momento-abelardo', 'abelardo-se-va':'momento-abelardo', 'abelardo-lazo':'momento-abelardo',
   'abelardo-aurora':'momento-abelardo-fuego',
   'matilde-vuelve':'momento-matilde', 'matilde-informe':'momento-cartas', 'matilde-decidir':'momento-cruz',
@@ -1507,3 +1928,53 @@ const PINTURA_PRESTADA = {
   'eco-carta-casa':'momento-cuaderno', 'eco-restos-sueno':'momento-restos', 'eco-perro-espantado':'momento-perro-noche'
 };
 CARTAS.forEach(c=>{ const p=PINTURA_PRESTADA[c.id]; if(p && !(c.escena&&c.escena.ilustracion)) c.escena=Object.assign({}, c.escena, { ilustracion:p }); });
+
+// Las cartas que vuelven no se cuentan igual dos veces (Juego.texto): la segunda vez sale la
+// primera variante, la tercera la segunda, y luego vuelve a empezar. Solo cambia lo que se lee;
+// las opciones y sus efectos son los mismos.
+const VARIANTES = {
+  'noche-generica':[
+    { texto:'Oscurece sin aviso, como si alguien apagara el páramo. El frío sube del suelo antes que la noche baje del cielo. No hay fuego.',
+      der:{ c:'Das vueltas alrededor de una piedra que ya no ves. Al alba tienes las piernas de trapo y la piedra sigue ahí.' } },
+    { texto:'Otra noche sin fuego. Ya conoces el orden: primero las manos, después los pies, después la cabeza que empieza a decir tonterías.',
+      izq:{ c:'Buscas a tientas lo que arda. Las manos ya no distinguen el pajonal seco del mojado.' } }
+  ],
+  'descanso':[
+    { texto:'Te sientas sin decidirlo. Las rodillas se doblaron solas. El cuerpo dice basta antes que tú.' },
+    { texto:'Te tiemblan los muslos como a un caballo cansado. Hasta abrir la mochila cuesta.',
+      izq:{ c:'Apoyas la espalda en el lado del viento de una roca y te quedas quieto. Respiras. Cuentas tus dedos. Están todos.' } }
+  ],
+  'buscar-leña':[
+    { texto:'Necesitas algo que arda. Entre las macollas hay ramitas de chite y de romero de páramo, delgadas como dedos, y raíces viejas que el agua descubrió.',
+      izq:{ c:'Juntas palito por palito, con las rodillas mojadas. El atado es pequeño, pero es tuyo y no le costó nada al páramo.' } },
+    { texto:'El fuego de anoche se comió toda la leña. Otra vez de rodillas, buscando lo que el páramo esconde.' }
+  ],
+  'tarde-fuego-o-caminar':[
+    { texto:'La luz se pone naranja y las sombras de los frailejones se estiran como gente. Queda poco día. Fuego aquí, o la última luz para avanzar.' },
+    { texto:'Las nubes del valle se tiñen de rosado. En el páramo eso significa una cosa: en una hora vas a tiritar.' }
+  ],
+  'noche-alba':[
+    { texto:'Un pájaro canta antes de que haya luz. Uno solo, insistente. Después el gris va subiendo por detrás de la cordillera.' },
+    { texto:'La escarcha cubre la mochila como azúcar. El cielo pasa de negro a azul tinta. Sobreviviste otra noche.' }
+  ],
+  'noche-ruidos':[
+    { texto:'Medianoche. Una piedra rueda ladera abajo. Luego otra. Algo camina despacio, pesado, a unos metros, y se detiene cuando tú contienes el aire.' }
+  ],
+  'buscar-agua':[
+    { texto:'La sed ya no es una idea: es la lengua de cartón, la cabeza que late. Entre el musgo brilla un hilo de agua que baja hacia un pozo.' }
+  ],
+  'cuaderno-escribir':[
+    { texto:'El cuaderno pesa en la mochila. Lo abres en la última hoja escrita. La letra de ayer ya no parece tuya.' },
+    { texto:'Escribir se volvió costumbre, como hervir el agua. El lápiz está cada vez más corto.' }
+  ],
+  'agua-hervir-fuego':[
+    { texto:'El fuego aguanta. Pones el jarro entre las piedras y miras el agua hasta que tiembla, hasta que suben las primeras burbujas.' }
+  ],
+  'laguna-agua-clara':[
+    { texto:'En la orilla, el agua es tan clara que ves tus propias manos en el fondo. Te dan ganas de meter la cara entera.' }
+  ],
+  'encrucijada-niebla':[
+    { texto:'Un viento de abajo rompe la niebla en jirones. Por un momento ves dos cosas: el brillo de la laguna abajo, la cresta del risco arriba.' }
+  ]
+};
+CARTAS.forEach(c=>{ if(VARIANTES[c.id]) c.variantes=VARIANTES[c.id]; });

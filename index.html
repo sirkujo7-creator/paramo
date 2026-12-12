@@ -301,6 +301,7 @@
     *,*::before,*::after{animation:none!important;transition:none!important}
     .chispa,.racha,.vaho circle,.humo{opacity:0!important}
   }
+  .fecha{font-style:italic;opacity:.75;font-size:.92em;margin-top:2px}
 </style>
 </head>
 <body>
@@ -443,7 +444,7 @@ let momentoVisto=null;
 function anunciarMomento(){
   const k=S().dia+'-'+S().m; if(k===momentoVisto) return; const primero=momentoVisto===null; momentoVisto=k;
   if(primero && !recien()) return;
-  const h=$('hora'); h.innerHTML=`<small>Día ${S().dia}</small>${Juego.momentoNombre()}`;
+  const h=$('hora'); h.innerHTML=`<small>Día ${S().dia} · ${Juego.fechaTexto().split(' de ').slice(0,2).join(' de ')}</small>${Juego.momentoNombre()}`;
   h.classList.remove('ver'); void h.offsetWidth; h.classList.add('ver');
 }
 // lo que una consecuencia le hace al cuerpo, sentido en la pantalla
@@ -497,10 +498,12 @@ const SELLO={
 };
 const TEMA_SELLO={agua:'agua',fuego:'fuego',frio:'frio',noche:'noche',perro:'pata',oso:'pata',jauria:'pata',
   historia:'persona',mineros:'persona',abelardo:'persona',acompanante:'persona',rescate:'persona',
-  orientacion:'brujula',salida:'brujula',estado:'peligro',peligro:'peligro',cansancio:'frio',moto:'moto',comida:'comida'};
+  orientacion:'brujula',salida:'brujula',estado:'peligro',peligro:'peligro',cansancio:'frio',moto:'moto',comida:'comida',
+  guzman:'persona',hernan:'persona',leonel:'persona',lucia:'persona',vereda:'persona',cotidiano:'rombo'};
 const TITULAR={agua:'El agua',fuego:'El fuego',frio:'El frío',noche:'La noche',perro:'El perro',oso:'El oso',jauria:'Los perros',
   historia:'Alguien',mineros:'Los mineros',abelardo:'Don Abelardo',acompanante:'Quien te acompaña',rescate:'Una señal',
-  orientacion:'El camino',salida:'La salida',estado:'Tu cuerpo',cansancio:'El cansancio',peligro:'Peligro',moto:'La moto',comida:'La comida',contemplar:'El páramo'};
+  orientacion:'El camino',salida:'La salida',estado:'Tu cuerpo',cansancio:'El cansancio',peligro:'Peligro',moto:'La moto',comida:'La comida',contemplar:'El páramo',
+  guzman:'Los Guzmán',hernan:'El guardaparques',leonel:'El cazador',lucia:'Otra viajera',vereda:'La vereda',cotidiano:'Lo de cada día'};
 function sello(n){ $('selloIco').innerHTML=SELLO[n]||SELLO.rombo; }
 // las dos salidas de la carta, escritas bajo el mazo (no son botones: se desliza)
 function pistas(izq,der){ $('pistas').innerHTML = izq==null ? '' :
@@ -558,7 +561,10 @@ function inicio(){
        ${Object.keys(C.sabe).length?` La cadena ya sabe ${Object.keys(C.sabe).length} cosa${Object.keys(C.sabe).length>1?'s':''} sobre este lugar.`:''}
        ${C.huella?` El páramo todavía recuerda lo que le hicieron.`:''}</p>`
     : '';
+  const cuando=Juego.fechaTexto(1), temp=S().mundo.temporada==='lluvias'?'temporada de lluvias':'temporada seca';
+  const hace=ult&&ult.fecha?Math.round((Juego.fecha(1)-new Date(ult.fecha+'T12:00:00'))/(30.4*864e5)):0;
   panel(`<p><strong>Viajero ${S().viajero}</strong></p>
+    <p class="fecha">${cuando[0].toUpperCase()+cuando.slice(1)} · ${temp}${hace?` · ${hace} meses después del viajero ${ult.viajero}`:''}</p>
     <p style="margin-top:6px">Tomaste una trocha por el páramo para cruzar la cordillera antes de que cerraran la vía. Nadie sabe que elegiste esta ruta. Al caer la tarde la moto se apagó en una turbera, a 3.800 m, sin señal. La noche te encontró ahí.</p>
     ${antes}<button class="btn" id="empezar">Amanecer</button>`);
   $('empezar').onclick=()=>pintarCarta(true);
@@ -567,10 +573,10 @@ function inicio(){
 /* ---------- cartas ---------- */
 // la música solo entra en los momentos que importan; lo demás es viento y silencio
 const MUSICA_CARTA={
-  tension:['osa-cruza','osa-cria','perro-osa','jauria-acecha','jauria-mordida','eco-carne-olor','mineros-patron-frente','mineros-patron-carpa','mineros-canaleta','clima-rayos','niebla-perdida','eco-yesenia-quema'],
-  encuentro:['abelardo-encuentro','perro-acerca','matilde-llega','osa-se-va','rescate-llega','eco-abelardo-panela','eco-patos-vuelven','eco-matilde-foto','eco-perro-cerca'],
-  cuaderno:['restos-viajero','frailejonal-carpa','cuaderno-escribir','matilde-cartas','matilde-informe','recuerdo-piedras','recuerdo-puerta','wilson-la-vio','abelardo-aurora','mineros-yesenia-noche','eco-hoja-quemada','eco-carta-casa','eco-restos-sueno','eco-ruben-carpa','eco-matilde-mira'],
-  despedida:['perro-despedida','perro-hambre','abelardo-se-va','mineros-wilson-irse','aurora-lugar','cruz-matilde','matilde-decidir','risco-bajar','risco-bajar-ruta','eco-matilde-baja','eco-perro-espantado']
+  tension:['osa-cruza','osa-cria','perro-osa','jauria-acecha','jauria-mordida','eco-carne-olor','mineros-patron-frente','mineros-patron-carpa','mineros-canaleta','clima-rayos','niebla-perdida','eco-yesenia-quema','guzman-quema','leonel-noche','lucia-refugio','vereda-nino','vereda-quincena'],
+  encuentro:['abelardo-encuentro','perro-acerca','matilde-llega','osa-se-va','rescate-llega','eco-abelardo-panela','eco-patos-vuelven','eco-matilde-foto','eco-perro-cerca','lucia-humo','guzman-finca','hernan-caseta','eco-daniela-carta','eco-lucia-aviso','vereda-novena','vereda-minga'],
+  cuaderno:['restos-viajero','frailejonal-carpa','cuaderno-escribir','matilde-cartas','matilde-informe','recuerdo-piedras','recuerdo-puerta','wilson-la-vio','abelardo-aurora','mineros-yesenia-noche','eco-hoja-quemada','eco-carta-casa','eco-restos-sueno','eco-ruben-carpa','eco-matilde-mira','hernan-informe','hernan-decide','lucia-espectro'],
+  despedida:['perro-despedida','perro-hambre','abelardo-se-va','mineros-wilson-irse','aurora-lugar','cruz-matilde','matilde-decidir','risco-bajar','risco-bajar-ruta','eco-matilde-baja','eco-perro-espantado','leonel-cria','lucia-laguna','lucia-final','guzman-caballo','vereda-velorio']
 };
 function musicaDe(c){
   for(const k in MUSICA_CARTA) if(MUSICA_CARTA[k].includes(c.id)) return k;
@@ -594,7 +600,7 @@ function pintarCarta(transicion){
   $('ecoOrigen').innerHTML=eco?`Día ${eco.dia} · ${eco.momento}<span>elegiste «${eco.t}»</span>`:'';
   clearTimeout(tSello); tSello=setTimeout(()=>{ mazo.classList.remove('espera'); Sonido.aviso(!!eco); }, transicion?2400:1300);
   anunciarMomento();
-  const tx=Juego.rellenar(c.texto);
+  const tx=Juego.texto(c);
   $('quien').textContent=rotuloLugar(); $('texto').textContent=tx; carta.classList.toggle('larga',tx.length>220);
   temaVisto=TEMA_SELLO[c.tema]; sello(temaVisto); $('opcion').style.opacity=0; $('cuerpoCarta').style.opacity=1;
   pistas(Juego.etiqueta(c,'izq'), Juego.etiqueta(c,'der'));
@@ -727,7 +733,7 @@ function cerrado(){
   pintarBarras(); pintarDia();
   panel(`<p><strong>Termina el día ${S().dia-1}.</strong></p>
     <p style="margin-top:6px">${S().mundo.fuego>0?'Las brasas siguen vivas.':'La noche sigue afuera.'} El páramo te espera mañana.</p>
-    <p class="cadena">En Páramo se vive un día por día: el día ${S().dia} se abre mañana, a medianoche${faltan()}. Tu partida queda guardada.</p>
+    <p class="cadena">En Páramo se vive un día por día: el día ${S().dia} (${Juego.fechaTexto()}) se abre mañana, a medianoche${faltan()}. Tu partida queda guardada.</p>
     ${/[?&]prueba/.test(location.search)?'<button class="btn" id="seguirDia">Seguir (modo prueba)</button>':''}`);
   const b=$('seguirDia'); if(b) b.onclick=()=>{ Juego.abrirDia(); pintarCarta(true); };
 }
@@ -885,6 +891,16 @@ pintarBarras(); pintarDia();
 // detrás de la portada ya queda listo el estado actual
 if(S().fin) finPartida(); else if(recien()) inicio(); else pintarCarta(false);
 if(!/[?&]prueba/.test(location.search)) portada();
+
+/* ---------- sin internet: después de arrancar, el teléfono guarda todo el juego ---------- */
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>
+    setTimeout(async()=>{ try{
+      const lista=(await (await fetch('offline.json',{cache:'no-store'})).json()).archivos;
+      const c=await caches.open('paramo-v1');
+      for(const f of lista){ if(!(await c.match(f,{ignoreSearch:true}))) await c.add(f).catch(()=>{}); }   // de a uno: no ahoga la red
+    }catch(e){} }, 4000)).catch(()=>{});
+}
 </script>
 </body>
 </html>

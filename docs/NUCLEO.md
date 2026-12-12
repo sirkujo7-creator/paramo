@@ -163,3 +163,19 @@ La música no es constante: suena solo en los momentos clave y el resto es vient
 | `muerte` / `final` | Fin de la partida | Quena que se apaga / huayno con bombo y rasgueo |
 
 Qué carta lleva qué pieza: `MUSICA_CARTA` en `index.html` (las cartas con página de Aurora van solas a `cuaderno`).
+
+## Arcos, calendario y variantes (12 de diciembre de 2026)
+
+Pedido del dueño: que cada partida sea distinta y diversa, como en Reigns, pero cronológicamente estable.
+
+- **Arcos que se sortean:** al nacer, cada partida sortea de 2 a 3 arcos (`ARCOS` en `js/juego.js`): **los Guzmán** (la quema, la cosecha, el aguardiente, la carta de Daniela para Wilson, el incendio del frailejonal, el silencio que piden, el caballo del domingo), **Hernán** (la caseta, el radio que puede llamar al rescate, el botiquín, la Ley de páramos, el informe falso de Aurora, corregirlo o no), **Leonel** (el venado en el lazo de alambre, la carne, el trato por la osa, el lazo que te muerde, la noche de la cacería, el osezno solo o el cazador atrapado en su propia trampa), **Lucía** (la urna de su papá, el agua del charco, el hueco tapado con brasas y el monóxido, el espectro de Brocken, la ceniza en la laguna, bajar sola o esperar) y **la vereda** (el lotero en mula, la minga del sábado, el niño perdido en la niebla, los turistas del fin de semana, la radio, la novena en diciembre, el velorio, el día de pago en el campamento). Una carta con `arco:'x'` solo existe si su arco salió. Los hilos centrales (Aurora, mineros, perro, Abelardo, Matilde) están siempre.
+- **Orden estable:** dentro de un arco los pasos van en orden (`hilo`), y cada paso espera `espera` momentos desde el anterior (`S.hiloT`), para que la historia respire y nunca se adelante.
+- **Calendario:** cada viajero llega en una fecha (`S.llegada`): el primero en 2025, los siguientes de 3 a 14 meses después del anterior; el tiempo de la cadena solo avanza. El mes decide la temporada (régimen bimodal del IDEAM). Condiciones nuevas: `diaSemana` (0 domingo … 6 sábado), `mes` (1–12), `diaMes:[desde, hasta]`, `arco`. La minga es el sábado, el caballo de los Guzmán el domingo de mercado, la novena en diciembre, el pago del campamento a mitad de mes. La fecha se ve al empezar, en cada momento y al cerrar el día.
+- **Variantes:** las cartas que se repiten (noche sin fuego, descanso, leña, agua, alba…) tienen otras caras en `VARIANTES` (`js/datos/cartas.js`); `Juego.texto(c)` las alterna. Mismas opciones y efectos; solo cambia lo que se lee y, si se da, la consecuencia.
+- **Lo cotidiano** (`cot-*`): cordón roto, fósforos mojados, ratones, celular muerto de frío, labios quemados, muela, despertar sin saber dónde, antojo, cumpleaños, piedra en la bota. Pequeñas, sin pintura propia.
+- **Medido (300 partidas simuladas, jugador con criterio):** las cartas que dos partidas comparten bajaron del 40 % al 31 % (índice de Jaccard), los primeros cinco momentos son distintos en casi todas las partidas y la repetición dentro de una misma partida bajó. 211 cartas en total. Simulación: `div.js` en el espacio de trabajo; prueba de todas las cartas nuevas con las dos opciones y todas sus variantes, sin errores.
+- **Pinturas:** `docs/PROMPTS-TANDA-10.md` (una hoja de personajes nuevos y 20 momentos).
+
+## Sin internet
+
+`sw.js` responde desde la caché y actualiza por detrás; `offline.json` (generado con `python3 herramientas/offline.py`) lista lo que la página guarda al arrancar. Después de abrir el juego una vez con señal, funciona en modo avión. **Correr `herramientas/offline.py` cada vez que se agregue arte.**

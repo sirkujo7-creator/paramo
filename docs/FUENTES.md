@@ -97,3 +97,16 @@ Cada dato de supervivencia, salud, botánica o mecánica que aparece en una cart
 | La Ley 1930 de 2018 declara los páramos ecosistemas estratégicos y ordena un programa de sustitución de la minería que quede dentro del páramo delimitado | Ley 1930 de 2018; Ministerio de Ambiente (concepto); Resolución 1468 de 2021 |
 | En noches despejadas y quietas, la temperatura más baja llega cerca del amanecer, porque el suelo sigue perdiendo calor toda la noche | Servicio Meteorológico de EE. UU. (NWS); Universidad de Wisconsin (SSEC) |
 
+
+## Arcos que se sortean (12 de diciembre de 2026)
+
+| Dato | Fuente |
+| --- | --- |
+| Régimen de lluvias bimodal en la región Andina: temporadas de lluvias de marzo a mayo y de septiembre a noviembre (la segunda, más intensa); menos lluvia de diciembre a febrero y a mitad de año. El juego decide la temporada por el mes de llegada | IDEAM, boletines de predicción climática y comunicados de temporada seca y de lluvias |
+| El alcohol da sensación de calor pero frena el temblor (la producción de calor) y embota el juicio; la evidencia sobre la pérdida de calor por la piel es contradictoria (la revisión de 1994 atribuye el efecto sobre todo al temblor deprimido por hipoglucemia). Ninguna fuente lo recomienda contra el frío | Kalant y Lê (1983), *Effects of ethanol on thermoregulation*, Pharmacology & Therapeutics (PubMed 6144116); Freund y otros (1994), revisión sobre alcohol y termorregulación en el frío, Journal of Wilderness Medicine |
+| Ley de páramos: prohíbe la minería y el uso de maquinaria pesada en actividades agropecuarias; permite continuar la agricultura de bajo impacto con una transición gradual y diferenciada. La Corte mantuvo esa excepción porque una prohibición total sería regresiva | Ley 1930 de 2018, arts. 5 y 10; Corte Constitucional, Sentencia C-300 de 2021 |
+| Oso andino (*Tremarctos ornatus*): vulnerable en la Lista Roja de la UICN | UICN, Lista Roja (Vélez-Liendo y García-Rangel, 2017) |
+| Fuego o brasas en un espacio cerrado: monóxido de carbono, sin color ni olor; dolor de cabeza, mareo, náuseas, confusión; quien duerme o bebió puede morir sin síntomas; nunca estufas, braseros ni carbón dentro de carpas o refugios cerrados | CDC, *Carbon Monoxide Poisoning Basics*; CDC, MMWR 48(32), muertes por CO en carpas de campamento |
+| Espectro de Brocken: la sombra del observador sobre la niebla con el sol a la espalda; se ve enorme por perspectiva; los anillos de colores (gloria) se forman por difracción en las gotitas, centrados en el punto opuesto al sol | OMM, Atlas Internacional de Nubes (gloria); MeteoSuiza, *Gloria y espectro de Brocken* |
+| Si te pierdes, quédate en un sitio («abraza un árbol»): quien se queda quieto es más fácil de encontrar; dirigido a niños de 5 a 12 años, vale para cualquiera | Programa *Hug-a-Tree and Survive* (NASAR; Real Policía Montada de Canadá) |
+| Los celulares (iPhone) están hechos para funcionar entre 0 y 35 °C; con frío la batería dura menos y el equipo puede apagarse, pero se recupera al calentarse | Apple, soporte técnico: *Si tu iPhone o iPad se calienta o se enfría demasiado* |

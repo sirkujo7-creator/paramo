@@ -20,7 +20,34 @@ let S = null, C = null;   // S: la partida; C: la cadena de viajeros (lo que se 
 function leer(k){ try{ const t=localStorage.getItem(k); return t?JSON.parse(t):null; }catch(e){ return null; } }
 function escribir(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 function guardar(){ escribir(CLAVE_PARTIDA,S); escribir(CLAVE_CADENA,C); }
-function cadenaNueva(){ return { n:0, sabe:{}, paginas:[], huella:0, restos:null, historia:[], secretos:{}, confianza:{} }; }
+function cadenaNueva(){ return { n:0, sabe:{}, paginas:[], huella:0, restos:null, historia:[], secretos:{}, confianza:{}, fecha:null }; }
+
+/* ---------------- el calendario de la cadena ----------------
+   Cada viajero llega en una fecha: el primero, un día cualquiera de 2025; los siguientes, de tres a
+   catorce meses después del anterior. El tiempo de la cadena solo avanza. El mes decide la temporada
+   (régimen bimodal andino, IDEAM: lluvias de marzo a mayo y de septiembre a noviembre). */
+const DIAS_SEMANA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const LLUVIOSOS=[2,3,4,8,9,10];                       // índices de mes (0 = enero)
+function fechaLlegada(){
+  if(!C.fecha){ const d=new Date(2025,0,1+Math.floor(Math.random()*365)); return d.toISOString().slice(0,10); }
+  const d=new Date(C.fecha+'T12:00:00'); d.setDate(d.getDate()+90+Math.floor(Math.random()*330));
+  return d.toISOString().slice(0,10);
+}
+function fecha(dia){ const d=new Date((S.llegada||'2025-06-01')+'T12:00:00'); d.setDate(d.getDate()+((dia??S.dia)-1)); return d; }
+function fechaTexto(dia){ const d=fecha(dia); return DIAS_SEMANA[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear(); }
+
+/* ---------------- arcos: cada partida sortea sus historias ----------------
+   Como en un reinado de Reigns, no todo pasa en todas las partidas: los arcos marcados con
+   «arco» en las cartas solo existen si salieron en el sorteo. Los hilos centrales (Aurora, los
+   mineros, el perro, don Abelardo) siempre están. */
+const ARCOS=[ { id:'guzman', p:.6 }, { id:'hernan', p:.55 }, { id:'leonel', p:.5 }, { id:'lucia', p:.45 }, { id:'vereda', p:.6 } ];
+function sortearArcos(){
+  let a=ARCOS.filter(x=>Math.random()<x.p).map(x=>x.id);
+  while(a.length<2){ const x=azar(ARCOS).id; if(!a.includes(x)) a.push(x); }   // nunca menos de dos
+  if(a.length>3) a=a.sort(()=>Math.random()-.5).slice(0,3);                       // ni más de tres: que cada uno respire
+  return a;
+}
 
 /* ---------------- partida nueva: un viajero más en la cadena ---------------- */
 function mochila(){
@@ -33,9 +60,11 @@ function nuevo(){
   C = leer(CLAVE_CADENA) || cadenaNueva();
   C.secretos=C.secretos||{}; C.confianza=C.confianza||{};
   C.n++;
-  S = { viajero:C.n, cuerpo:65, agua:42, calor:56, mente:62, dia:1, m:0, zona:'turbera',
+  const llegada=fechaLlegada(); C.fecha=llegada;
+  const temporada=LLUVIOSOS.includes(new Date(llegada+'T12:00:00').getMonth())?'lluvias':'seca';
+  S = { viajero:C.n, llegada, arcos:sortearArcos(), vistas:{}, hiloT:{}, cuerpo:65, agua:42, calor:56, mente:62, dia:1, m:0, zona:'turbera',
         flags:{}, huella:C.huella, usadas:{}, hoy:[], carta:null, forzadas:[], estados:{},
-        objetos:mochila(), materiales:{}, usos:{}, hilos:{}, confianza:{}, rumores:[], deudas:[], ecos:[], origenes:{}, eco:null, noche:0, fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(), registro:[] };
+        objetos:mochila(), materiales:{}, usos:{}, hilos:{}, confianza:{}, rumores:[], deudas:[], ecos:[], origenes:{}, eco:null, noche:0, fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(temporada), registro:[] };
   S.forzadas.push('turbera-agua-turbia');
   for(const p of RECUERDAN) if(C.confianza[p]) S.confianza[p]=C.confianza[p];           // la primera mañana siempre empieza con la sed
   if(C.restos) S.flags['restos-'+C.restos.zona]=true;
@@ -46,7 +75,8 @@ function cargar(){
   C = leer(CLAVE_CADENA) || cadenaNueva();
   S = leer(CLAVE_PARTIDA);
   if(!S || S.fin) return nuevo();
-  Object.assign(S, Object.assign({ hilos:{}, confianza:{}, rumores:[], deudas:[], ecos:[], origenes:{}, eco:null, noche:0, materiales:{}, usos:{} }, S));
+  if(!S.llegada) S.llegada=fechaLlegada(); if(!S.arcos) S.arcos=sortearArcos();
+  Object.assign(S, Object.assign({ vistas:{}, hiloT:{}, hilos:{}, confianza:{}, rumores:[], deudas:[], ecos:[], origenes:{}, eco:null, noche:0, materiales:{}, usos:{} }, S));
   C.secretos=C.secretos||{}; C.confianza=C.confianza||{};
   return S;
 }
@@ -88,6 +118,10 @@ function cumple(req){
       case 'sinSecreto':if(lista.some(x=>C.secretos[x])) return false; break;
       case 'secretosMin':if(VERDAD.filter(x=>C.secretos[x]).length<v) return false; break;
       case 'noche':     if(!lista.includes(S.noche||0)) return false; break;
+      case 'diaSemana': if(!lista.includes(fecha().getDay())) return false; break;     // 0 domingo … 6 sábado
+      case 'diaMes':    { const d=fecha().getDate(); if(d<v[0]||d>v[1]) return false; break; }   // [desde, hasta] del mes
+      case 'mes':       if(!lista.includes(fecha().getMonth()+1)) return false; break;  // 1 enero … 12 diciembre
+      case 'arco':      if(!lista.every(x=>S.arcos.includes(x))) return false; break;
       case 'fabricable': { const r=RECETAS.find(x=>x.id===v); if(!r || !conocida(r) || !piezasDe(r)) return false; break; }
       case 'restos':    if(!C.restos || C.restos.encontrados || C.restos.zona!==S.zona) return false; break;
       default:
@@ -106,6 +140,9 @@ function disponible(c){
   if(c.unaVez && S.usadas[c.id]) return false;
   if(c.pagina && C.paginas.includes(c.pagina)) return false;
   if(S.hoy.includes(c.id)) return false;
+  if(c.arco && !(S.arcos||[]).includes(c.arco)) return false;      // el arco no salió en esta partida
+  // un hilo deja respirar: el paso siguiente espera «espera» momentos desde el anterior
+  if(c.hilo && c.espera && ahora()-(S.hiloT[c.hilo]??-99) < c.espera) return false;
   return cumple(c.requiere);
 }
 
@@ -132,6 +169,9 @@ function elegirCarta(){
   return lista[lista.length-1];
 }
 const porId = id => CARTAS.find(c=>c.id===id);
+// las cartas que vuelven cambian de cara: la segunda vez no se cuenta igual que la primera
+function variante(c){ if(!c || !c.variantes) return null; const k=(S.vistas[c.id]||0)%(c.variantes.length+1); return k? c.variantes[k-1] : null; }
+function texto(c){ const v=variante(c); return rellenar(v&&v.texto || c.texto); }
 // el reloj en momentos (cinco por día: cuatro de luz y la noche)
 const ahora = () => S.dia*5 + Math.min(S.m,4);
 // prepara la carta del momento actual; null si la partida terminó o el día se cerró
@@ -234,8 +274,8 @@ function aplicar(o, out){
   if(o.cura && typeof Estados!=='undefined') [].concat(o.cura).forEach(e=>Estados.curar(S,e));
   if(o.forzar) S.forzadas.push(...[].concat(o.forzar));
   // hilos, relaciones, secretos, rumores y deudas
-  if(o.avanza) [].concat(o.avanza).forEach(h=>S.hilos[h]=(S.hilos[h]||0)+1);
-  if(o.hiloA) for(const h in o.hiloA) S.hilos[h]=o.hiloA[h];
+  if(o.avanza) [].concat(o.avanza).forEach(h=>{ S.hilos[h]=(S.hilos[h]||0)+1; S.hiloT[h]=ahora(); });
+  if(o.hiloA) for(const h in o.hiloA){ S.hilos[h]=o.hiloA[h]; S.hiloT[h]=ahora(); }
   if(o.confianza) for(const p in o.confianza){ S.confianza[p]=Math.max(-3,Math.min(3,(S.confianza[p]||0)+o.confianza[p])); if(RECUERDAN.includes(p)) C.confianza[p]=S.confianza[p]; }
   if(o.secreto) [].concat(o.secreto).forEach(x=>{ if(!C.secretos[x]){ C.secretos[x]=true; out.secretos=(out.secretos||[]).concat(x); } });
   if(o.rumor) [].concat(o.rumor).forEach(r=>S.rumores.push({ dia:S.dia+(r.en??1), persona:r.persona, confianza:r.confianza||0, texto:r.texto||'' }));
@@ -288,7 +328,8 @@ function elegir(lado){
   const out={ c:[], fx:{}, notas:[], paso:{} };
   if(c.pagina && !C.paginas.includes(c.pagina)) C.paginas.push(c.pagina);
   const etq=etiqueta(c,lado), estAntes=Object.keys(S.estados), nDeudas=S.deudas.length, nEcos=S.ecos.length;
-  resolver(opcion(c,lado), out);
+  const v=variante(c), o0=opcion(c,lado);
+  resolver(v && v[lado] && o0===c[lado] ? Object.assign({}, o0, v[lado]) : o0, out);
   // lo que esta decisión deja pendiente recuerda de dónde viene
   const origen={ dia:S.dia, momento:momentoNombre(), t:etq }, nuevas=[];
   if(typeof Estados!=='undefined') Object.keys(S.estados).filter(k=>!estAntes.includes(k)&&!S.estados[k].activo).forEach(k=>nuevas.push(...Estados.cartasDe(k)));
@@ -296,7 +337,7 @@ function elegir(lado){
   S.ecos.slice(nEcos).forEach(e=>nuevas.push(e.carta));
   nuevas.forEach(id=>{ if(!S.origenes[id]) S.origenes[id]=origen; });
   if(c.aprende && c.salva) aprender(c.aprende);
-  S.usadas[c.id]=true; S.hoy.push(c.id); S.carta=null;
+  S.usadas[c.id]=true; S.hoy.push(c.id); S.carta=null; S.vistas[c.id]=(S.vistas[c.id]||0)+1;
   S.registro.push({dia:S.dia, m:S.m, id:c.id, lado});
   const res={ c:out.c.join(' '), fx:out.fx, salva:c.salva, fuente:c.fuente, antes, notas:out.notas, escena:out.escena||null, secretos:out.secretos||[], eco:nuevas.length>0 };
   if(out.final){ terminar(out.final); res.fin=S.fin; return res; }
@@ -382,7 +423,7 @@ function terminar(tipo){
 }
 function heredar(tipo,causa){
   C.huella=Math.floor(S.huella*.5);                // el páramo se recupera despacio: una vida cuidadosa lo deja respirar
-  C.historia.push({ viajero:S.viajero, dias:S.dia, final:tipo, causa:causa||null, huella:S.huella });
+  C.historia.push({ viajero:S.viajero, fecha:S.llegada, dias:S.dia, final:tipo, causa:causa||null, huella:S.huella });
   guardar(); escribir(CLAVE_PARTIDA,null);
 }
 
@@ -414,7 +455,7 @@ function vista(){
 }
 
 return { nuevo, cargar, guardar, bloqueado, abrirDia, siguiente, carta, opcion, etiqueta, engañado, elegir,
-  momentoNombre, avanceMomento, espacioUsado, cabe, guardarMaterial, conocida, piezasDe, cortarTela, usarMomento, gastar, fabricado,
+  momentoNombre, avanceMomento, texto, fecha, fechaTexto, espacioUsado, cabe, guardarMaterial, conocida, piezasDe, cortarTela, usarMomento, gastar, fabricado,
   resultadoEscena, vista, cumple, rellenar, aprender, morir, terminar,
   get S(){ return S; }, get C(){ return C; }, BARRAS };
 })();

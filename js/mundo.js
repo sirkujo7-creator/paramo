@@ -74,7 +74,7 @@ function paso(S, zona){
 function noche(S, zona, f=1, ultima=true){
   const w=S.mundo, fx={cuerpo:0,agua:-6,calor:0,mente:0};
   const fuegoAqui = w.fuego>0 && w.fuegoZona===zona;
-  let perdida = 19 + (w.clima==='despejado'?6:0) + (S.flags.mojado?12:0);
+  let perdida = 16 + (w.clima==='despejado'?6:0) + (S.flags.mojado?12:0);
   perdida *= 1 - ZONAS[zona].refugio*.55;
   if(fuegoAqui) perdida -= 16*Math.min(1,w.fuego) + Math.min(2,w.leña)*3;
   // cama aislante: menos frío desde el suelo (se aplasta y dura unas noches)
@@ -85,7 +85,8 @@ function noche(S, zona, f=1, ultima=true){
   const cv=(w.cortaviento||{})[zona]||0; perdida -= 7*cv;
   if(S.flags.perro) perdida -= 5;
   if(S.objetos.includes('lona')) perdida -= 5;
-  fx.calor = -Math.max(4, Math.round(perdida));
+  // fuego vivo bajo roca y con leña: la noche, por fin, devuelve calor; sin fuego, siempre roba
+  fx.calor = -Math.max(fuegoAqui ? -8 : 4, Math.round(perdida));
   // dormir repone el cansancio: aislado del suelo o bajo roca se duerme de verdad; en el suelo pelado,
   // solo si el frío deja dormir (tiritando no se descansa)
   fx.cuerpo = (cama || ZONAS[zona].refugio>=.5) ? 14 : (S.calor>30 ? 5 : -3);

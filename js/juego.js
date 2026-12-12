@@ -62,7 +62,7 @@ function nuevo(){
   C.n++;
   const llegada=fechaLlegada(); C.fecha=llegada;
   const temporada=LLUVIOSOS.includes(new Date(llegada+'T12:00:00').getMonth())?'lluvias':'seca';
-  S = { viajero:C.n, llegada, arcos:sortearArcos(), vistas:{}, hiloT:{}, cuerpo:65, agua:42, calor:56, mente:62, dia:1, m:0, zona:'turbera',
+  S = { viajero:C.n, llegada, arcos:sortearArcos(), vistas:{}, hiloT:{}, cuerpo:65, agua:42, calor:62, mente:62, dia:1, m:0, zona:'turbera',
         flags:{}, huella:C.huella, usadas:{}, hoy:[], carta:null, forzadas:[], estados:{},
         objetos:mochila(), materiales:{}, usos:{}, hilos:{}, confianza:{}, rumores:[], deudas:[], ecos:[], origenes:{}, eco:null, noche:0, fosforos:5, fin:null, cerrado:null, mundo:Mundo.nuevo(temporada), registro:[] };
   S.forzadas.push('turbera-agua-turbia');
@@ -248,7 +248,9 @@ function opcion(c,lado){
 }
 // con hipotermia, la mente engaña: las opciones se presentan al revés de lo que son
 function engañado(){ return S.calor<=22 || !!(S.estados.hipotermia && S.estados.hipotermia.activo); }
-function etiqueta(c,lado){ const o=opcion(c,lado); return (engañado() && o.tEngaño) ? o.tEngaño : o.t; }
+// lo que la cadena aprendió a reconocer ya no engaña; la opción que solo da el saber lleva ✦
+function lucido(c){ return !!(c && c.lucidez && C.sabe[c.lucidez]); }
+function etiqueta(c,lado){ const o=opcion(c,lado); const t=(engañado() && o.tEngaño && !lucido(c)) ? o.tEngaño : o.t; return o.sabido ? '✦ '+t : t; }
 
 /* ---------------- aplicar efectos ---------------- */
 function aplicar(o, out){
@@ -304,6 +306,7 @@ function resolver(o,out){
 
 // cuántas cartas caben en cada momento del día (madrugada, mañana, mediodía, tarde); la noche va en tres partes
 const CARTAS_MOMENTO=[2,3,3,3];
+const DIA_BUSQUEDA=4;      // el día en que abajo alguien denuncia la desaparición y empiezan a buscar
 function avanceMomento(){ return S.m>=4 ? (S.noche||0)/3 : Math.min(1,(S.enM||0)/CARTAS_MOMENTO[S.m]); }
 function pasoDelTiempo(notas){
   S.enM=0;
@@ -315,7 +318,12 @@ function pasoDelTiempo(notas){
   const w=S.mundo;
   let p=0;
   if(w.humo>=2 && w.clima==='despejado') p+= .12*w.humo + (S.flags['tres-fuegos']?.15:0);
-  if(S.flags.llamada) p+= .25;
+  // nadie sabe que tomaste esta ruta: el humo solo lo busca alguien desde que te reportan perdido
+  // (al cuarto día). Antes, solo la señal de auxilio de tres fuegos llama la atención de alguien
+  if(S.dia<DIA_BUSQUEDA) p*= S.flags['tres-fuegos'] ? .3 : 0;
+  // una llamada pone en marcha la búsqueda, pero un helicóptero no sale el mismo día ni vuela en la niebla
+  if(S.flags.llamada){ if(S.diaLlamada==null) S.diaLlamada=S.dia;
+    if(S.dia>S.diaLlamada && (w.clima==='despejado'||w.clima==='llovizna')) p+= .15; }
   if(p>0 && Math.random()<p && !S.forzadas.includes('rescate-llega')) S.forzadas.push('rescate-llega');
   S.m++;
   return r.fx;
@@ -361,6 +369,7 @@ function cerrarMomento(res){
       if(!revisarMuerte()){
         S.dia++; S.m=0; S.noche=0; S.hoy=[]; S.cerrado=hoyISO();
         res.notas.push(...Mundo.amanecer(S), ...amanecerRed());
+        if(S.dia===DIA_BUSQUEDA) res.notas.push('Abajo, alguien acaba de denunciar tu desaparición. Desde hoy te buscan, aunque no saben dónde.');
         res.finDia=true;
       }
     } else revisarMuerte();
@@ -455,7 +464,7 @@ function vista(){
 }
 
 return { nuevo, cargar, guardar, bloqueado, abrirDia, siguiente, carta, opcion, etiqueta, engañado, elegir,
-  momentoNombre, avanceMomento, texto, fecha, fechaTexto, espacioUsado, cabe, guardarMaterial, conocida, piezasDe, cortarTela, usarMomento, gastar, fabricado,
+  momentoNombre, avanceMomento, texto, lucido, fecha, fechaTexto, espacioUsado, cabe, guardarMaterial, conocida, piezasDe, cortarTela, usarMomento, gastar, fabricado,
   resultadoEscena, vista, cumple, rellenar, aprender, morir, terminar,
   get S(){ return S; }, get C(){ return C; }, BARRAS };
 })();

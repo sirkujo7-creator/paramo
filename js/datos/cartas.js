@@ -1978,3 +1978,32 @@ const VARIANTES = {
   ]
 };
 CARTAS.forEach(c=>{ if(VARIANTES[c.id]) c.variantes=VARIANTES[c.id]; });
+
+// LO QUE SABE LA CADENA. «Sobrevivir con lo que sabes»: cuando un viajero anterior aprendió algo
+// (C.sabe), el siguiente tiene una opción mejor que nadie más ve (SABERES, marcada con ✦), y la
+// hipotermia ya no le engaña en lo que la cadena aprendió a reconocer (LUCIDEZ).
+const SABERES = {
+  'noche-generica':{ lado:'der', sabe:'aislar-suelo', t:'Colchón de pajonal de un palmo, y quieto', fx:{cuerpo:-5, calor:-2}, flag:'aislado',
+    c:'El suelo roba más que el aire: eso lo dejó escrito otro. Arrancas macollas a tientas hasta que el colchón te separa de la tierra y te enroscas encima. El frío sigue, pero ya no sube.' },
+  'buscar-agua':{ lado:'izq', sabe:'agua-riesgo', t:'Subir hasta donde nace el hilo', fx:{agua:18, cuerpo:-4},
+    prueba:{ p:.88, bien:{ c:'Sigues el hilo hasta un ojo de agua entre el musgo, lejos de pisadas y de estiércol. Bebes despacio. Esta vez, solo frío.' },
+                     mal:{ estado:'diarrea', c:'Sigues el hilo hasta donde nace, lejos de pisadas. Ni ahí hay garantía: algo había.' } } },
+  'niebla-perdida':{ lado:'izq', sabe:'quedarse-quieto', t:'Quedarte quieto y abrigado', fx:{calor:-4, mente:3},
+    c:'Te sientas sobre la mochila de espaldas al viento, con la bufanda hasta los ojos, y no te mueves. Quien se queda quieto se encuentra. Cuando la niebla abre, estás donde creías.' },
+  'noche-helada':{ lado:'izq', sabe:'frio-alba', t:'Moverte ahora: es la hora más fría', fx:{calor:9, cuerpo:-3},
+    c:'Sabes que lo peor llega justo antes del sol, y guardaste fuerzas para esta hora. Saltas, golpeas los brazos, te frotas el pecho. Cuando aclara, todavía sientes los pies.' },
+  'clima-llovizna':{ lado:'der', sabe:'mantenerse-seco', t:'Escampar antes de que pase la chaqueta', fx:{cuerpo:-3, calor:-2},
+    c:'Mojado, el cuerpo se enfría mucho más rápido: eso lo sabes. Corres a la primera roca antes de que el agua llegue a la piel, y esperas ahí, seco por dentro.' },
+  'buscar-leña':{ lado:'izq', sabe:'frailejon-falda', t:'Buscar chite y raíces muertas', fx:{cuerpo:-6, calor:-3}, mundo:{leña:3},
+    c:'Sabes qué buscar y qué no tocar: matas leñosas bajas, raíces que el agua dejó al aire. Juntas más que cualquiera antes que tú, y ningún frailejón queda pelado.' }
+};
+const LUCIDEZ = {
+  'acompanante-calor':'desvestimiento', 'estado-hipotermia':'hipotermia-temblor', 'noche-helada':'hipotermia-leve',
+  'estado-pies':'pies-mojados', 'niebla-perdida':'quedarse-quieto', 'laguna-agua-clara':'agua-clara', 'buscar-agua':'agua-riesgo',
+  'turbera-hundirse':'turbera-esponja', 'noche-generica':'aislar-suelo', 'turbera-agua-turbia':'agua-hervir', 'clima-rayos':'rayo'
+};
+CARTAS.forEach(c=>{
+  const s=SABERES[c.id];
+  if(s){ const { lado, sabe, ...o }=s; c[lado]=Object.assign(o, { requiere:{ sabe }, sabido:true, sino:c[lado] }); }
+  if(LUCIDEZ[c.id]) c.lucidez=LUCIDEZ[c.id];
+});

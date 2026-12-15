@@ -48,5 +48,5 @@ const MOMENTOS = ['Madrugada', 'Mañana', 'Mediodía', 'Tarde', 'Noche'];
 const OBJETOS = {
   jarro:'jarro de lata', celular:'celular sin señal', navaja:'navaja', chocolatina:'chocolatina',
   poncho:'poncho de plástico', linterna:'linterna', gafas:'gafas oscuras', 'llave-bujia':'llave de bujía',
-  cuerda:'cuerda', lona:'lona de la carpa', pieza:'bujía nueva'
+  cuerda:'cuerda', lona:'lona de la carpa', pieza:'bujía nueva', ruana:'ruana de lana', cobija:'cobija de lana'
 };

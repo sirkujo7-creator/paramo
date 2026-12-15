@@ -20,7 +20,7 @@ let S = null, C = null;   // S: la partida; C: la cadena de viajeros (lo que se 
 function leer(k){ try{ const t=localStorage.getItem(k); return t?JSON.parse(t):null; }catch(e){ return null; } }
 function escribir(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 function guardar(){ escribir(CLAVE_PARTIDA,S); escribir(CLAVE_CADENA,C); }
-function cadenaNueva(){ return { n:0, sabe:{}, paginas:[], huella:0, restos:null, historia:[], secretos:{}, confianza:{}, fecha:null }; }
+function cadenaNueva(){ return { n:0, sabe:{}, paginas:[], huella:0, restos:null, historia:[], secretos:{}, confianza:{}, fecha:null, memoria:{} }; }
 
 /* ---------------- el calendario de la cadena ----------------
    Cada viajero llega en una fecha: el primero, un día cualquiera de 2025; los siguientes, de tres a
@@ -58,7 +58,7 @@ function mochila(){
 }
 function nuevo(){
   C = leer(CLAVE_CADENA) || cadenaNueva();
-  C.secretos=C.secretos||{}; C.confianza=C.confianza||{};
+  C.secretos=C.secretos||{}; C.confianza=C.confianza||{}; C.memoria=C.memoria||{};
   C.n++;
   const llegada=fechaLlegada(); C.fecha=llegada;
   const temporada=LLUVIOSOS.includes(new Date(llegada+'T12:00:00').getMonth())?'lluvias':'seca';
@@ -77,7 +77,7 @@ function cargar(){
   if(!S || S.fin) return nuevo();
   if(!S.llegada) S.llegada=fechaLlegada(); if(!S.arcos) S.arcos=sortearArcos();
   Object.assign(S, Object.assign({ vistas:{}, hiloT:{}, hilos:{}, confianza:{}, rumores:[], deudas:[], ecos:[], origenes:{}, eco:null, noche:0, materiales:{}, usos:{} }, S));
-  C.secretos=C.secretos||{}; C.confianza=C.confianza||{};
+  C.secretos=C.secretos||{}; C.confianza=C.confianza||{}; C.memoria=C.memoria||{};
   return S;
 }
 // el día terminó y aún es el mismo día del calendario: el páramo espera hasta mañana
@@ -121,6 +121,9 @@ function cumple(req){
       case 'diaSemana': if(!lista.includes(fecha().getDay())) return false; break;     // 0 domingo … 6 sábado
       case 'diaMes':    { const d=fecha().getDate(); if(d<v[0]||d>v[1]) return false; break; }   // [desde, hasta] del mes
       case 'mes':       if(!lista.includes(fecha().getMonth()+1)) return false; break;  // 1 enero … 12 diciembre
+      // la memoria del páramo: lo que pasó en vidas anteriores (no es saber: es historia)
+      case 'cadena':    if(!lista.every(x=>C.memoria[x])) return false; break;
+      case 'sinCadena': if(lista.some(x=>C.memoria[x])) return false; break;
       case 'arco':      if(!lista.every(x=>S.arcos.includes(x))) return false; break;
       case 'fabricable': { const r=RECETAS.find(x=>x.id===v); if(!r || !conocida(r) || !piezasDe(r)) return false; break; }
       case 'restos':    if(!C.restos || C.restos.encontrados || C.restos.zona!==S.zona) return false; break;
@@ -286,6 +289,7 @@ function aplicar(o, out){
   if(o.eco) [].concat(o.eco).forEach(e=>S.ecos.push({ carta:e.carta, t:ahora()+(e.en??3) }));
   if(o.sigue) out.sigue=o.sigue;
   if(o.pagina && !C.paginas.includes(o.pagina)) C.paginas.push(o.pagina);
+  if(o.recuerda) [].concat(o.recuerda).forEach(x=>C.memoria[x]=S.viajero);   // queda para los que vengan
   if(o.ir && ZONAS[o.ir]) S.zona=o.ir;
   if(o.aprende) aprender(o.aprende);
   if(o.c) out.c.push(rellenar(o.c));
@@ -323,7 +327,7 @@ function pasoDelTiempo(notas){
   if(S.dia<DIA_BUSQUEDA) p*= S.flags['tres-fuegos'] ? .3 : 0;
   // una llamada pone en marcha la búsqueda, pero un helicóptero no sale el mismo día ni vuela en la niebla
   if(S.flags.llamada){ if(S.diaLlamada==null) S.diaLlamada=S.dia;
-    if(S.dia>S.diaLlamada && (w.clima==='despejado'||w.clima==='llovizna')) p+= .15; }
+    if(S.dia>S.diaLlamada && (w.clima==='despejado'||w.clima==='llovizna')) p+= .08; }
   if(p>0 && Math.random()<p && !S.forzadas.includes('rescate-llega')) S.forzadas.push('rescate-llega');
   S.m++;
   return r.fx;

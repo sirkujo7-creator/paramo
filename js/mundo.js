@@ -85,6 +85,8 @@ function noche(S, zona, f=1, ultima=true){
   const cv=(w.cortaviento||{})[zona]||0; perdida -= 7*cv;
   if(S.flags.perro) perdida -= 5;
   if(S.objetos.includes('lona')) perdida -= 5;
+  if(S.objetos.includes('ruana')) perdida -= 4;      // lana: abriga aunque esté húmeda
+  if(S.objetos.includes('cobija')) perdida -= 4;
   // fuego vivo bajo roca y con leña: la noche, por fin, devuelve calor; sin fuego, siempre roba
   fx.calor = -Math.max(fuegoAqui ? -8 : 4, Math.round(perdida));
   // dormir repone el cansancio: aislado del suelo o bajo roca se duerme de verdad; en el suelo pelado,

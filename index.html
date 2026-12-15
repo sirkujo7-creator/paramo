@@ -573,10 +573,10 @@ function inicio(){
 /* ---------- cartas ---------- */
 // la música solo entra en los momentos que importan; lo demás es viento y silencio
 const MUSICA_CARTA={
-  tension:['osa-cruza','osa-cria','perro-osa','jauria-acecha','jauria-mordida','eco-carne-olor','mineros-patron-frente','mineros-patron-carpa','mineros-canaleta','clima-rayos','niebla-perdida','eco-yesenia-quema','guzman-quema','leonel-noche','lucia-refugio','vereda-nino','vereda-quincena'],
-  encuentro:['abelardo-encuentro','perro-acerca','matilde-llega','osa-se-va','rescate-llega','eco-abelardo-panela','eco-patos-vuelven','eco-matilde-foto','eco-perro-cerca','lucia-humo','guzman-finca','hernan-caseta','eco-daniela-carta','eco-lucia-aviso','vereda-novena','vereda-minga'],
-  cuaderno:['restos-viajero','frailejonal-carpa','cuaderno-escribir','matilde-cartas','matilde-informe','recuerdo-piedras','recuerdo-puerta','wilson-la-vio','abelardo-aurora','mineros-yesenia-noche','eco-hoja-quemada','eco-carta-casa','eco-restos-sueno','eco-ruben-carpa','eco-matilde-mira','hernan-informe','hernan-decide','lucia-espectro'],
-  despedida:['perro-despedida','perro-hambre','abelardo-se-va','mineros-wilson-irse','aurora-lugar','cruz-matilde','matilde-decidir','risco-bajar','risco-bajar-ruta','eco-matilde-baja','eco-perro-espantado','leonel-cria','lucia-laguna','lucia-final','guzman-caballo','vereda-velorio']
+  tension:['osa-cruza','osa-cria','perro-osa','jauria-acecha','jauria-mordida','eco-carne-olor','mineros-patron-frente','mineros-patron-carpa','mineros-canaleta','clima-rayos','niebla-perdida','eco-yesenia-quema','guzman-quema','leonel-noche','lucia-refugio','vereda-nino','vereda-quincena','eco-patron-pregunta','eco-osa-botas','eco-leonel-alambre'],
+  encuentro:['abelardo-encuentro','perro-acerca','matilde-llega','osa-se-va','rescate-llega','eco-abelardo-panela','eco-patos-vuelven','eco-matilde-foto','eco-perro-cerca','lucia-humo','guzman-finca','hernan-caseta','eco-daniela-carta','eco-lucia-aviso','vereda-novena','vereda-minga','eco-lucia-fosforos','eco-nino-ruana','eco-minga-papas','eco-venado-cicatriz','cadena-osa-joven'],
+  cuaderno:['restos-viajero','frailejonal-carpa','cuaderno-escribir','matilde-cartas','matilde-informe','recuerdo-piedras','recuerdo-puerta','wilson-la-vio','abelardo-aurora','mineros-yesenia-noche','eco-hoja-quemada','eco-carta-casa','eco-restos-sueno','eco-ruben-carpa','eco-matilde-mira','hernan-informe','hernan-decide','lucia-espectro','cadena-lucia-cuaderno','cadena-guardaparques','cadena-finca'],
+  despedida:['perro-despedida','perro-hambre','abelardo-se-va','mineros-wilson-irse','aurora-lugar','cruz-matilde','matilde-decidir','risco-bajar','risco-bajar-ruta','eco-matilde-baja','eco-perro-espantado','leonel-cria','lucia-laguna','lucia-final','guzman-caballo','vereda-velorio','eco-lucia-enferma','cadena-lazo-viejo']
 };
 function musicaDe(c){
   for(const k in MUSICA_CARTA) if(MUSICA_CARTA[k].includes(c.id)) return k;

@@ -98,6 +98,8 @@ const EPILOGO_HILOS = [
   { si:['lucia-muerta'], texto:'Lucía quedó en el hueco entre las rocas, abrazada a la urna de su papá. Su cuaderno pasó a la cadena, junto al de Aurora.' },
   { si:['lucia-bajo'], texto:'Lucía llegó al pueblo con tu nombre escrito en la palma de la mano.' },
   { si:['lucia-ojo-agua'], texto:'La ceniza del papá de Lucía bajó con el arroyo hasta el valle. Ella dice que ahora, cuando abre la llave, lo saluda.' },
+  { si:['lucia-abandonada'], no:['lucia-muerta'], texto:'Nadie supo si Lucía bajó. En la vereda cuentan que, días después, una muchacha con una urna en los brazos pidió agua en una finca y siguió de largo.' },
+  { si:['osa-protegida'], no:['osa-muerta'], texto:'Leonel nunca encontró a la osa. Siguió buscándola por el lado del viento.' },
   { si:['minga'], texto:'En la vereda todavía cuentan del forastero que cargó piedras en la minga, como uno más.' },
   { secreto:'yesenia-paginas', texto:'Las hojas que guardaba Yesenia, con las cifras de mercurio de Aurora, quedaron en el cuaderno para el que venga.' }
 ];

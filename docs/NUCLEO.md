@@ -186,3 +186,11 @@ Pedido del dueño: que cada partida sea distinta y diversa, como en Reigns, pero
 - **El rescate respeta la historia:** «nadie sabe que elegiste esta ruta». Hasta el día 4 (`DIA_BUSQUEDA`), cuando abajo alguien denuncia la desaparición (llega una línea al amanecer), una columna de humo es una quema más: solo la señal de tres fuegos llama la atención. Una llamada desde el risco pone en marcha la búsqueda, pero el helicóptero no sale el mismo día ni vuela con niebla o granizo. Quien avisa abajo (los turistas, el lotero) sí acelera el rescate.
 - **Desgaste:** la noche roba algo menos en la base (16 en vez de 19) y se empieza con algo más de calor (62); un buen fuego bajo roca, con leña, ahora devuelve calor en la noche en vez de solo robar menos.
 - **Medido (400 partidas, jugador con criterio, en cadenas de 8 viajeros):** mediana de 9 días (antes 5–7), el 10 % más largo pasa de 15 días, máximo 27. Al azar se sigue muriendo hacia el día 2. Principales finales: hipotermia, agotamiento y rescate; el rescate ya no llega el día 2 o 3 salvo que alguien haya avisado abajo.
+
+## Ecos de los arcos y memoria entre viajeros (15 de diciembre de 2026)
+
+- **Ecos:** once cartas devuelven decisiones de los arcos días después (el venado con la cicatriz del alambre, la cobija de los Guzmán, la ceniza en el agua, Hernán con la denuncia, el niño que devuelve la ruana…). Cada eco muestra qué elegiste y cuándo.
+- **Memoria de la cadena (`C.memoria`):** una opción con `recuerda:'x'` deja huella para los viajeros siguientes; las cartas piden `cadena:'x'` o `sinCadena:'x'`. Lucía y Leonel no reaparecen si murieron en una vida anterior; a Hernán, si lo trasladaron, lo reemplaza una guardaparques.
+- **Objetos nuevos:** ruana y cobija de lana (cada una −4 de pérdida de calor por noche).
+- **Rescate más realista:** los radios en el filo fallan (guardaparques 45 %, Hernán al volver 60 %), y quien promete avisar abajo tarda tres días. Una llamada suma poco cada momento y solo con cielo despejado o llovizna.
+- **Duración (jugador cuidadoso, cadenas de 8):** mediana 8 días, p90 15–16; rescate ≈ 21 % de los finales, hipotermia ≈ 30 %, agotamiento ≈ 22 %.
